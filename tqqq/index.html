@@ -86,12 +86,12 @@ td button{width:100%}
 </details>
 <details id="tscfg"><summary>토스 자동 주문 연결 설정</summary>
 <div class="grid" style="margin-top:8px">
-<label>중계 서버 주소<input type="text" id="tsUrl" placeholder="http://localhost:8787" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label>중계 서버 주소<input type="text" id="tsUrl" placeholder="https://….ts.net" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
 <label>중계 키<input type="password" id="tsKey" autocomplete="off"></label>
 <label class="chk"><input type="checkbox" id="tsRem"> 이 기기에 키 저장</label>
 </div>
 <div class="row"><button id="tsCheck">연결 확인</button><button id="tsSync">토스 체결 불러오기</button></div>
-<p class="note">토스 주문은 집 PC에서 실행 중인 중계 서버(toss-relay)를 통해 나갑니다. 이 PC에서는 http://localhost:8787, 다른 기기에서는 tunnel.cmd가 보여주는 https://….trycloudflare.com 주소를 입력하세요. 중계 키는 중계 서버의 config.json에 있는 relayKey입니다. 사이트를 열면 GitHub 이력을 불러온 뒤 토스의 실제 체결 이력과 비교합니다. 이미 입력된 기록과 같은 거래(미국 거래일 ±3일, 같은 가격)는 연결만 하고, 기록에 없는 체결만 미국 거래일 날짜로 추가한 뒤 GitHub에 저장합니다.</p>
+<p class="note">토스 주문은 라즈베리파이에서 실행 중인 중계 서버(toss-relay)를 통해 나갑니다. 중계 서버 주소에는 파이의 Tailscale Funnel 주소(https://….ts.net, 파이에서 tailscale funnel status로 확인)를 입력하세요. 중계 키는 중계 서버의 config.json에 있는 relayKey입니다. 사이트를 열면 GitHub 이력을 불러온 뒤 토스의 실제 체결 이력과 비교합니다. 이미 입력된 기록과 같은 거래(미국 거래일 ±3일, 같은 가격)는 연결만 하고, 기록에 없는 체결만 미국 거래일 날짜로 추가한 뒤 GitHub에 저장합니다.</p>
 </details>
 <p class="note" id="tstat" style="margin:6px 0 0"></p></div>
 <nav><a href="#s-order">오늘 주문</a><a href="#fform">체결 기록</a><a href="#s-hist">이력</a><a href="#s-cfg">설정</a><a href="#" id="foldAll" class="sm">모두 접기</a><a href="#" id="unfoldAll" class="sm">모두 펼치기</a></nav>
@@ -434,7 +434,7 @@ async function tsFetch(p,opt){
     r=await fetch(TS.url.trim().replace(/\/+$/,"")+p,{method:opt.method||"GET",cache:"no-store",
       headers:Object.assign({"X-Relay-Key":TS.key},opt.body?{"Content-Type":"application/json"}:{}),
       body:opt.body?JSON.stringify(opt.body):undefined});
-  }catch(e){throw new Error("중계 서버에 연결할 수 없습니다. 집 PC에서 서버(start.cmd, 다른 기기라면 tunnel.cmd도)가 실행 중인지와 주소를 확인하세요.")}
+  }catch(e){throw new Error("중계 서버에 연결할 수 없습니다. 라즈베리파이가 켜져 있는지(systemctl status toss-relay), 중계 서버 주소가 맞는지 확인하세요.")}
   let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error((j&&j.message)||("중계 서버 오류 ("+r.status+")"));
   return j;
