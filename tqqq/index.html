@@ -244,6 +244,7 @@ T는 체결 기록마다 갱신합니다: 매수 시 T += 매수금 ÷ 1회 매�
 </div>
 </main>
 <footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
+<script src="../common/tqqq-calc.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const LS="tqqq-ib3-s",LE="tqqq-ib3-e";
@@ -328,37 +329,8 @@ async function ghSave(){
   }catch(e){setSync("저장하지 못했습니다: "+(e.message||"네트워크 오류"),true)}
   finally{busy=false}
 }
-function hasT(e){return e.t!==undefined&&e.t!==null&&e.t!==""&&!isNaN(+e.t)}
-function derive(){
-  const N=+S.N||40,rate=(+S.rp||0)/100;
-  let total=+S.total||0,capC=total*(1-rate),resC=total*rate;
-  let cash=capC,qty=0,cost=0,resUsed=0,tiers={},cyc=1,start=null,cp=0,cc=0,cycles=[],pnlAll=0,T=0;const Ta={};
-  const arr=E.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.ts-b.ts);
-  for(const e of arr){
-    const v=e.p*e.q;
-    if(e.side==="sell"){
-      const q=Math.min(e.q,qty);if(q<=0){Ta[e.ts]=T;continue}
-      const before=qty;
-      cost-=cost*q/qty;const pr=e.p*q;cash+=pr;cp+=pr;qty-=q;
-      if(qty<=0){
-        const pnl=cp-cc;pnlAll+=pnl;cycles.push({n:cyc,s:start,e:e.d,cc,cp,pnl});
-        total=cash+(resC-resUsed);
-        if(S.re){capC=total*(1-rate);resC=total*rate}
-        cash=capC;cost=0;qty=0;resUsed=0;tiers={};cyc++;start=null;cp=0;cc=0;T=0;
-      }else T=hasT(e)?+e.t:ce(T*qty/before);
-    }else{
-      if(!start)start=e.d;
-      if(e.side==="reserve"){resUsed+=v;tiers[e.tier]=1;if(hasT(e))T=+e.t}
-      else{
-        const unit=(cash>0&&N-T>0)?cash/(N-T):capC/N;
-        cash-=v;T=hasT(e)?+e.t:ce(T+v/unit);
-      }
-      qty+=e.q;cost+=v;cc+=v;
-    }
-    Ta[e.ts]=T;
-  }
-  return {capC,resC,cash,qty,avg:qty>0?cost/qty:0,resLeft:resC-resUsed,tiers,cyc,start,cycles,pnlAll,total,T,Ta};
-}
+const hasT=TQ.hasT;
+function derive(){return TQ.derive(S,E)}  // 계산은 ../common/tqqq-calc.js (메인 대시보드와 공용)
 function render(){
   const N=+S.N||40,tg=+S.tg||0,fb=+S.fb||0,pc=num(S.pc);
   const D=derive(),{capC,resC,cash,qty,avg,resLeft}=D;
@@ -366,30 +338,7 @@ function render(){
   $("posKpi").innerHTML=kp("사이클",D.cyc+"회차")+kp("현재 T",D.T.toFixed(2))+kp("보유 수량",qty+"주")+kp("평단가",qty>0?usd(avg):"-")+kp("사이클 잔금",usd(cash))+kp("예비금 잔액",usd(resLeft))+kp("종료까지",days);
   const T=D.T;
   $("pcw").style.display=$("pcn").style.display=qty===0?"":"none";
-  const ex=T>N-1;
-  const unit=(ex||cash<=0)?0:cash/(N-T);
-  const star=tg-(tg*2/N)*T,front=T<N/2,sub=S.m01?0.01:0;
-  ORD=[];const msgs=[];
-  if(cash<0)msgs.push("잔금이 마이너스입니다. 체결 기록이나 총 투자 총액을 확인하세요.");
-  if(qty===0){
-    if(pc==null)msgs.push("전일 종가를 입력하면 첫 매수 주문을 계산합니다.");
-    else{const p=fl(pc*(1+fb/100)),q=Math.floor(unit/p);ORD.push({side:"buy",type:"LOC (첫 매수)",p,q});if(q<1)msgs.push("1회 매수금으로 1주를 살 수 없습니다.")}
-  }else{
-    const starP=avg*(1+star/100);
-    if(ex)msgs.push(`원금 소진 구간입니다(T=${T.toFixed(2)}). 신규 LOC 매수는 없습니다. 쿼터손절 모드는 원문 규칙대로 직접 진행하세요. 보유 수량의 1/4은 ${Math.floor(qty/4)}주입니다.`);
-    else if(front){
-      const pa=fl(avg),pb=fl(starP-sub),qa=Math.floor(unit/2/pa),qb=Math.floor(unit/2/pb);
-      ORD.push({side:"buy",type:"LOC 평단 0.5회",p:pa,q:qa},{side:"buy",type:"LOC 별가 0.5회",p:pb,q:qb});
-      if(qa<1||qb<1)msgs.push("반 회차 금액이 1주 미만인 주문이 있습니다.");
-    }else{
-      const pb=fl(starP-sub),qb=Math.floor(unit/pb);
-      ORD.push({side:"buy",type:"LOC 별가 1회",p:pb,q:qb});
-      if(qb<1)msgs.push("1회 매수금으로 1주를 살 수 없습니다.");
-    }
-    const q1=Math.floor(qty/4),q2=qty-q1;
-    if(q1>0)ORD.push({side:"sell",type:"LOC 별가 (수량의 1/4)",p:ce(starP),q:q1});
-    if(q2>0)ORD.push({side:"sell",type:"지정가 목표가 (나머지 3/4)",p:ce(avg*(1+tg/100)),q:q2});
-  }
+  const O=TQ.orders(S,D),{ex,unit,star,front}=O,msgs=O.msgs;ORD=O.ORD;
   $("orders").innerHTML=ORD.length?ORD.map((o,i)=>`<tr><td class="${o.side}" data-l="구분">${SIDE[o.side]}</td><td data-l="주문 유형">${o.type}</td><td data-l="가격">${usd(o.p)}</td><td data-l="수량">${o.q}주</td><td data-l="금액">${usd(o.p*o.q)}</td><td class="w"><button class="mini" data-f="${i}">체결 입력</button></td></tr>`).join(""):`<tr><td colspan="6" style="text-align:center;color:var(--mut)">전일 종가를 입력하면 주문이 표시됩니다.</td></tr>`;
   $("kpi").innerHTML=kp("T",T.toFixed(2))+kp("별%",star.toFixed(2)+"%")+kp("1회 매수금",usd(unit))+kp("구간",ex?"소진":front?"전반전":"후반전");
   $("msgs").innerHTML=msgs.map(m=>`<div class="msg">${m}</div>`).join("");

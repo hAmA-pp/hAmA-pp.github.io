@@ -42,16 +42,40 @@
 .mkt b{font-weight:600}
 .mkt span.sub{color:var(--mut);font-size:13px}
 
-/* 도구 */
-a.ln{text-decoration:none;color:inherit}
-a.ln .bd{display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center;padding-top:26px;padding-bottom:26px}
-a.ln h2{margin:0;font:700 clamp(24px,3.2vw,32px)/1.25 var(--f-disp);letter-spacing:-.03em}
-a.ln p{margin:0;grid-column:1;color:var(--mut);max-width:34em}
-a.ln .go{grid-column:2;grid-row:1/3;width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--rule);transition:background-color .15s,border-color .15s,color .15s}
-a.ln .go svg{width:18px;height:18px}
-a.ln:hover{background:var(--surface)}
-a.ln:hover .go{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
-a.ln:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+/* 대시보드 패널 (장부 한 줄 = 도구 하나) */
+.pn .bd{padding-top:24px;padding-bottom:28px}
+.pn-h{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.pn-h h2{margin:0;font:700 clamp(22px,2.8vw,28px)/1.25 var(--f-disp);letter-spacing:-.03em}
+.pn-h h2 a{text-decoration:none}
+.pn-h h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.open{flex:none;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--rule);font-size:14px;font-weight:500;text-decoration:none;background:var(--surface)}
+.open svg{width:16px;height:16px}
+.open:hover{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));border:1px solid var(--line);background:var(--surface)}
+.stats>div{padding:12px 16px 14px;box-shadow:-1px -1px 0 var(--line)}
+.stats span{display:block;font-size:12px;color:var(--mut)}
+.stats b{display:block;margin-top:2px;font-size:22px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats small{display:block;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.stats .bar{height:4px;background:var(--line);margin-top:8px;position:relative}
+.stats .bar i{position:absolute;inset:0 auto 0 0;background:var(--ac)}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+.cols h3{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
+.lst{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.lst li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.lst li:first-child{border-top:0}
+.lst .sd{font-weight:600}.lst .sd.buy,.lst .sd.reserve{color:var(--up)}.lst .sd.sell{color:var(--dn)}
+.lst .ty{color:var(--mut);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lst .am{text-align:right;white-space:nowrap}
+.lst .em{grid-column:1/-1;color:var(--mut);font-size:13px}
+.src{margin:14px 0 0;font-size:12px;color:var(--mut)}
+.wait{margin:0;color:var(--mut);font-size:14px}
+.wait a{color:var(--tx)}
+.mini{position:relative;margin-top:18px}
+.mini svg{display:block;width:100%;height:auto;overflow:visible}
+.mini .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;padding:5px 8px;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .1s}
+.mini-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mut)}
+.mini-h b{font-weight:600;color:var(--mut)}
 
 .about .bd p{margin:0;color:var(--mut);max-width:38em}
 .about .bd p+p{margin-top:8px}
@@ -83,8 +107,10 @@ a.ln:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-under
   .ln>.mg{padding-right:10px;font-size:12px}
   .ln>.bd{padding-left:22px}
   .date{gap:6px 12px}
-  a.ln .bd{gap:6px 14px}
-  a.ln .go{width:40px;height:40px}
+  .cols{grid-template-columns:1fr;gap:6px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats b{font-size:19px}
+  .pn-h{flex-wrap:wrap}
 }
 </style>
 </head>
@@ -116,24 +142,23 @@ a.ln:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-under
     </div>
   </section>
 
-  <div id="tools">
-    <a class="ln" href="tqqq/">
-      <div class="mg">투자</div>
-      <div class="bd">
-        <h2>TQQQ 무한매수</h2>
-        <p>오늘의 LOC 주문을 계산하고, 토스로 보내고, 체결을 이력에 남깁니다.</p>
-        <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </div>
-    </a>
-    <a class="ln" href="plan/">
-      <div class="mg">생활</div>
-      <div class="bd">
-        <h2>연간계획과 가계부</h2>
-        <p><span id="planM">이번 달</span> 월간점검, 가계부 정리, 올해 리포트.</p>
-        <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </div>
-    </a>
-  </div>
+  <section class="ln pn" id="tools" aria-labelledby="tqT">
+    <div class="mg">투자</div>
+    <div class="bd">
+      <div class="pn-h"><h2 id="tqT"><a href="tqqq/">TQQQ 무한매수</a></h2>
+        <a class="open" href="tqqq/#order">오늘 주문 보기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div id="dTq"><p class="wait">불러오는 중...</p></div>
+    </div>
+  </section>
+
+  <section class="ln pn" aria-labelledby="plT">
+    <div class="mg">생활</div>
+    <div class="bd">
+      <div class="pn-h"><h2 id="plT"><a href="plan/">연간계획과 가계부</a></h2>
+        <a class="open" href="plan/#check" id="plGo">월간점검 하기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div id="dPl"><p class="wait">불러오는 중...</p></div>
+    </div>
+  </section>
 
   <section class="ln about" id="about" aria-labelledby="aboutT">
     <div class="mg" id="aboutT">소개</div>
@@ -150,6 +175,8 @@ a.ln:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-under
   <a href="#top">맨 위로</a>
 </footer>
 
+<script src="common/tqqq-calc.js?v=1"></script>
+<script src="common/plan-calc.js?v=1"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -165,7 +192,6 @@ a.ln:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-under
   var WD=["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
   var now=Date.now(),k=parts(now,KST);
   $("ym").innerHTML=k.y+"년<br>"+k.m+"월";$("dN").textContent=k.d;$("dW").textContent=WD[k.wd];
-  $("planM").textContent=k.m+"월";
 
   // 미국 장 (NYSE 정규장 09:30~16:00 뉴욕 시간). 휴장·조기 폐장은 2026~2027년만 반영
   var HOL={"2026-01-01":1,"2026-01-19":1,"2026-02-16":1,"2026-04-03":1,"2026-05-25":1,"2026-06-19":1,"2026-07-03":1,"2026-09-07":1,"2026-11-26":1,"2026-12-25":1,
@@ -263,7 +289,7 @@ a.ln:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-under
       wr(TQ,t);
       try{localStorage.removeItem(PL)}catch(x){}      // PLAN은 hama-gh를 먼저 읽음
       cToken.value="";cToken.placeholder="저장된 토큰 사용 중, 바꾸려면 새로 입력";
-      say("연결됐어요. TQQQ와 플랜에서 이 토큰을 써요.","ok");paintKey();
+      say("연결됐어요. TQQQ와 플랜에서 이 토큰을 써요.","ok");paintKey();loadDash();
     })
     .catch(function(err){say(err.message||"네트워크 오류로 확인하지 못했어요.","bad")})
     .then(function(){btnS.disabled=false});
@@ -273,8 +299,111 @@ a.ln:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-under
     try{localStorage.removeItem(KEY);localStorage.removeItem(PL)}catch(e){}
     var t=rd(TQ);if(t.token){t.token="";wr(TQ,t)}
     armClear=false;cClear.textContent="이 기기에서 지우기";cClear.classList.remove("warn");
-    say("이 기기에서 토큰을 지웠어요.","ok");paintKey();
+    say("이 기기에서 토큰을 지웠어요.","ok");paintKey();loadDash();
   });
+  /* ---------- 대시보드: hAmA-data에서 TQQQ·플랜 요약 ---------- */
+  var usd=function(n){return (n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};
+  var won=function(n){return Math.round(n).toLocaleString("ko-KR")};
+  var man=function(n){var v=n/10000;return (v<0?"-":"")+Math.abs(v).toLocaleString("ko-KR",{maximumFractionDigits:Math.abs(v)<10?1:0})+"만"};
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+  var stat=function(l,v,s,cls){return '<div><span>'+l+'</span><b class="'+(cls||"")+'">'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'};
+  var sign=function(n){return n>=0?"up":"dn"};
+  var SIDE={buy:"매수",reserve:"예비금",sell:"매도"};
+  var NEED='<p class="wait">GitHub 연결 설정을 하면 여기에 요약이 보입니다. <a href="#connect">연결 설정 열기</a></p>';
+  function b64json(s){var b=atob(s.replace(/\s/g,""));return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,function(x){return x.charCodeAt(0)})))}
+  function ghGet(c,repo,branch,path){
+    return fetch("https://api.github.com/repos/"+encodeURIComponent(c.owner)+"/"+encodeURIComponent(repo)+"/contents/"+path.split("/").map(encodeURIComponent).join("/")+"?ref="+encodeURIComponent(branch),
+      {cache:"no-store",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+c.token,"X-GitHub-Api-Version":"2022-11-28"}})
+    .then(function(r){if(!r.ok)throw new Error(r.status===401?"토큰이 만료됐거나 올바르지 않습니다":r.status===404||r.status===403?"저장소나 파일에 접근할 수 없습니다":"GitHub 오류 ("+r.status+")");return r.json()})
+    .then(function(j){return b64json(j.content)});
+  }
+  function when(iso){var t=Date.parse(iso);if(isNaN(t))return "";var d=new Date(t);return (d.getMonth()+1)+"월 "+d.getDate()+"일 "+pad(d.getHours())+":"+pad(d.getMinutes())}
+
+  // TQQQ
+  function tqPaint(S,E,src,px){
+    // TQ라는 이름은 위에서 설정 키로 쓰이므로 계산 모듈은 window.TQ로 부른다
+    var D=window.TQ.derive(S,E),O=window.TQ.orders(S,D),h="";
+    var st=stat("사이클",D.cyc+"회차","T "+D.T.toFixed(2)+" / "+(+S.N||40))+stat("보유",D.qty+"주",D.qty>0?"평단 "+usd(D.avg):"새 사이클 대기");
+    if(px&&D.qty>0){var pl=(px-D.avg)*D.qty;st+=stat("평가손익",usd(pl),"현재가 "+usd(px)+" ("+(pl>=0?"+":"")+((px/D.avg-1)*100).toFixed(2)+"%)",sign(pl))}
+    else st+=stat("사이클 잔금",usd(D.cash),"1회 매수금 "+usd(O.unit));
+    st+=stat("누적 실현손익",usd(D.pnlAll),"완료 사이클 "+D.cycles.length+"회",D.cycles.length?sign(D.pnlAll):"")+(D.resC>0?stat("예비금 잔액",usd(Math.max(0,D.resLeft)),"전체 "+usd(D.resC)):stat("종료까지",!S.dl?"미설정":(function(){var n=Math.ceil((new Date(S.dl+"T23:59:59")-new Date())/864e5);return n>=0?n+"일":"시한 경과"})(),S.dl||"전략 설정에서 정함"));
+    h+='<div class="stats">'+st+'</div><div class="cols"><div><h3>오늘 주문</h3><ul class="lst">';
+    h+=O.ORD.length?O.ORD.map(function(o){return '<li><span class="sd '+o.side+'">'+SIDE[o.side]+'</span><span class="ty">'+esc(o.type)+'</span><span class="am">'+usd(o.p)+' × '+o.q+'주</span></li>'}).join("")
+      :'<li><span class="em">'+(D.qty===0?"새 사이클입니다. TQQQ 화면에서 전일 종가를 넣으면 첫 매수 주문이 나옵니다.":esc(O.msgs[0]||"주문이 없습니다."))+'</span></li>';
+    if(O.ex)h+='<li><span class="em">원금 소진 구간입니다. TQQQ 화면에서 확인하세요.</span></li>';
+    var rec=E.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:b.ts-a.ts}).slice(0,4);
+    h+='</ul></div><div><h3>최근 체결</h3><ul class="lst">'+(rec.length?rec.map(function(e){return '<li><span class="sd '+e.side+'">'+SIDE[e.side]+'</span><span class="ty">'+esc(e.d)+'</span><span class="am">'+usd(e.p)+' × '+e.q+'주</span></li>'}).join(""):'<li><span class="em">아직 체결 기록이 없습니다.</span></li>')+'</ul></div></div>';
+    h+='<p class="src">'+src+'</p>';
+    $("dTq").innerHTML=h;
+  }
+  function tqLocal(){try{var s=JSON.parse(localStorage.getItem("tqqq-ib3-s")||"null"),e=JSON.parse(localStorage.getItem("tqqq-ib3-e")||"null");return s&&e?{S:s,E:e}:null}catch(x){return null}}
+  function tqPrice(){ // 토스 중계 서버가 설정돼 있으면 현재가 (없거나 실패하면 null)
+    var t;try{t=JSON.parse(localStorage.getItem("tqqq-toss-cfg")||"{}")}catch(e){t={}}
+    if(!t.url||!t.key||!window.fetch)return Promise.resolve(null);
+    var ctl=window.AbortController?new AbortController():null;if(ctl)setTimeout(function(){ctl.abort()},6000);
+    return fetch(t.url.trim().replace(/\/+$/,"")+"/status?check=1",{cache:"no-store",headers:{"X-Relay-Key":t.key},signal:ctl&&ctl.signal})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(j){var h=j&&(j.holdings||[]).filter(function(x){return String(x.symbol).toUpperCase()==="TQQQ"})[0];return h&&h.lastPrice>0?+h.lastPrice:null})
+      .catch(function(){return null});
+  }
+  function loadTq(c){
+    var g;try{g=JSON.parse(localStorage.getItem("tqqq-gh-cfg")||"{}")}catch(e){g={}}
+    var loc=tqLocal(),price=tqPrice();
+    if(!c.token){if(loc)price.then(function(px){tqPaint(Object.assign({},loc.S),loc.E,"이 기기에 남은 임시 저장본입니다. GitHub 연결 설정을 하면 최신 이력을 보여줍니다.",px)});else $("dTq").innerHTML=NEED;return}
+    Promise.all([ghGet(c,g.repo||"hAmA-data",g.branch||"main",g.path||"tqqq/history.json"),price]).then(function(r){
+      var d=r[0];tqPaint(d.settings||{},Array.isArray(d.entries)?d.entries:[],"GitHub 저장본 기준"+(d.savedAt?", "+when(d.savedAt)+" 저장":"")+(r[1]?". 현재가는 토스 보유 종목 기준":""),r[1]);
+    }).catch(function(e){
+      if(loc)price.then(function(px){tqPaint(loc.S,loc.E,"GitHub에서 불러오지 못해 이 기기 임시 저장본을 보여줍니다 ("+esc(e.message)+").",px)});
+      else $("dTq").innerHTML='<p class="wait">불러오지 못했습니다: '+esc(e.message)+'. <a href="#connect">연결 설정 확인</a></p>';
+    });
+  }
+
+  // 플랜
+  function netBars(nets,cur,goal){
+    var W=Math.max(300,Math.round(($("dPl").clientWidth||640))),H=W<480?110:120,T=14,B=20,bw=W/12,vals=nets.filter(function(v){return v!=null});
+    var max=Math.max(goal*1.15,Math.max.apply(null,vals.concat([0]))),min=Math.min(0,Math.min.apply(null,vals.concat([0])));
+    var y=function(v){return T+(max-v)/(max-min||1)*(H-T-B)},y0=y(0),s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="월별 순수지 막대, 현재 '+cur+'월 강조">';
+    s+='<line x1="0" x2="'+W+'" y1="'+y0+'" y2="'+y0+'" stroke="var(--rule)"/>';
+    nets.forEach(function(v,i){
+      var x=i*bw+bw*.22,w=bw*.56,on=i+1===cur;
+      if(v!=null){var y1=y(v),top=Math.min(y0,y1),h=Math.max(1,Math.abs(y1-y0)),r=Math.min(4,h,w/2);
+        var d=v>=0?"M"+x+","+y0+"V"+(top+r)+"Q"+x+","+top+" "+(x+r)+","+top+"H"+(x+w-r)+"Q"+(x+w)+","+top+" "+(x+w)+","+(top+r)+"V"+y0+"Z"
+                  :"M"+x+","+y0+"V"+(top+h-r)+"Q"+x+","+(top+h)+" "+(x+r)+","+(top+h)+"H"+(x+w-r)+"Q"+(x+w)+","+(top+h)+" "+(x+w)+","+(top+h-r)+"V"+y0+"Z";
+        s+='<path d="'+d+'" fill="'+(on?"var(--ac)":"var(--bar)")+'"/>'}
+      s+='<text x="'+(i*bw+bw/2)+'" y="'+(H-5)+'" text-anchor="middle" font-size="11" fill="'+(on?"var(--tx)":"var(--mut)")+'">'+(i+1)+'</text>';
+      s+='<rect x="'+(i*bw)+'" y="0" width="'+bw+'" height="'+H+'" fill="transparent" data-tip="'+(i+1)+'월 · '+(v==null?"기록 없음":won(v)+"원"+(v>=goal?" · 목표 달성":""))+'"/>';
+    });
+    s+='<line x1="0" x2="'+W+'" y1="'+y(goal)+'" y2="'+y(goal)+'" stroke="var(--tx)" stroke-dasharray="4 4" opacity=".45"/></svg>';
+    return s;
+  }
+  function plPaint(d){
+    lastPl=d;var C=PlanCalc(d),s=C.summary(),M=d.META||{};
+    var st=stat("연간 달성률",Math.round(s.all*100)+"%","목표 "+d.GOALS.length+"개 평균")
+      +stat(s.M+"월 점검",s.left?s.left+"개 남음":"모두 기록됨","매월 목표 "+s.monthly.length+"개 중 "+s.done+"개 기록")
+      +(s.show?stat(s.showM+"월 순수지",man(s.show.net),"수입 "+man(s.show.inc)+", 지출 "+man(s.show.out),s.show.net<0?"dn":""):"")
+      +stat("올해 순수지",man(s.cum),won(s.cum)+"원")
+      +stat("저축 목표 달성",s.savOk+" / "+Math.max(0,d.NOW-1)+"개월","월 "+man(M.saveGoal||0)+" 이상");
+    st=st.replace('</b><small>목표 '+d.GOALS.length,'</b><div class="bar"><i style="width:'+Math.round(s.all*100)+'%"></i></div><small>목표 '+d.GOALS.length);
+    $("dPl").innerHTML='<div class="stats">'+st+'</div><div class="mini"><div class="mini-h"><b>월별 순수지</b><span>점선은 저축 목표 '+man(M.saveGoal||0)+'</span></div>'+netBars(s.nets,d.NOW,M.saveGoal||0)+'<div class="tip"></div></div>'
+      +'<p class="src">'+esc((M.year||"")+" "+(M.theme||""))+'</p>';
+    $("plGo").firstChild.textContent=s.M+"월 점검 하기 ";
+  }
+  var lastPl=null,rsz=null;
+  window.addEventListener("resize",function(){clearTimeout(rsz);rsz=setTimeout(function(){if(lastPl)plPaint(lastPl)},150)});
+  function loadPl(c){
+    if(!c.token){$("dPl").innerHTML=NEED;return}
+    ghGet(c,"hAmA-data","main","plan/data.json").then(plPaint)
+      .catch(function(e){$("dPl").innerHTML='<p class="wait">불러오지 못했습니다: '+esc(e.message)+'. <a href="#connect">연결 설정 확인</a></p>'});
+  }
+  function loadDash(){var c=cfg();if(!c.owner)c.token="";loadTq(c);loadPl(c)}
+  // 차트 툴팁
+  document.addEventListener("mousemove",function(e){
+    var r=e.target.closest&&e.target.closest("[data-tip]"),c=e.target.closest&&e.target.closest(".mini");
+    document.querySelectorAll(".mini .tip").forEach(function(t){if(!c||t.parentNode!==c)t.style.opacity=0});
+    if(!r||!c)return;var tip=c.querySelector(".tip"),b=c.getBoundingClientRect();
+    tip.textContent=r.getAttribute("data-tip");tip.style.left=(e.clientX-b.left)+"px";tip.style.top=(e.clientY-b.top-8)+"px";tip.style.opacity=1;
+  });
+  loadDash();
   if(location.hash==="#connect")openConn();
 })();
 </script>

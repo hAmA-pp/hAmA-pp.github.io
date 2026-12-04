@@ -228,6 +228,7 @@ details.tbl table{margin-top:8px}
 <footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="../common/plan-calc.js?v=1"></script>
 <script>
 /* =========================================================
    데이터는 비공개 저장소에서 불러온다 (이 파일에는 개인 정보를 넣지 않는다)
@@ -241,50 +242,10 @@ const man=n=>{const v=n/10000;return (v<0?"-":"")+Math.abs(v).toLocaleString("ko
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let M=1, ED={}, RET={}, CHECKED={};
 
-// 가계부 계산: 변동비 = 지출 합계 − 카드로 낸 고정비 (카드비에 이미 포함되므로 이중 계산 방지)
-function book(m){
-  const b=BUD[m];
-  if(!b){const s=SUM[m];if(!s)return null;return {sal:s[0],oth:s[1],inc:s[0]+s[1],fix:s[2],vr:s[3],out:s[2]+s[3],net:s[0]+s[1]-s[2]-s[3],detail:false}}
-  let sal=0,oth=0,minus=0;b.tx.forEach(([sg,c,a])=>{if(sg==="+"){c==="급여"?sal+=a:oth+=a}else minus+=a});
-  const fix=b.fx.reduce((s,r)=>s+r[1],0),cardFx=b.fx.filter(r=>r[2]==="카드").reduce((s,r)=>s+r[1],0);
-  const vr=Math.max(0,minus-cardFx); // 카드비가 아직 안 들어온 달은 음수가 되지 않게
-  return {sal,oth,inc:sal+oth,fix,vr,cardFx,minus,out:fix+vr,net:sal+oth-fix-vr,detail:true,empty:!b.tx.length};
-}
-// 목표의 m월 기록 (점검 화면에서 입력한 값이 우선)
-function pIdx(g,m){return g.p==="Q"?Math.ceil(m/3)-1:g.p==="H"?(m<=6?0:1):m-1}
-function rec(g,m){
-  const gi=GOALS.indexOf(g),e=ED[gi+":"+m];
-  if(e)return e;
-  if(g.auto==="net"){const b=book(m);return b&&!b.empty?{v:b.net}:{}}
-  if(g.auto==="check"&&m===NOW&&CHECKED[m])return {s:"o"};
-  if(g.k==="ms")return {s:g.s,note:g.note};
-  const raw=(g.v||[])[pIdx(g,m)];
-  if(raw==null)return {};
-  if(g.k==="ratio")return raw[0]==null?{}:{used:raw[0],lim:raw[1]};
-  if(g.k==="num"||g.k==="cnt"||g.k==="sum")return {v:raw};
-  const [s,note]=String(raw).split("|");return {s,note};
-}
-function met(g,r){
-  if(g.k==="chk")return r.s==="o"?true:r.s==="x"?false:null;
-  if(g.k==="num"){if(r.v==null)return r.s==="x"?false:null;return g.dir===">="?r.v>=g.goal:r.v<=g.goal}
-  if(g.k==="ratio")return r.used==null?null:r.used>=r.lim;
-  return null;
-}
-function periods(g,upto){ // upto월까지 끝난 기간 + 현재 기간
-  if(g.p==="Q")return [3,6,9,12].filter(e=>e-2<=upto);
-  if(g.p==="H")return [6,12].filter(e=>e-5<=upto);
-  return Array.from({length:upto},(_,i)=>i+1);
-}
-function rate(g,upto){
-  upto=upto||NOW;
-  if(g.k==="ms")return g.s==="done"?1:g.s==="doing"?.5:0;
-  if(g.k==="cnt"||g.k==="sum"){const s=total(g,upto);return Math.max(0,Math.min(1,s/g.goal))}
-  let ok=0,n=0;periods(g,upto).forEach(m=>{const r=met(g,rec(g,m));if(r!==null){n++;if(r)ok++}});
-  return n?ok/n:null;
-}
-function total(g,upto){let s=0;for(let m=1;m<=(upto||NOW);m++){const r=rec(g,m);if(r.v!=null)s+=r.v}return s}
-const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0)/a.length:0};
-const areaRate=a=>avg(GOALS.filter(g=>g.a===a).map(g=>rate(g)));
+// 계산은 ../common/plan-calc.js (메인 대시보드와 공용). 데이터를 불러오면 C를 만든다
+let C=null;
+const book=m=>C.book(m),rec=(g,m)=>C.rec(g,m),met=(g,r)=>C.met(g,r),periods=(g,u)=>C.periods(g,u),
+      rate=(g,u)=>C.rate(g,u),total=(g,u)=>C.total(g,u),avg=a=>C.avg(a),areaRate=a=>C.areaRate(a);
 const pct=x=>x==null?"—":Math.round(x*100)+"%";
 
 /* ---------- 공통 조각 ---------- */
@@ -607,6 +568,7 @@ async function load(c){
     const j=await r.json(),bin=atob(j.content.replace(/\s/g,""));
     const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,x=>x.charCodeAt(0))));
     ({NOW,AREAS,MANDAL,GOALS,SUM,BUD,CAT,META}=d);
+    C=PlanCalc(d,{ED,CHECKED});
     M=NOW;$("title").textContent=META.year+" · "+META.theme;
     const h=location.hash.slice(1).split("-");if(VIEWS[h[0]])V=h[0];if(+h[1]>=1&&+h[1]<=12)M=+h[1];
     render();
