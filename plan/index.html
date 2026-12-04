@@ -15,11 +15,10 @@
 <meta name="theme-color" content="#10171d" media="(prefers-color-scheme: dark)">
 <title>hAmA Plan</title>
 <script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../common/base.css?v=2">
-<link rel="stylesheet" href="../common/nav.css?v=2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../common/base.css?v=3">
+<link rel="stylesheet" href="../common/nav.css?v=3">
 <style>
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
@@ -43,12 +42,12 @@ main{max-width:1080px;margin:0 auto;padding:32px 16px 72px}
 /* 보기 이름(h2)은 화면 읽기용으로만 두고, 문장(lead)을 제목으로 */
 .view>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .view h2:not(:first-child){position:static;width:auto;height:auto;clip:auto;margin:0 0 10px;font:600 13px/1.4 var(--f-ui);color:var(--mut)}
-.lead{margin:0 0 24px;font:400 clamp(22px,3vw,30px)/1.35 var(--f-disp);letter-spacing:-.02em}
-.lead b{font-weight:600}
+.lead{margin:0 0 24px;font:600 clamp(22px,3vw,30px)/1.35 var(--f-disp);letter-spacing:-.03em}
+.lead b{font-weight:800}
 .sec{margin-top:40px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .box{background:var(--surface);border:1px solid var(--line);padding:20px 22px}
-.box h3{margin:0 0 14px;font:500 17px/1.4 var(--f-disp);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.box h3{margin:0 0 14px;font:700 16px/1.4 var(--f-disp);letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .box h3 a,.box h3 button{font:500 13px/1.4 var(--f-ui);color:var(--mut);text-decoration:none;border-bottom:1px solid var(--rule)}
 .box h3 a:hover,.box h3 button:hover{color:var(--tx);border-color:var(--ac)}
 .box h3 .note{font-family:var(--f-ui)}
@@ -84,7 +83,7 @@ main{max-width:1080px;margin:0 auto;padding:32px 16px 72px}
 .cell{background:var(--surface);border:1px solid var(--line);padding:16px;min-height:118px;text-align:left;display:flex;flex-direction:column;transition:border-color .15s}
 .cell:hover{border-color:var(--rule)}
 .cell[aria-pressed="true"]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
-.cell .an{font:500 18px/1.35 var(--f-disp)}
+.cell .an{font:700 17px/1.35 var(--f-disp)}
 .cell .ac{font-size:12px;color:var(--mut)}
 .cell .pc{margin-top:auto;font-size:24px;font-weight:400;font-variant-numeric:tabular-nums}
 .cell .pc small{font-size:13px;color:var(--mut)}
@@ -102,7 +101,7 @@ th{font-size:12px;font-weight:500;color:var(--mut)}
 th.l,td.l{text-align:left}
 td.l b{font-weight:500}
 td.l small{display:block;font-size:12px;color:var(--mut)}
-tr.grp td{background:var(--bg);font:500 14px/1.4 var(--f-disp);color:var(--tx);text-align:left}
+tr.grp td{background:var(--bg);font:700 13px/1.4 var(--f-disp);color:var(--tx);text-align:left}
 td.cur,th.cur{background:var(--soft)}
 td .o{color:var(--ac);font-size:15px}
 td .x{color:var(--faint)}
@@ -117,7 +116,7 @@ td.rate{font-weight:500}
 .prog{display:flex;align-items:center;gap:16px;margin-bottom:24px}
 .prog .bar{flex:1;margin:0}
 .chk{border:1px solid var(--line);background:var(--surface);margin-bottom:20px}
-.chk h4{margin:0;padding:12px 18px;border-bottom:1px solid var(--line);font:500 16px/1.4 var(--f-disp);background:var(--bg)}
+.chk h4{margin:0;padding:12px 18px;border-bottom:1px solid var(--line);font:700 15px/1.4 var(--f-disp);background:var(--bg)}
 .ci{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
 .ci:first-of-type{border-top:0}
 .ci .nm b{font-weight:500}

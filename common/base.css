@@ -6,8 +6,8 @@
   --ac:#e2541c;--soft:#f8e6dc;--ink:#1d2b38;--on-ink:#eef1ec;
   --up:#d12f3a;--dn:#2557c9;--up-bg:#fbe5e5;--dn-bg:#e4ebfa;
   --buy:var(--up);--sell:var(--dn);--wb:#fbeadf;--wt:#8a3510;--bar:#e9c2ad;
-  --f-disp:"Hahmlet","Noto Serif KR",serif;
-  --f-ui:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-disp:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-ui:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -34,7 +34,7 @@ a{color:inherit}
 .page-head{max-width:1080px;margin:0 auto;padding:44px 16px 28px}
 .page-head .in{position:relative;padding-left:22px}
 .page-head .in::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:5px;border-left:2px solid var(--ac);border-right:1px solid var(--ac)}
-.page-head h1{margin:0;font:500 clamp(30px,5vw,44px)/1.15 var(--f-disp);letter-spacing:-.02em}
+.page-head h1{margin:0;font:700 clamp(30px,5vw,44px)/1.15 var(--f-disp);letter-spacing:-.03em}
 .page-head p{margin:8px 0 0;color:var(--mut);font-size:14px}
 .page-head .tag{display:inline-block;margin-top:12px;padding:2px 9px;border:1px solid var(--rule);font-size:12px;color:var(--mut)}
 

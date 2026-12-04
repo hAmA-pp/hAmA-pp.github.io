@@ -7,7 +7,7 @@
 .hm-top a.hm-link{font-size:14px;font-weight:500;text-decoration:none;color:var(--mut)}
 .hm-top a.hm-link:hover{color:var(--tx)}
 .hm-top a.hm-link.on{color:var(--tx);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:var(--ac)}
-.hm-logo{font:600 23px/1 var(--f-disp);letter-spacing:-.02em;text-decoration:none;color:inherit}
+.hm-logo{font:800 22px/1 var(--f-disp);letter-spacing:-.04em;text-decoration:none;color:inherit}
 .hm-icon{position:relative;width:36px;height:36px;min-height:0;display:grid;place-items:center;padding:0;margin:0;border:0;border-radius:0;background:none;color:inherit;cursor:pointer;text-decoration:none}
 .hm-icon:hover{background:var(--line);color:inherit}
 .hm-icon svg{width:21px;height:21px}
@@ -27,7 +27,7 @@ body.hm-menu .hm-drawer{transform:none;visibility:visible;transition:transform .
 .hm-drawer .hm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
 .hm-drawer .hm-list a{display:block;padding:14px 0 14px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;border-left:2px solid transparent}
 .hm-drawer .hm-list a:hover{border-left-color:var(--rule)}
-.hm-drawer .hm-list b{display:block;font:500 18px/1.35 var(--f-disp)}
+.hm-drawer .hm-list b{display:block;font:600 17px/1.4 var(--f-disp);letter-spacing:-.01em}
 .hm-drawer .hm-list small{color:var(--mut);font-size:13px}
 .hm-drawer .hm-list a.on{border-left-color:var(--ac)}
 .hm-drawer .hm-foot{margin-top:auto;font-size:12px;color:var(--mut)}
