@@ -29,18 +29,18 @@
 .ln>.bd{padding:22px 0 22px 30px;min-width:0}
 
 /* 오늘 */
-.day .mg{padding-top:30px}
-.day .bd{padding-top:26px;padding-bottom:34px}
-.date{margin:0;display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;font-family:var(--f-disp);font-weight:400}
-.date .n{font-size:clamp(112px,19vw,200px);line-height:.8;font-weight:200;letter-spacing:-.06em;font-variant-numeric:lining-nums}
-.date .w{font-size:clamp(24px,3.4vw,34px);line-height:1.2;padding-bottom:.18em;font-weight:600;letter-spacing:-.02em}
-.date .w small{display:block;font-size:.5em;color:var(--mut);font-family:var(--f-ui)}
-.mkt{margin:26px 0 0;font-size:15px;line-height:1.7}
-.mkt .lamp{display:inline-block;width:9px;height:9px;margin-right:10px;border-radius:50%;background:var(--faint);transform:translateY(-1px)}
-.mkt span.sub{margin-left:10px;white-space:nowrap}
+/* 오늘: 한 줄짜리 장부 머리. 왼쪽 날짜, 오른쪽 미국 장 */
+.day .mg{padding-top:24px}
+.day .bd{display:flex;align-items:center;justify-content:space-between;gap:10px 32px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
+.date{margin:0;display:flex;align-items:center;gap:12px;font-family:var(--f-disp);font-weight:400}
+.date .n{font-size:56px;line-height:1;font-weight:200;letter-spacing:-.05em;font-variant-numeric:lining-nums}
+.date .w{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.02em}
+.date .w small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--mut);font-family:var(--f-ui)}
+.mkt{margin:0;max-width:30em;font-size:14px;line-height:1.6;text-align:right}
+.mkt .lamp{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--faint);transform:translateY(-1px)}
+.mkt span.sub{display:block;color:var(--mut);font-size:12px}
 .mkt.open .lamp{background:#2fb36a;box-shadow:0 0 0 4px rgba(47,179,106,.18)}
 .mkt b{font-weight:600}
-.mkt span.sub{color:var(--mut);font-size:13px}
 
 /* 대시보드 패널 (장부 한 줄 = 도구 하나) */
 .pn .bd{padding-top:24px;padding-bottom:28px}
@@ -106,7 +106,9 @@
   .book{--m:58px}
   .ln>.mg{padding-right:10px;font-size:12px}
   .ln>.bd{padding-left:22px}
-  .date{gap:6px 12px}
+  .day .bd{padding-top:12px;padding-bottom:14px}
+  .date .n{font-size:46px}
+  .mkt{text-align:left;font-size:13px}
   .cols{grid-template-columns:1fr;gap:6px}
   .stats{grid-template-columns:1fr 1fr}
   .stats b{font-size:19px}
@@ -135,9 +137,9 @@
 
 <main class="book">
   <section class="ln day" aria-labelledby="today">
-    <div class="mg" id="ym">2026년<br>12월</div>
+    <div class="mg">오늘</div>
     <div class="bd">
-      <h1 class="date" id="today"><span class="n" id="dN">4</span><span class="w"><span id="dW">금요일</span><small>오늘의 장부</small></span></h1>
+      <h1 class="date" id="today"><span class="n" id="dN">4</span><span class="w"><span id="dW">금요일</span><small id="ym">2026년 12월</small></span></h1>
       <p class="mkt" id="mkt"><span class="lamp"></span><span>미국 장 시간을 확인하는 중</span></p>
     </div>
   </section>
@@ -191,7 +193,7 @@
   }
   var WD=["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
   var now=Date.now(),k=parts(now,KST);
-  $("ym").innerHTML=k.y+"년<br>"+k.m+"월";$("dN").textContent=k.d;$("dW").textContent=WD[k.wd];
+  $("ym").textContent=k.y+"년 "+k.m+"월";$("dN").textContent=k.d;$("dW").textContent=WD[k.wd];
 
   // 미국 장 (NYSE 정규장 09:30~16:00 뉴욕 시간). 휴장·조기 폐장은 2026~2027년만 반영
   var HOL={"2026-01-01":1,"2026-01-19":1,"2026-02-16":1,"2026-04-03":1,"2026-05-25":1,"2026-06-19":1,"2026-07-03":1,"2026-09-07":1,"2026-11-26":1,"2026-12-25":1,
