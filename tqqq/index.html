@@ -1,4 +1,3 @@
-<!-- index.html -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -8,77 +7,168 @@
 <link rel="icon" href="../favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="../favicon-192.png?v=3" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=3">
-<title>TQQQ 무한매수법 주문 계산기</title>
+<title>hAmA TQQQ</title>
 <script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../common/nav.css?v=1">
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--tx:#1b1f24;--mut:#667085;--bd:#dfe3e8;--ac:#2563eb;--buy:#c2410c;--sell:#15803d;--wb:#fef3c7;--wt:#92400e;--ok:#dcfce7;--okt:#166534;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1419;--card:#1a2028;--tx:#e6e9ee;--mut:#98a2b3;--bd:#2d3540;--ac:#6ea0ff;--buy:#fb923c;--sell:#4ade80;--wb:#3a2e0e;--wt:#fcd34d;--ok:#12301d;--okt:#86efac;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1419;--card:#1a2028;--tx:#e6e9ee;--mut:#98a2b3;--bd:#2d3540;--ac:#6ea0ff;--buy:#fb923c;--sell:#4ade80;--wb:#3a2e0e;--wt:#fcd34d;--ok:#12301d;--okt:#86efac;color-scheme:dark}
+:root{
+  --bg:#f7f6f3;--surface:#ffffff;--tx:#1d1d1b;--mut:#6e6c66;--faint:#a3a09a;--line:#e4e2dc;--ac:#d24c17;--soft:#fbeee6;
+  --buy:#d24c17;--sell:#2f8a57;--wb:#fbeee6;--wt:#8a3510;
+  --s1a:#3c5a73;--s1b:#9fb7c4;--s1c:#d9e3e8;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121211;--surface:#1b1b1a;--tx:#ecebe7;--mut:#9a978f;--faint:#67655f;--line:#2a2a28;--ac:#ff7a45;--soft:#2a1b13;
+  --buy:#ff7a45;--sell:#5cc98a;--wb:#2a1b13;--wt:#ffb08a;
+  --s1a:#0d1a26;--s1b:#1f3a50;--s1c:#35607a;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#121211;--surface:#1b1b1a;--tx:#ecebe7;--mut:#9a978f;--faint:#67655f;--line:#2a2a28;--ac:#ff7a45;--soft:#2a1b13;
+  --buy:#ff7a45;--sell:#5cc98a;--wb:#2a1b13;--wt:#ffb08a;
+  --s1a:#0d1a26;--s1b:#1f3a50;--s1c:#35607a;
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
-main{max-width:900px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:4px 0 4px}h2{font-size:16px;margin:0 0 10px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-label{display:block;font-size:12px;color:var(--mut)}
-input[type=number],input[type=date],input[type=text],input[type=password],select{width:100%;margin-top:3px;padding:7px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
-.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--tx)}
-.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:10px}
-.kpi div{background:var(--bg);border-radius:8px;padding:8px}
-.kpi b{display:block;font-size:17px}.kpi span{font-size:11px;color:var(--mut)}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{font-size:12px;color:var(--mut);font-weight:600}
-.buy{color:var(--buy);font-weight:600}.sell{color:var(--sell);font-weight:600}.pos{color:var(--sell)}.neg{color:var(--buy)}
-.msg{padding:9px 11px;border-radius:8px;margin:8px 0;font-size:13px;background:var(--wb);color:var(--wt)}
-.note{font-size:12px;color:var(--mut)}
-button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
-button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-button.mini{padding:3px 8px;font-size:12px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-details{margin-top:6px}summary{cursor:pointer;font-size:13px;color:var(--ac)}
 html{-webkit-text-size-adjust:100%}
-section.card.fold>h2:first-child{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none;-webkit-tap-highlight-color:transparent}
-section.card.fold>h2:first-child::after{content:"▾";color:var(--mut);font-size:15px;transition:transform .15s}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Outfit",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+code{font-size:12px;padding:1px 5px;background:var(--bg);border:1px solid var(--line)}
+
+/* 배경 띠: 메인 'TQQQ' 슬라이드와 같은 배경 */
+.band{position:relative;overflow:hidden;color:#fff;padding:56px 16px 48px;text-align:center;
+  background:radial-gradient(120% 90% at 80% 10%,var(--s1c),transparent 55%),linear-gradient(160deg,var(--s1b),var(--s1a) 70%)}
+.band::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.12);pointer-events:none}
+.band svg{position:absolute;inset:0;width:100%;height:100%}
+.band>div{position:relative;z-index:1}
+.band .kicker{font-size:12px;font-weight:500;letter-spacing:.24em;opacity:.9}
+.band h1{margin:10px 0 6px;font-weight:400;font-size:clamp(30px,5vw,48px);line-height:1.1;letter-spacing:-.01em;text-transform:uppercase}
+.band p{margin:0;opacity:.9;font-size:14px}
+
+/* 섹션 바로가기 (PLAN 탭과 같은 모양) */
+nav.tabs{position:sticky;top:56px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .in{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:26px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .in::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;padding:16px 0 14px;font-size:13px;font-weight:500;letter-spacing:.12em;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent}
+nav.tabs a small{display:block;font-size:11px;letter-spacing:0;font-weight:400;color:var(--faint);margin-top:1px}
+nav.tabs a:hover{color:var(--tx);border-color:var(--ac)}
+nav.tabs .sp{flex:1}
+nav.tabs a.sm{font-size:12px;letter-spacing:.04em;padding:0}
+nav.tabs a.sm:hover{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+
+main{max-width:1080px;margin:0 auto;padding:40px 16px 80px}
+h2{margin:0 0 16px;font-size:17px;font-weight:500;letter-spacing:-.005em}
+h2[data-en]::before{content:attr(data-en);display:block;font-size:11px;font-weight:600;letter-spacing:.22em;color:var(--mut);margin-bottom:2px}
+h2.sub{font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--mut);margin:24px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);padding:22px;margin-bottom:24px;scroll-margin-top:130px}
+#gh{border-top:3px solid var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+label{display:block;font-size:12px;letter-spacing:.02em;color:var(--mut)}
+input[type=number],input[type=date],input[type=text],input[type=password],select{width:100%;margin-top:5px;padding:9px 10px;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--tx);font:inherit;font-size:15px}
+input:focus,select:focus{outline:none;border-color:var(--ac)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx);align-self:end;padding-bottom:9px}
+.chk input{accent-color:var(--ac);width:16px;height:16px;margin:0}
+
+/* 숫자 카드 */
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border:1px solid var(--line);background:var(--surface);overflow:hidden;margin-bottom:16px}
+.kpi div{padding:14px 16px;box-shadow:-1px -1px 0 var(--line);display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.kpi b{display:block;font-size:22px;font-weight:400;letter-spacing:-.01em;margin-top:2px}
+.kpi span{font-size:11px;letter-spacing:.12em;color:var(--mut)}
+
+/* 표 */
+.scroll{overflow-x:auto;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--mut);background:var(--bg)}
+.buy{color:var(--buy);font-weight:500}.sell{color:var(--sell);font-weight:500}.pos{color:var(--sell)}.neg{color:var(--buy)}
+.msg{padding:10px 14px;margin:0 0 12px;font-size:13px;background:var(--wb);color:var(--wt);border-left:3px solid var(--ac)}
+.note{font-size:13px;line-height:1.7;color:var(--mut)}
+
+/* 버튼 */
+button{font:inherit;font-size:13px;font-weight:500;letter-spacing:.04em;padding:9px 16px;border:1px solid var(--tx);border-radius:0;background:transparent;color:var(--tx);cursor:pointer;transition:background-color .15s,color .15s}
+button:hover{background:var(--tx);color:var(--bg)}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.pri:hover{filter:brightness(1.08);background:var(--ac);color:#fff}
+button.mini{padding:4px 10px;font-size:12px;border-color:var(--line);color:var(--mut)}
+button.mini:hover{border-color:var(--tx);color:var(--bg)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-size:13px;font-weight:500;letter-spacing:.04em;color:var(--tx)}
+summary:hover{color:var(--ac)}
+section.card>details:first-child{margin-top:0;border-top:0;padding-top:0}
+
+/* 접기 */
+section.card.fold>h2:first-child{cursor:pointer;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;user-select:none;-webkit-tap-highlight-color:transparent;flex-wrap:wrap}
+section.card.fold>h2:first-child::before{flex-basis:100%}
+section.card.fold>h2:first-child::after{content:"";width:8px;height:8px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:translateY(-6px) rotate(45deg);transition:transform .15s;margin-left:auto}
 section.card.fold.closed>h2:first-child{margin-bottom:0}
-section.card.fold.closed>h2:first-child::after{transform:rotate(-90deg)}
+section.card.fold.closed>h2:first-child::after{transform:translateY(-3px) rotate(-45deg)}
 section.card.fold.closed>:not(:first-child){display:none}
-section.card.fold>h2:first-child:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}
-nav a.sm{color:var(--mut)}
-a.home{display:inline-block;font-size:13px;color:var(--mut);text-decoration:none;padding:4px 0;order:-4;align-self:flex-start}a.home:hover{color:var(--ac)}
-nav{display:flex;gap:8px;overflow-x:auto;margin:8px 0 12px}
-nav a{flex:none;padding:7px 14px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--ac);font-size:13px;text-decoration:none}
+section.card.fold>h2:first-child:focus-visible{outline:2px solid var(--ac);outline-offset:4px}
+
+footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:var(--mut);display:flex;justify-content:space-between}
+
 @media (max-width:640px){
-main{display:flex;flex-direction:column;padding:12px 12px 32px}
-h1{order:-3;font-size:18px}#gh{order:-2}nav{order:-1}
+main{display:flex;flex-direction:column;padding:24px 12px 32px}
+#gh{order:-2}
 main>section:nth-of-type(2){order:1}main>section:nth-of-type(3){order:2}main>section:nth-of-type(5){order:3}main>section:nth-of-type(4){order:4}main>section:nth-of-type(6){order:5}main>section:nth-of-type(1){order:6}main>section:nth-of-type(7){order:7}
-.card{padding:12px;margin-bottom:12px;scroll-margin-top:8px}
+.band{padding:40px 16px 34px}
+.card{padding:16px;margin-bottom:14px}
 input[type=number],input[type=date],input[type=text],input[type=password],select{font-size:16px;min-height:44px}
 button{min-height:44px;font-size:14px}
-.kpi b{font-size:16px}
+.kpi{grid-template-columns:1fr 1fr}
+.kpi b{font-size:18px}
+.scroll{border:0}
 table,thead,tbody,tr,td{display:block}
 thead{display:none}
-tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
+tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;border:1px solid var(--line);padding:12px;margin-bottom:8px;background:var(--surface)}
 td,td:first-child{border:0;padding:2px 0;text-align:left;white-space:normal}
-td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut)}
+td::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.06em;color:var(--mut)}
 td.w,td[colspan]{grid-column:1/-1}
 td button{width:100%}
 }
 </style>
 </head>
 <body>
+<script src="../common/nav.js?v=1"></script>
+
+<section class="band">
+  <svg viewBox="0 0 1600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g stroke="rgba(255,255,255,.10)" stroke-width="1"><path d="M0 100H1600M0 200H1600M0 300H1600"/><path d="M200 0V400M400 0V400M600 0V400M800 0V400M1000 0V400M1200 0V400M1400 0V400"/></g>
+    <path d="M-20 360 L120 330 L220 345 L330 300 L430 320 L540 260 L640 285 L760 220 L860 245 L980 180 L1080 205 L1200 135 L1300 160 L1420 95 L1620 60" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-20 360 L120 330 L220 345 L330 300 L430 320 L540 260 L640 285 L760 220 L860 245 L980 180 L1080 205 L1200 135 L1300 160 L1420 95 L1620 60 V400 H-20Z" fill="rgba(255,255,255,.06)"/>
+  </svg>
+  <div>
+    <div class="kicker">INFINITE BUYING</div>
+    <h1>TQQQ</h1>
+    <p>무한매수법 주문 계산 · 토스 자동 주문 · 체결 이력</p>
+  </div>
+</section>
+
+<nav class="tabs" aria-label="TQQQ 메뉴"><div class="in">
+  <a href="#s-order">ORDER<small>오늘 주문</small></a>
+  <a href="#fform">FILLS<small>체결 기록</small></a>
+  <a href="#s-hist">HISTORY<small>이력</small></a>
+  <a href="#s-cfg">SETTINGS<small>설정</small></a>
+  <span class="sp"></span>
+  <a href="#" id="foldAll" class="sm">모두 접기</a>
+  <a href="#" id="unfoldAll" class="sm">모두 펼치기</a>
+</div></nav>
+
 <main>
-<a href="../" class="home">← hAmA</a>
-<h1>TQQQ 무한매수법 주문 계산기</h1>
 <div class="card" id="gh">
-<h2>주문 전송 · 이력 저장</h2>
+<h2 data-en="SYNC">주문 전송 · 이력 저장</h2>
 <div class="row" style="margin-top:0"><button class="pri" id="tsSend">토스로 오늘 주문 전송</button><button class="ghsave">저장</button><button class="ghload">불러오기</button></div>
-<p class="note" id="tsRes" style="white-space:pre-line;margin:8px 0 0"></p>
-<p class="note gst" id="sync" style="margin:8px 0 0"></p>
+<p class="note" id="tsRes" style="white-space:pre-line;margin:10px 0 0"></p>
+<p class="note gst" id="sync" style="margin:6px 0 0"></p>
 <details id="ghcfg"><summary>GitHub 연결 설정</summary>
-<div class="grid" style="margin-top:8px">
+<div class="grid" style="margin-top:12px">
 <label>소유자 (사용자명)<input type="text" id="ghOwner" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
 <label>저장소 이름<input type="text" id="ghRepo" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
 <label>브랜치<input type="text" id="ghBranch" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
@@ -89,7 +179,7 @@ td button{width:100%}
 <p class="note">이력은 위 저장소의 지정한 파일(JSON)에 커밋으로 저장됩니다. 공개 저장소에 저장하면 이력이 누구에게나 보이므로, 이력 전용 비공개(private) 저장소를 따로 만드는 것을 권장합니다. 토큰은 GitHub의 Settings → Developer settings → Fine-grained tokens에서 그 저장소 하나만 선택하고 Contents 권한을 Read and write로 발급하세요. 토큰은 이 기기 브라우저에만 저장되고 저장소에는 올라가지 않습니다. 공용 기기에서는 “이 기기에 토큰 저장”을 끄세요.</p>
 </details>
 <details id="tscfg"><summary>토스 자동 주문 연결 설정</summary>
-<div class="grid" style="margin-top:8px">
+<div class="grid" style="margin-top:12px">
 <label>중계 서버 주소<input type="text" id="tsUrl" placeholder="https://….ts.net" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
 <label>중계 키<input type="password" id="tsKey" autocomplete="off"></label>
 <label class="chk"><input type="checkbox" id="tsRem"> 이 기기에 키 저장</label>
@@ -97,11 +187,10 @@ td button{width:100%}
 <div class="row"><button id="tsCheck">연결 확인</button><button id="tsSync">토스 체결 불러오기</button></div>
 <p class="note">주문은 라즈베리파이의 중계 서버를 거쳐 나갑니다.<br>· 주소: 파이에서 <code>tailscale funnel status</code><br>· 중계 키: config.json의 relayKey<br>· 사이트를 열면 토스 체결 중 기록에 없는 것만 자동으로 추가·저장합니다.</p>
 </details>
-<p class="note" id="tstat" style="margin:6px 0 0"></p></div>
-<nav><a href="#s-order">오늘 주문</a><a href="#fform">체결 기록</a><a href="#s-hist">이력</a><a href="#s-cfg">설정</a><a href="#" id="foldAll" class="sm">모두 접기</a><a href="#" id="unfoldAll" class="sm">모두 펼치기</a></nav>
+<p class="note" id="tstat" style="margin:10px 0 0"></p></div>
 
 <section class="card" id="s-cfg">
-<h2>1. 전략 설정</h2>
+<h2 data-en="SETTINGS">1. 전략 설정</h2>
 <div class="grid">
 <label>총 투자 총액 ($)<input type="number" id="total" step="any"></label>
 <label>폭락 예비금 비율 (%)<input type="number" id="rp" step="any"></label>
@@ -116,7 +205,7 @@ td button{width:100%}
 </section>
 
 <section class="card">
-<h2>2. 현재 상태</h2>
+<h2 data-en="POSITION">2. 현재 상태</h2>
 <div class="kpi" id="posKpi"></div>
 <div class="grid" id="pcw">
 <label>전일 종가 ($)<input type="number" id="pc" step="any"></label>
@@ -125,14 +214,14 @@ td button{width:100%}
 </section>
 
 <section class="card" id="s-order">
-<h2>3. 오늘의 LOC 주문</h2>
+<h2 data-en="TODAY'S ORDER">3. 오늘의 LOC 주문</h2>
 <div class="kpi" id="kpi"></div>
 <div id="msgs"></div>
 <div class="scroll"><table><thead><tr><th>구분</th><th>주문 유형</th><th>가격</th><th>수량</th><th>금액</th><th></th></tr></thead><tbody id="orders"></tbody></table></div>
 </section>
 
 <section class="card">
-<h2>4. 폭락 예비금 규칙</h2>
+<h2 data-en="RESERVE">4. 폭락 예비금 규칙</h2>
 <div class="grid">
 <label>1단계 평단 대비 하락 (%)<input type="number" id="d1" step="any"></label>
 <label>2단계 평단 대비 하락 (%)<input type="number" id="d2" step="any"></label>
@@ -140,14 +229,14 @@ td button{width:100%}
 <label>1단계 투입 (예비금의 %)<input type="number" id="s1" step="any"></label>
 <label>2단계 투입 (예비금의 %)<input type="number" id="s2" step="any"></label>
 </div>
-<div class="kpi" id="rKpi" style="margin-top:10px"></div>
+<div class="kpi" id="rKpi" style="margin-top:16px"></div>
 <div class="scroll"><table><thead><tr><th>단계</th><th>발동 가격</th><th>투입금</th><th>수량</th><th>상태</th><th></th></tr></thead><tbody id="tiers"></tbody></table></div>
 <p class="note" id="tsTierRes" style="white-space:pre-line"></p>
 <p class="note">3단계는 남은 예비금 전액입니다. 주문은 LOC가 아닌 지정가(또는 장중)로 넣습니다. 체결 기록에 단계를 지정해 입력하면 완료 처리됩니다.</p>
 </section>
 
 <section class="card" id="fform">
-<h2>5. 체결 기록 입력</h2>
+<h2 data-en="FILLS">5. 체결 기록 입력</h2>
 <div class="grid">
 <label>체결일<input type="date" id="fd"></label>
 <label>구분<select id="fs"><option value="buy">매수</option><option value="reserve">예비금 매수</option><option value="sell">매도</option></select></label>
@@ -163,13 +252,12 @@ td button{width:100%}
 </section>
 
 <section class="card" id="s-hist">
-<h2>6. 이력</h2>
+<h2 data-en="HISTORY">6. 이력</h2>
 <div class="kpi" id="hKpi"></div>
-<h2 style="font-size:14px">사이클 요약</h2>
+<h2 class="sub">사이클 요약</h2>
 <div class="scroll"><table><thead><tr><th>사이클</th><th>기간</th><th>매수 합계</th><th>매도 합계</th><th>손익</th><th>수익률</th></tr></thead><tbody id="cycles"></tbody></table></div>
-<h2 style="font-size:14px;margin-top:14px">체결 내역</h2>
+<h2 class="sub">체결 내역</h2>
 <div class="scroll"><table><thead><tr><th>날짜</th><th>구분</th><th>가격</th><th>수량</th><th>금액</th><th>T(기록 후)</th><th>메모</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
-
 </section>
 
 <section class="card">
@@ -184,6 +272,7 @@ T는 체결 기록마다 갱신합니다: 매수 시 T += 매수금 ÷ 1회 매�
 이 공식은 널리 알려진 V2.1~V2.2 계열 해석을 구현한 것이며, 라오어 원문과 세부 규칙이 다를 수 있습니다. 실제 주문 전에 원문과 비교해 확인하세요. 투자 조언이 아니며 손익은 본인 책임입니다.</p></details>
 </section>
 </main>
+<footer><span>© 2026 hAmA</span><a href="#top" style="text-decoration:none">TOP ↑</a></footer>
 <script>
 const $=id=>document.getElementById(id);
 const LS="tqqq-ib3-s",LE="tqqq-ib3-e";
