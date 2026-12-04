@@ -200,7 +200,7 @@ const today=()=>new Date().toLocaleDateString("sv-SE");
 const SIDE={buy:"매수",reserve:"예비금 매수",sell:"매도"};
 function load(){ids.forEach(i=>$(i).value=S[i]);$("m01").checked=!!S.m01;$("re").checked=!!S.re}
 const LC="tqqq-gh-cfg";
-let GH={owner:"",repo:"",branch:"main",path:"data/tqqq-history.json",token:"",remember:true};
+let GH={owner:"",repo:"hAmA-data",branch:"main",path:"tqqq/history.json",token:"",remember:true};
 let lastSha=null,dirty=false,force=false,armLoad=false,busy=false,lastMsg="",lastBad=false;
 try{GH=Object.assign(GH,JSON.parse(localStorage.getItem(LC)||"{}"))}catch(e){}
 function paint(t,bad){document.querySelectorAll(".gst").forEach(el=>{el.textContent=t;el.style.color=bad?"var(--buy)":""})}
@@ -414,6 +414,7 @@ function unfold(s){if(s&&s.classList.contains("closed"))setFold(s,false)}
   document.querySelectorAll("nav a").forEach(a=>{const t=a.getAttribute("href");if(t&&t.length>1)a.addEventListener("click",()=>unfold(document.querySelector(t)))});
 })();
 (function initGH(){
+  try{const m=JSON.parse(localStorage.getItem("hama-gh")||"{}")||{};if(!GH.token&&m.token)GH.token=m.token;if(!GH.owner&&m.owner)GH.owner=m.owner}catch(e){} // 메인 '연결 설정'
   if(!GH.owner&&/\.github\.io$/.test(location.hostname))GH.owner=location.hostname.split(".")[0];
   $("ghOwner").value=GH.owner;$("ghRepo").value=GH.repo;$("ghBranch").value=GH.branch;$("ghPath").value=GH.path;$("ghToken").value=GH.token;$("ghRem").checked=GH.remember!==false;
   const map={ghOwner:"owner",ghRepo:"repo",ghBranch:"branch",ghPath:"path",ghToken:"token"};

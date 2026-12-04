@@ -126,6 +126,27 @@ a.card:hover h3 .go{color:var(--ac);transform:translateX(3px)}
 .about p{margin:0;color:var(--mut);max-width:560px}
 footer{max-width:1080px;margin:0 auto;padding:56px max(16px,env(safe-area-inset-left)) max(40px,env(safe-area-inset-bottom));font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
+/* ---------- 연결 설정 (GitHub 토큰) ---------- */
+.icon{position:relative}
+.icon .dot{position:absolute;right:3px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--ac);display:none}
+.icon.set .dot{display:block}
+.modal{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:16px;background:rgba(0,0,0,.5)}
+.modal.on{display:grid}
+.panel{width:min(440px,100%);background:var(--bg);color:var(--tx);border:1px solid var(--line);padding:24px}
+.panel h3{margin:0;font-size:12px;font-weight:600;letter-spacing:.22em;color:var(--mut)}
+.panel .ttl{margin:4px 0 20px;font-size:22px;font-weight:400}
+.panel label{display:block;font-size:12px;letter-spacing:.04em;color:var(--mut);margin-bottom:14px}
+.panel input{display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid var(--line);background:var(--surface);color:var(--tx);font:inherit;font-size:16px}
+.panel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.panel .b{padding:11px 16px;border:1px solid var(--tx);font-size:13px;font-weight:500;letter-spacing:.06em}
+.panel .b.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.panel .b.ghost{border-color:var(--line);color:var(--mut)}
+.panel .b.ghost:hover{color:var(--tx);border-color:var(--mut)}
+.panel .b.warn{border-color:var(--ac);color:var(--ac)}
+.panel .msg{min-height:21px;margin:14px 0 0;font-size:13px}
+.panel .msg.ok{color:var(--tx)}.panel .msg.bad{color:var(--ac)}
+.panel .note{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:var(--mut)}
+
 @media (max-width:720px){
   .top .left a.link,.top .right a.link{display:none}
   .copy{padding:0 36px}
@@ -154,7 +175,11 @@ footer{max-width:1080px;margin:0 auto;padding:56px max(16px,env(safe-area-inset-
     <a class="link" href="#about">ABOUT</a>
   </div>
   <a class="logo" href="./">hAmA</a>
-  <div class="right">
+  <div class="right" style="gap:8px">
+    <button class="icon" id="keyBtn" type="button" aria-label="GitHub 연결 설정" title="GitHub 연결 설정" aria-haspopup="dialog" aria-controls="conn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6 20 3M16.5 6.5l3 3M14 9l2.5 2.5"/></svg>
+      <span class="dot"></span>
+    </button>
     <button class="icon theme" id="theme" type="button" aria-label="다크/라이트 모드 전환" title="다크/라이트 모드 전환">
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -174,9 +199,26 @@ footer{max-width:1080px;margin:0 auto;padding:56px max(16px,env(safe-area-inset-
     <a href="tqqq/"><b>TQQQ 무한매수</b><small>주문 계산 · 토스 자동 주문 · 체결 이력</small></a>
     <a href="plan/"><b>PLAN</b><small>연간계획 · 월간점검 · 가계부</small></a>
     <a href="#about" data-close><b>ABOUT</b><small>이 공간에 대하여</small></a>
+    <a href="#connect" data-close data-connect><b>연결 설정</b><small>GitHub 토큰 · 이 기기에만 저장</small></a>
   </nav>
   <p class="foot">© <span class="yr">2026</span> hAmA</p>
 </aside>
+
+<div class="modal" id="conn" role="dialog" aria-modal="true" aria-labelledby="connT" aria-hidden="true">
+  <form class="panel" id="connForm" autocomplete="off">
+    <h3>SETTINGS</h3>
+    <p class="ttl" id="connT">GitHub 연결</p>
+    <label>GitHub 사용자명<input id="cOwner" autocapitalize="none" spellcheck="false" required></label>
+    <label>액세스 토큰<input id="cToken" type="password" spellcheck="false"></label>
+    <div class="row">
+      <button class="b pri" type="submit" id="cSave">저장하고 확인</button>
+      <button class="b ghost" type="button" id="cClear">이 기기에서 지우기</button>
+      <button class="b ghost" type="button" id="cClose">닫기</button>
+    </div>
+    <p class="msg" id="cMsg" role="status"></p>
+    <p class="note">비공개 저장소 <b>hAmA-data</b>의 Contents 읽기·쓰기 권한이 있는 토큰을 넣으세요. 접근이 확인되면 저장합니다.<br>토큰은 이 기기 브라우저에만 저장되고, TQQQ와 PLAN 페이지가 함께 씁니다.</p>
+  </form>
+</div>
 
 <main>
 <section class="hero" id="hero" aria-roledescription="carousel" aria-label="소개">
@@ -333,6 +375,70 @@ footer{max-width:1080px;margin:0 auto;padding:56px max(16px,env(safe-area-inset-
   document.getElementById("dim").addEventListener("click",function(){menu(false)});
   drawer.querySelectorAll("[data-close]").forEach(function(a){a.addEventListener("click",function(){menu(false)})});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&body.classList.contains("menu"))menu(false)});
+
+  // 연결 설정 (GitHub 토큰): hama-gh에 저장하고 TQQQ·PLAN 설정에도 반영
+  var DATA_REPO="hAmA-data",KEY="hama-gh",TQ="tqqq-gh-cfg",PL="hama-plan-gh";
+  var conn=document.getElementById("conn"),keyBtn=document.getElementById("keyBtn"),cMsg=document.getElementById("cMsg");
+  var cOwner=document.getElementById("cOwner"),cToken=document.getElementById("cToken"),cClear=document.getElementById("cClear"),armClear=false,lastFocus=null;
+  function rd(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return {}}}
+  function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+  function cfg(){
+    var s=rd(KEY),t=rd(TQ),p=rd(PL),guess=/\.github\.io$/.test(location.hostname)?location.hostname.split(".")[0]:"";
+    return {owner:s.owner||t.owner||p.owner||guess,token:s.token||t.token||p.token||""};
+  }
+  function paintKey(){keyBtn.classList.toggle("set",!!cfg().token)}
+  function say(t,cls){cMsg.textContent=t;cMsg.className="msg"+(cls?" "+cls:"")}
+  function openConn(){
+    var c=cfg();lastFocus=document.activeElement;armClear=false;cClear.textContent="이 기기에서 지우기";cClear.classList.remove("warn");
+    cOwner.value=c.owner;cToken.value="";
+    cToken.placeholder=c.token?"저장된 토큰 사용 중 · 바꾸려면 새로 입력":"github_pat_…";
+    say(c.token?"이 기기에 토큰이 저장돼 있어요.":"아직 토큰이 없어요.","");
+    conn.classList.add("on");conn.setAttribute("aria-hidden","false");
+    (c.owner?cToken:cOwner).focus();
+  }
+  function closeConn(){
+    conn.classList.remove("on");conn.setAttribute("aria-hidden","true");
+    if(location.hash==="#connect")try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  keyBtn.addEventListener("click",openConn);
+  document.querySelectorAll("[data-connect]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();menu(false);openConn()})});
+  document.getElementById("cClose").addEventListener("click",closeConn);
+  conn.addEventListener("click",function(e){if(e.target===conn)closeConn()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&conn.classList.contains("on"))closeConn()});
+  document.getElementById("connForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var owner=cOwner.value.trim(),token=cToken.value.trim()||cfg().token,btnS=document.getElementById("cSave");
+    if(!owner||!token){say("사용자명과 토큰을 입력하세요.","bad");return}
+    btnS.disabled=true;say("hAmA-data 접근 확인 중...","");
+    fetch("https://api.github.com/repos/"+encodeURIComponent(owner)+"/"+DATA_REPO,{cache:"no-store",
+      headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"}})
+    .then(function(r){
+      if(r.status===401)throw new Error("토큰이 올바르지 않거나 만료됐어요. 저장하지 않았어요.");
+      if(r.status===403||r.status===404)throw new Error("hAmA-data 저장소에 접근할 수 없어요. 토큰의 저장소 권한을 확인하세요. 저장하지 않았어요.");
+      if(!r.ok)throw new Error("GitHub 오류 ("+r.status+"). 저장하지 않았어요.");
+      wr(KEY,{owner:owner,token:token});
+      var t=rd(TQ);                                   // TQQQ: 토큰 갱신, 처음이면 hAmA-data로 설정
+      if(!t.repo){t.repo=DATA_REPO;t.branch=t.branch||"main";t.path="tqqq/history.json"}
+      if(!t.owner)t.owner=owner;
+      if(t.remember!==false){t.token=token;if(t.remember===undefined)t.remember=true}
+      wr(TQ,t);
+      try{localStorage.removeItem(PL)}catch(x){}      // PLAN은 hama-gh를 먼저 읽음
+      cToken.value="";cToken.placeholder="저장된 토큰 사용 중 · 바꾸려면 새로 입력";
+      say("연결됐어요. TQQQ와 PLAN에서 이 토큰을 써요.","ok");paintKey();
+    })
+    .catch(function(err){say(err.message||"네트워크 오류로 확인하지 못했어요.","bad")})
+    .then(function(){btnS.disabled=false});
+  });
+  cClear.addEventListener("click",function(){
+    if(!armClear){armClear=true;cClear.textContent="한 번 더 누르면 지워져요";cClear.classList.add("warn");return}
+    try{localStorage.removeItem(KEY);localStorage.removeItem(PL)}catch(e){}
+    var t=rd(TQ);if(t.token){t.token="";wr(TQ,t)}
+    armClear=false;cClear.textContent="이 기기에서 지우기";cClear.classList.remove("warn");
+    say("이 기기에서 토큰을 지웠어요.","ok");paintKey();
+  });
+  paintKey();
+  if(location.hash==="#connect")openConn();
 
   // 스크롤하면 상단 메뉴 배경 채우기
   var top=document.getElementById("top"),hero=document.getElementById("hero");
