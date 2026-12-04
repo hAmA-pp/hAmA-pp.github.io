@@ -41,11 +41,13 @@
   var html=document.documentElement,body=document.body;
   function $(id){return document.getElementById(id)}
 
-  // 테마 (메인과 같은 hama-theme 공유)
+  // 테마 (메인과 같은 hama-theme 공유). 직접 고른 테마는 홈 화면 앱 상단 막대 색(theme-color)에도 반영
+  function barColor(t){if(t==="light"||t==="dark")document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#10171d":"#eef1ec"})}
+  barColor(html.getAttribute("data-theme"));
   $("hmTheme").addEventListener("click",function(){
     var t=html.getAttribute("data-theme");
     if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
-    var n=t==="dark"?"light":"dark";html.setAttribute("data-theme",n);
+    var n=t==="dark"?"light":"dark";html.setAttribute("data-theme",n);barColor(n);
     try{localStorage.setItem("hama-theme",n)}catch(e){}
   });
 
