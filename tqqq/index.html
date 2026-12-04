@@ -22,15 +22,14 @@ code{font-size:12px;padding:1px 5px;background:var(--bg);border:1px solid var(--
 nav.tabs{position:sticky;top:56px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
 nav.tabs .in{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:24px;overflow-x:auto;scrollbar-width:none}
 nav.tabs .in::-webkit-scrollbar{display:none}
-nav.tabs a{flex:none;padding:14px 0 12px;font-size:14px;font-weight:500;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent}
-nav.tabs a:hover{color:var(--tx);border-color:var(--ac)}
-nav.tabs .sp{flex:1}
-nav.tabs a.sm{font-size:13px;font-weight:400;padding:0}
-nav.tabs a.sm:hover{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+nav.tabs .tab{flex:none;padding:14px 0 12px;font:inherit;font-size:14px;font-weight:500;color:var(--mut);background:none;border:0;border-bottom:2px solid transparent;border-radius:0;min-height:0;cursor:pointer}
+nav.tabs .tab:hover{color:var(--tx);border-color:var(--rule)}
+nav.tabs .tab[aria-selected="true"]{color:var(--tx);border-color:var(--ac)}
+.view{display:none}.view.on{display:block}
 
 main{max-width:1080px;margin:0 auto;padding:28px 16px 72px}
 h2{margin:0 0 16px;font:500 20px/1.35 var(--f-disp);letter-spacing:-.01em}
-h2.sub{font:600 13px/1.4 var(--f-ui);color:var(--mut);margin:26px 0 10px}
+h3.sub{font:600 13px/1.4 var(--f-ui);color:var(--mut);margin:26px 0 10px}
 .card{background:var(--surface);border:1px solid var(--line);padding:22px 24px;margin-bottom:20px;scroll-margin-top:120px}
 #gh{border:1px solid var(--rule);border-top:3px solid var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
@@ -71,18 +70,9 @@ summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--tx)}
 summary:hover{color:var(--ac)}
 section.card>details:first-child{margin-top:0;border-top:0;padding-top:0}
 
-/* 접기 */
-section.card.fold>h2:first-child{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none;-webkit-tap-highlight-color:transparent}
-section.card.fold>h2:first-child::after{content:"";flex:none;width:8px;height:8px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:translateY(-3px) rotate(45deg);transition:transform .15s}
-section.card.fold.closed>h2:first-child{margin-bottom:0}
-section.card.fold.closed>h2:first-child::after{transform:rotate(-45deg)}
-section.card.fold.closed>:not(:first-child){display:none}
-section.card.fold>h2:first-child:focus-visible{outline:2px solid var(--ac);outline-offset:4px}
 
 @media (max-width:640px){
-main{display:flex;flex-direction:column;padding:20px 12px 32px}
-#gh{order:-2}
-main>section:nth-of-type(2){order:1}main>section:nth-of-type(3){order:2}main>section:nth-of-type(5){order:3}main>section:nth-of-type(4){order:4}main>section:nth-of-type(6){order:5}main>section:nth-of-type(1){order:6}main>section:nth-of-type(7){order:7}
+main{padding:20px 12px 32px}
 .page-head{padding:28px 16px 18px}
 .card{padding:16px;margin-bottom:14px}
 input[type=number],input[type=date],input[type=text],input[type=password],select{font-size:16px;min-height:44px}
@@ -109,46 +99,94 @@ td button{width:100%}
   <p>오늘의 LOC 주문 계산, 토스 자동 주문, 체결 이력</p>
 </div></header>
 
-<nav class="tabs" aria-label="TQQQ 메뉴"><div class="in">
-  <a href="#s-order">오늘 주문</a>
-  <a href="#fform">체결 기록</a>
-  <a href="#s-hist">이력</a>
-  <a href="#s-cfg">전략 설정</a>
-  <span class="sp"></span>
-  <a href="#" id="foldAll" class="sm">모두 접기</a>
-  <a href="#" id="unfoldAll" class="sm">모두 펼치기</a>
+<nav class="tabs" aria-label="TQQQ 메뉴"><div class="in" role="tablist">
+  <button class="tab" role="tab" data-v="order" aria-controls="v-order" aria-selected="true">오늘 주문</button>
+  <button class="tab" role="tab" data-v="fills" aria-controls="v-fills" aria-selected="false">체결 기록</button>
+  <button class="tab" role="tab" data-v="hist" aria-controls="v-hist" aria-selected="false">이력</button>
+  <button class="tab" role="tab" data-v="reserve" aria-controls="v-reserve" aria-selected="false">예비금</button>
+  <button class="tab" role="tab" data-v="cfg" aria-controls="v-cfg" aria-selected="false">설정</button>
 </div></nav>
 
 <main>
+<div class="view on" id="v-order" role="tabpanel">
 <div class="card" id="gh">
-<h2 data-en="SYNC">주문 전송 · 이력 저장</h2>
+<h2>주문 전송 · 이력 저장</h2>
 <div class="row" style="margin-top:0"><button class="pri" id="tsSend">토스로 오늘 주문 전송</button><button class="ghsave">저장</button><button class="ghload">불러오기</button></div>
 <p class="note" id="tsRes" style="white-space:pre-line;margin:10px 0 0"></p>
 <p class="note gst" id="sync" style="margin:6px 0 0"></p>
-<details id="ghcfg"><summary>GitHub 연결 설정</summary>
-<div class="grid" style="margin-top:12px">
-<label>소유자 (사용자명)<input type="text" id="ghOwner" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-<label>저장소 이름<input type="text" id="ghRepo" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-<label>브랜치<input type="text" id="ghBranch" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-<label>파일 경로<input type="text" id="ghPath" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-<label>액세스 토큰<input type="password" id="ghToken" autocomplete="off"></label>
-<label class="chk"><input type="checkbox" id="ghRem"> 이 기기에 토큰 저장</label>
+<p class="note" id="tstat" style="margin:6px 0 0"></p>
 </div>
-<p class="note">이력은 위 저장소의 지정한 파일(JSON)에 커밋으로 저장됩니다. 공개 저장소에 저장하면 이력이 누구에게나 보이므로, 이력 전용 비공개(private) 저장소를 따로 만드는 것을 권장합니다. 토큰은 GitHub의 Settings → Developer settings → Fine-grained tokens에서 그 저장소 하나만 선택하고 Contents 권한을 Read and write로 발급하세요. 토큰은 이 기기 브라우저에만 저장되고 저장소에는 올라가지 않습니다. 공용 기기에서는 “이 기기에 토큰 저장”을 끄세요.</p>
-</details>
-<details id="tscfg"><summary>토스 자동 주문 연결 설정</summary>
-<div class="grid" style="margin-top:12px">
-<label>중계 서버 주소<input type="text" id="tsUrl" placeholder="https://….ts.net" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-<label>중계 키<input type="password" id="tsKey" autocomplete="off"></label>
-<label class="chk"><input type="checkbox" id="tsRem"> 이 기기에 키 저장</label>
-</div>
-<div class="row"><button id="tsCheck">연결 확인</button><button id="tsSync">토스 체결 불러오기</button></div>
-<p class="note">주문은 라즈베리파이의 중계 서버를 거쳐 나갑니다.<br>· 주소: 파이에서 <code>tailscale funnel status</code><br>· 중계 키: config.json의 relayKey<br>· 사이트를 열면 토스 체결 중 기록에 없는 것만 자동으로 추가·저장합니다.</p>
-</details>
-<p class="note" id="tstat" style="margin:10px 0 0"></p></div>
 
+<section class="card">
+<h2>현재 상태</h2>
+<div class="kpi" id="posKpi"></div>
+<div class="grid" id="pcw">
+<label>전일 종가 ($)<input type="number" id="pc" step="any"></label>
+</div>
+<p class="note" id="pcn">보유 수량이 0일 때(새 사이클 첫 매수)만 전일 종가가 필요합니다.</p>
+</section>
+
+<section class="card" id="s-order">
+<h2>오늘의 LOC 주문</h2>
+<div class="kpi" id="kpi"></div>
+<div id="msgs"></div>
+<div class="scroll"><table><thead><tr><th>구분</th><th>주문 유형</th><th>가격</th><th>수량</th><th>금액</th><th></th></tr></thead><tbody id="orders"></tbody></table></div>
+</section>
+</div>
+
+<div class="view" id="v-fills" role="tabpanel">
+<section class="card" id="fform">
+<h2>체결 기록 입력</h2>
+<div class="grid">
+<label>체결일<input type="date" id="fd"></label>
+<label>구분<select id="fs"><option value="buy">매수</option><option value="reserve">예비금 매수</option><option value="sell">매도</option></select></label>
+<label id="ftw" style="display:none">예비금 단계<select id="ft"><option value="1">1단계</option><option value="2">2단계</option><option value="3">3단계</option></select></label>
+<label>체결 가격 ($)<input type="number" id="fp" step="any"></label>
+<label>수량 (주)<input type="number" id="fq" step="1"></label>
+<label>메모<input type="text" id="fm"></label>
+</div>
+<p class="note" id="tprev"></p>
+<div class="row"><button class="pri" id="add">기록 추가</button><button class="ghsave">저장</button><span class="note" id="fmsg"></span></div>
+<p class="note gst" style="margin:10px 0 0"></p>
+<details><summary>T 기록 규칙</summary>
+<p class="note">매수는 T에 (매수금 ÷ 그때의 1회 매수금)을 더하고, 일부 매도는 T × (남은 수량 ÷ 기존 수량)으로 줄이며(쿼터 매도는 ×0.75), 전량 매도는 T를 0으로 되돌립니다. 예비금 매수는 T를 바꾸지 않습니다. T는 체결 기록으로 자동 계산됩니다.</p>
+<p class="note">이미 보유 중인 포지션이 있다면 과거 체결을 같은 방식으로 입력하세요. 오늘 주문 표의 “체결 입력” 버튼을 누르면 가격과 수량이 자동으로 채워집니다.</p>
+</details>
+</section>
+</div>
+
+<div class="view" id="v-hist" role="tabpanel">
+<section class="card" id="s-hist">
+<h2>이력</h2>
+<div class="kpi" id="hKpi"></div>
+<h3 class="sub">사이클 요약</h3>
+<div class="scroll"><table><thead><tr><th>사이클</th><th>기간</th><th>매수 합계</th><th>매도 합계</th><th>손익</th><th>수익률</th></tr></thead><tbody id="cycles"></tbody></table></div>
+<h3 class="sub">체결 내역</h3>
+<div class="scroll"><table><thead><tr><th>날짜</th><th>구분</th><th>가격</th><th>수량</th><th>금액</th><th>T(기록 후)</th><th>메모</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+</section>
+</div>
+
+<div class="view" id="v-reserve" role="tabpanel">
+<section class="card">
+<h2>폭락 예비금</h2>
+<div class="kpi" id="rKpi"></div>
+<div class="scroll"><table><thead><tr><th>단계</th><th>발동 가격</th><th>투입금</th><th>수량</th><th>상태</th><th></th></tr></thead><tbody id="tiers"></tbody></table></div>
+<p class="note" id="tsTierRes" style="white-space:pre-line"></p>
+<h3 class="sub">발동 규칙</h3>
+<div class="grid">
+<label>1단계 평단 대비 하락 (%)<input type="number" id="d1" step="any"></label>
+<label>2단계 평단 대비 하락 (%)<input type="number" id="d2" step="any"></label>
+<label>3단계 평단 대비 하락 (%)<input type="number" id="d3" step="any"></label>
+<label>1단계 투입 (예비금의 %)<input type="number" id="s1" step="any"></label>
+<label>2단계 투입 (예비금의 %)<input type="number" id="s2" step="any"></label>
+</div>
+<p class="note">3단계는 남은 예비금 전액입니다. 주문은 LOC가 아닌 지정가(또는 장중)로 넣습니다. 체결 기록에 단계를 지정해 입력하면 완료 처리됩니다.</p>
+</section>
+</div>
+
+<div class="view" id="v-cfg" role="tabpanel">
 <section class="card" id="s-cfg">
-<h2 data-en="SETTINGS">1. 전략 설정</h2>
+<h2>전략 설정</h2>
 <div class="grid">
 <label>총 투자 총액 ($)<input type="number" id="total" step="any"></label>
 <label>폭락 예비금 비율 (%)<input type="number" id="rp" step="any"></label>
@@ -162,64 +200,33 @@ td button{width:100%}
 <p class="note">총 투자 총액은 처음 시작할 때의 금액입니다. 체결 기록을 입력하면 이후의 잔금, 평단, 수량, 예비금 잔액은 자동 계산됩니다.</p>
 </section>
 
-<section class="card">
-<h2 data-en="POSITION">2. 현재 상태</h2>
-<div class="kpi" id="posKpi"></div>
-<div class="grid" id="pcw">
-<label>전일 종가 ($)<input type="number" id="pc" step="any"></label>
+<section class="card" id="s-conn">
+<h2>연결 설정</h2>
+<details id="ghcfg"><summary>GitHub (이력 저장)</summary>
+<div class="grid" style="margin-top:12px">
+<label>소유자 (사용자명)<input type="text" id="ghOwner" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label>저장소 이름<input type="text" id="ghRepo" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label>브랜치<input type="text" id="ghBranch" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label>파일 경로<input type="text" id="ghPath" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label>액세스 토큰<input type="password" id="ghToken" autocomplete="off"></label>
+<label class="chk"><input type="checkbox" id="ghRem"> 이 기기에 토큰 저장</label>
 </div>
-<p class="note" id="pcn">보유 수량이 0일 때(새 사이클 첫 매수)만 전일 종가가 필요합니다.</p>
-</section>
-
-<section class="card" id="s-order">
-<h2 data-en="TODAY'S ORDER">3. 오늘의 LOC 주문</h2>
-<div class="kpi" id="kpi"></div>
-<div id="msgs"></div>
-<div class="scroll"><table><thead><tr><th>구분</th><th>주문 유형</th><th>가격</th><th>수량</th><th>금액</th><th></th></tr></thead><tbody id="orders"></tbody></table></div>
-</section>
-
-<section class="card">
-<h2 data-en="RESERVE">4. 폭락 예비금 규칙</h2>
-<div class="grid">
-<label>1단계 평단 대비 하락 (%)<input type="number" id="d1" step="any"></label>
-<label>2단계 평단 대비 하락 (%)<input type="number" id="d2" step="any"></label>
-<label>3단계 평단 대비 하락 (%)<input type="number" id="d3" step="any"></label>
-<label>1단계 투입 (예비금의 %)<input type="number" id="s1" step="any"></label>
-<label>2단계 투입 (예비금의 %)<input type="number" id="s2" step="any"></label>
+<p class="note">이력은 위 저장소의 지정한 파일(JSON)에 커밋으로 저장됩니다. 공개 저장소에 저장하면 이력이 누구에게나 보이므로, 이력 전용 비공개(private) 저장소를 따로 만드는 것을 권장합니다. 토큰은 GitHub의 Settings → Developer settings → Fine-grained tokens에서 그 저장소 하나만 선택하고 Contents 권한을 Read and write로 발급하세요. 토큰은 이 기기 브라우저에만 저장되고 저장소에는 올라가지 않습니다. 공용 기기에서는 “이 기기에 토큰 저장”을 끄세요.</p>
+</details>
+<details id="tscfg"><summary>토스 자동 주문</summary>
+<div class="grid" style="margin-top:12px">
+<label>중계 서버 주소<input type="text" id="tsUrl" placeholder="https://….ts.net" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label>중계 키<input type="password" id="tsKey" autocomplete="off"></label>
+<label class="chk"><input type="checkbox" id="tsRem"> 이 기기에 키 저장</label>
 </div>
-<div class="kpi" id="rKpi" style="margin-top:16px"></div>
-<div class="scroll"><table><thead><tr><th>단계</th><th>발동 가격</th><th>투입금</th><th>수량</th><th>상태</th><th></th></tr></thead><tbody id="tiers"></tbody></table></div>
-<p class="note" id="tsTierRes" style="white-space:pre-line"></p>
-<p class="note">3단계는 남은 예비금 전액입니다. 주문은 LOC가 아닌 지정가(또는 장중)로 넣습니다. 체결 기록에 단계를 지정해 입력하면 완료 처리됩니다.</p>
-</section>
-
-<section class="card" id="fform">
-<h2 data-en="FILLS">5. 체결 기록 입력</h2>
-<div class="grid">
-<label>체결일<input type="date" id="fd"></label>
-<label>구분<select id="fs"><option value="buy">매수</option><option value="reserve">예비금 매수</option><option value="sell">매도</option></select></label>
-<label id="ftw" style="display:none">예비금 단계<select id="ft"><option value="1">1단계</option><option value="2">2단계</option><option value="3">3단계</option></select></label>
-<label>체결 가격 ($)<input type="number" id="fp" step="any"></label>
-<label>수량 (주)<input type="number" id="fq" step="1"></label>
-<label>메모<input type="text" id="fm"></label>
-</div>
-<p class="note" id="tprev"></p>
-<div class="row"><button class="pri" id="add">기록 추가</button><button class="ghsave">저장</button><span class="note" id="fmsg"></span></div>
-<p class="note">T 기록 규칙: 매수는 T에 (매수금 ÷ 그때의 1회 매수금)을 더하고, 일부 매도는 T × (남은 수량 ÷ 기존 수량)으로 줄이며(쿼터 매도는 ×0.75), 전량 매도는 T를 0으로 되돌립니다. 예비금 매수는 T를 바꾸지 않습니다. T는 체결 기록으로 자동 계산됩니다.</p>
-<p class="note">이미 보유 중인 포지션이 있다면 과거 체결을 같은 방식으로 입력하세요. 주문 표의 “체결 입력” 버튼을 누르면 가격과 수량이 자동으로 채워집니다.</p>
-</section>
-
-<section class="card" id="s-hist">
-<h2 data-en="HISTORY">6. 이력</h2>
-<div class="kpi" id="hKpi"></div>
-<h2 class="sub">사이클 요약</h2>
-<div class="scroll"><table><thead><tr><th>사이클</th><th>기간</th><th>매수 합계</th><th>매도 합계</th><th>손익</th><th>수익률</th></tr></thead><tbody id="cycles"></tbody></table></div>
-<h2 class="sub">체결 내역</h2>
-<div class="scroll"><table><thead><tr><th>날짜</th><th>구분</th><th>가격</th><th>수량</th><th>금액</th><th>T(기록 후)</th><th>메모</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+<div class="row"><button id="tsCheck">연결 확인</button><button id="tsSync">토스 체결 불러오기</button></div>
+<p class="note">주문은 라즈베리파이의 중계 서버를 거쳐 나갑니다.<br>· 주소: 파이에서 <code>tailscale funnel status</code><br>· 중계 키: config.json의 relayKey<br>· 사이트를 열면 토스 체결 중 기록에 없는 것만 자동으로 추가·저장합니다.</p>
+</details>
+<p class="note" id="tstat2" style="margin:10px 0 0"></p>
 </section>
 
 <section class="card">
-<details><summary>계산 공식과 확인할 점</summary>
+<h2>계산 공식과 확인할 점</h2>
 <p class="note">1회 매수금 = 잔금 ÷ (분할 수 − T)<br>
 T는 체결 기록마다 갱신합니다: 매수 시 T += 매수금 ÷ 1회 매수금, 일부 매도 시 T × (남은 수량 ÷ 기존 수량), 전량 매도 시 0 (소수 둘째 자리 올림)<br>
 별% = 목표% − (목표% × 2 ÷ 분할 수) × T<br>
@@ -227,8 +234,9 @@ T는 체결 기록마다 갱신합니다: 매수 시 T += 매수금 ÷ 1회 매�
 매도: 수량의 1/4은 별가 LOC, 나머지 3/4은 평단 × (1 + 목표%) 지정가<br>
 사이클은 보유 수량이 0이 되는 매도로 종료됩니다. 종료 시 재투자를 켜 두면 전체 자산을 다시 원금과 예비금 비율로 나눕니다.<br>
 원금 소진(T &gt; 분할 수 − 1) 이후의 쿼터손절 절차는 직접 계산하지 않습니다.<br><br>
-이 공식은 널리 알려진 V2.1~V2.2 계열 해석을 구현한 것이며, 라오어 원문과 세부 규칙이 다를 수 있습니다. 실제 주문 전에 원문과 비교해 확인하세요. 투자 조언이 아니며 손익은 본인 책임입니다.</p></details>
+이 공식은 널리 알려진 V2.1~V2.2 계열 해석을 구현한 것이며, 라오어 원문과 세부 규칙이 다를 수 있습니다. 실제 주문 전에 원문과 비교해 확인하세요. 투자 조언이 아니며 손익은 본인 책임입니다.</p>
 </section>
+</div>
 </main>
 <footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
 <script>
@@ -273,7 +281,7 @@ function errMsg(r){
 }
 function b64enc(s){const by=new TextEncoder().encode(s);let b="";by.forEach(c=>b+=String.fromCharCode(c));return btoa(b)}
 function b64dec(s){const b=atob(s.replace(/\s/g,""));const by=new Uint8Array(b.length);for(let i=0;i<b.length;i++)by[i]=b.charCodeAt(i);return new TextDecoder().decode(by)}
-function needCfg(){setSync("먼저 GitHub 연결 설정(소유자, 저장소, 토큰)을 입력하세요.",true);$("ghcfg").open=true}
+function needCfg(){setSync("먼저 GitHub 연결 설정(소유자, 저장소, 토큰)을 입력하세요.",true);showTab("cfg");$("ghcfg").open=true}
 async function ghLoad(){
   if(busy)return;
   if(!ghReady()){needCfg();return}
@@ -400,10 +408,10 @@ function render(){
   $("hist").innerHTML=arr.length?arr.map(e=>`<tr><td data-l="날짜">${esc(e.d)}</td><td data-l="구분" class="${e.side==="sell"?"sell":"buy"}">${SIDE[e.side]}${e.side==="reserve"?" "+e.tier+"단계":""}</td><td data-l="가격">${usd(e.p)}</td><td data-l="수량">${e.q}주</td><td data-l="금액">${usd(e.p*e.q)}</td><td data-l="기록 후 T">${(D.Ta[e.ts]||0).toFixed(2)}${hasT(e)?" (직접)":""}</td><td data-l="메모" class="w" style="text-align:left">${esc(e.memo)||"-"}</td><td class="w"><button class="mini" data-del="${e.ts}">${armed===e.ts?"정말 삭제":"삭제"}</button></td></tr>`).join(""):`<tr><td colspan="7" style="text-align:center;color:var(--mut)">아직 체결 기록이 없습니다.</td></tr>`;
 }
 function fill(side,p,q,tier,memo){
-  unfold($("fform"));
+  showTab("fills");
   $("fd").value=today();$("fs").value=side;$("ft").value=tier||1;$("ftw").style.display=side==="reserve"?"":"none";
   $("fp").value=p;$("fq").value=q;$("fm").value=memo||"";$("fmsg").textContent="";updatePrev();
-  $("fform").scrollIntoView({behavior:"smooth"});
+  $("fp").focus({preventScroll:true});
 }
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
@@ -439,26 +447,23 @@ ids.forEach(i=>$(i).addEventListener("input",()=>{S[i]=$(i).value;save();render(
 ["m01","re"].forEach(i=>$(i).addEventListener("change",()=>{S[i]=$(i).checked;save();render()}));
 $("fd").value=today();
 load();render();
-const LF="tqqq-fold";
-let FOLD={};try{FOLD=JSON.parse(localStorage.getItem(LF)||"{}")}catch(e){}
-function secKey(s){return s.firstElementChild.textContent.trim()}
-function setFold(s,closed){
-  s.classList.toggle("closed",closed);s.firstElementChild.setAttribute("aria-expanded",String(!closed));
-  FOLD[secKey(s)]=closed;try{localStorage.setItem(LF,JSON.stringify(FOLD))}catch(e){}
+// 탭: 주소 #order·#fills·#hist·#reserve·#cfg 로 기억 (플랜과 같은 방식)
+const TABS=["order","fills","hist","reserve","cfg"];
+function showTab(v,top){
+  if(!TABS.includes(v))v="order";
+  document.querySelectorAll("nav.tabs .tab").forEach(t=>{const on=t.dataset.v===v;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1});
+  TABS.forEach(k=>$("v-"+k).classList.toggle("on",k===v));
+  try{history.replaceState(null,"","#"+v)}catch(e){}
+  if(top!==false){const y=$("v-"+v).getBoundingClientRect().top+scrollY-130;if(scrollY>y)scrollTo({top:Math.max(0,y)})}
 }
-function unfold(s){if(s&&s.classList.contains("closed"))setFold(s,false)}
-(function initFold(){
-  const secs=[...document.querySelectorAll("main>section.card")].filter(s=>s.firstElementChild&&s.firstElementChild.tagName==="H2");
-  secs.forEach(s=>{
-    const hd=s.firstElementChild,closed=!!FOLD[secKey(s)];
-    s.classList.add("fold");s.classList.toggle("closed",closed);
-    hd.setAttribute("role","button");hd.tabIndex=0;hd.setAttribute("aria-expanded",String(!closed));
-    hd.addEventListener("click",()=>setFold(s,!s.classList.contains("closed")));
-    hd.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();hd.click()}});
+(function initTabs(){
+  const tabs=[...document.querySelectorAll("nav.tabs .tab")];
+  tabs.forEach((t,i)=>{
+    t.addEventListener("click",()=>showTab(t.dataset.v));
+    t.addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();const n=tabs[(i+d+tabs.length)%tabs.length];showTab(n.dataset.v);n.focus()}});
   });
-  $("foldAll").addEventListener("click",e=>{e.preventDefault();secs.forEach(s=>setFold(s,true))});
-  $("unfoldAll").addEventListener("click",e=>{e.preventDefault();secs.forEach(s=>setFold(s,false))});
-  document.querySelectorAll("nav a").forEach(a=>{const t=a.getAttribute("href");if(t&&t.length>1)a.addEventListener("click",()=>unfold(document.querySelector(t)))});
+  showTab(location.hash.slice(1),false);
+  try{localStorage.removeItem("tqqq-fold")}catch(e){}
 })();
 (function initGH(){
   try{const m=JSON.parse(localStorage.getItem("hama-gh")||"{}")||{};if(!GH.token&&m.token)GH.token=m.token;if(!GH.owner&&m.owner)GH.owner=m.owner}catch(e){} // 메인 '연결 설정'
@@ -478,8 +483,8 @@ const LT="tqqq-toss-cfg",SYM="TQQQ";
 let TS={url:"",key:"",remember:true},tsArm=null,tsBusy=false;
 try{TS=Object.assign(TS,JSON.parse(localStorage.getItem(LT)||"{}"))}catch(e){}
 function tsReady(){return !!(TS.url&&TS.key)}
-function tsStat(t,bad){const el=$("tstat");el.textContent=t;el.style.color=bad?"var(--buy)":""}
-function tsNeedCfg(){tsStat("먼저 토스 자동 주문 연결 설정(중계 서버 주소, 중계 키)을 입력하세요.",true);$("tscfg").open=true;$("gh").scrollIntoView({behavior:"smooth"})}
+function tsStat(t,bad){["tstat","tstat2"].forEach(id=>{const el=$(id);el.textContent=t;el.style.color=bad?"var(--buy)":""})}
+function tsNeedCfg(){tsStat("먼저 토스 자동 주문 연결 설정(중계 서버 주소, 중계 키)을 입력하세요.",true);showTab("cfg");$("tscfg").open=true;$("tstat2").textContent=$("tstat").textContent}
 async function tsFetch(p,opt){
   opt=opt||{};let r;
   try{
