@@ -11,114 +11,79 @@
 <script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../common/nav.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../common/base.css?v=2">
+<link rel="stylesheet" href="../common/nav.css?v=2">
 <style>
-:root{
-  --bg:#f7f6f3;--surface:#ffffff;--tx:#1d1d1b;--mut:#6e6c66;--faint:#a3a09a;--line:#e4e2dc;--ac:#d24c17;--soft:#fbeee6;
-  --buy:#d24c17;--sell:#2f8a57;--wb:#fbeee6;--wt:#8a3510;
-  --s1a:#3c5a73;--s1b:#9fb7c4;--s1c:#d9e3e8;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#121211;--surface:#1b1b1a;--tx:#ecebe7;--mut:#9a978f;--faint:#67655f;--line:#2a2a28;--ac:#ff7a45;--soft:#2a1b13;
-  --buy:#ff7a45;--sell:#5cc98a;--wb:#2a1b13;--wt:#ffb08a;
-  --s1a:#0d1a26;--s1b:#1f3a50;--s1c:#35607a;
-  color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --bg:#121211;--surface:#1b1b1a;--tx:#ecebe7;--mut:#9a978f;--faint:#67655f;--line:#2a2a28;--ac:#ff7a45;--soft:#2a1b13;
-  --buy:#ff7a45;--sell:#5cc98a;--wb:#2a1b13;--wt:#ffb08a;
-  --s1a:#0d1a26;--s1b:#1f3a50;--s1c:#35607a;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Outfit",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+body{font-variant-numeric:tabular-nums}
 code{font-size:12px;padding:1px 5px;background:var(--bg);border:1px solid var(--line)}
 
-/* 배경 띠: 메인 'TQQQ' 슬라이드와 같은 배경 */
-.band{position:relative;overflow:hidden;color:#fff;padding:56px 16px 48px;text-align:center;
-  background:radial-gradient(120% 90% at 80% 10%,var(--s1c),transparent 55%),linear-gradient(160deg,var(--s1b),var(--s1a) 70%)}
-.band::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.12);pointer-events:none}
-.band svg{position:absolute;inset:0;width:100%;height:100%}
-.band>div{position:relative;z-index:1}
-.band .kicker{font-size:12px;font-weight:500;letter-spacing:.24em;opacity:.9}
-.band h1{margin:10px 0 6px;font-weight:400;font-size:clamp(30px,5vw,48px);line-height:1.1;letter-spacing:-.01em;text-transform:uppercase}
-.band p{margin:0;opacity:.9;font-size:14px}
-
-/* 섹션 바로가기 (PLAN 탭과 같은 모양) */
+/* 섹션 바로가기 */
 nav.tabs{position:sticky;top:56px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
-nav.tabs .in{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:26px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .in{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:24px;overflow-x:auto;scrollbar-width:none}
 nav.tabs .in::-webkit-scrollbar{display:none}
-nav.tabs a{flex:none;padding:16px 0 14px;font-size:13px;font-weight:500;letter-spacing:.12em;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent}
-nav.tabs a small{display:block;font-size:11px;letter-spacing:0;font-weight:400;color:var(--faint);margin-top:1px}
+nav.tabs a{flex:none;padding:14px 0 12px;font-size:14px;font-weight:500;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent}
 nav.tabs a:hover{color:var(--tx);border-color:var(--ac)}
 nav.tabs .sp{flex:1}
-nav.tabs a.sm{font-size:12px;letter-spacing:.04em;padding:0}
+nav.tabs a.sm{font-size:13px;font-weight:400;padding:0}
 nav.tabs a.sm:hover{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
 
-main{max-width:1080px;margin:0 auto;padding:40px 16px 80px}
-h2{margin:0 0 16px;font-size:17px;font-weight:500;letter-spacing:-.005em}
-h2[data-en]::before{content:attr(data-en);display:block;font-size:11px;font-weight:600;letter-spacing:.22em;color:var(--mut);margin-bottom:2px}
-h2.sub{font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--mut);margin:24px 0 10px}
-.card{background:var(--surface);border:1px solid var(--line);padding:22px;margin-bottom:24px;scroll-margin-top:130px}
-#gh{border-top:3px solid var(--ac)}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 72px}
+h2{margin:0 0 16px;font:500 20px/1.35 var(--f-disp);letter-spacing:-.01em}
+h2.sub{font:600 13px/1.4 var(--f-ui);color:var(--mut);margin:26px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);padding:22px 24px;margin-bottom:20px;scroll-margin-top:120px}
+#gh{border:1px solid var(--rule);border-top:3px solid var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
-label{display:block;font-size:12px;letter-spacing:.02em;color:var(--mut)}
-input[type=number],input[type=date],input[type=text],input[type=password],select{width:100%;margin-top:5px;padding:9px 10px;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--tx);font:inherit;font-size:15px}
-input:focus,select:focus{outline:none;border-color:var(--ac)}
-.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx);align-self:end;padding-bottom:9px}
-.chk input{accent-color:var(--ac);width:16px;height:16px;margin:0}
+label{display:block;font-size:13px;color:var(--mut)}
+input[type=number],input[type=date],input[type=text],input[type=password],select{width:100%;margin-top:5px;padding:9px 10px;border:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--tx);font:inherit;font-size:15px}
+input:focus,select:focus{outline:none;border-color:var(--ac);background:var(--surface)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--tx);align-self:end;padding-bottom:9px}
+.chk input{accent-color:var(--ink);width:16px;height:16px;margin:0}
 
 /* 숫자 카드 */
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border:1px solid var(--line);background:var(--surface);overflow:hidden;margin-bottom:16px}
-.kpi div{padding:14px 16px;box-shadow:-1px -1px 0 var(--line);display:flex;flex-direction:column-reverse;justify-content:flex-end}
-.kpi b{display:block;font-size:22px;font-weight:400;letter-spacing:-.01em;margin-top:2px}
-.kpi span{font-size:11px;letter-spacing:.12em;color:var(--mut)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border:1px solid var(--line);background:var(--bg);overflow:hidden;margin-bottom:16px}
+.kpi div{padding:12px 16px 14px;box-shadow:-1px -1px 0 var(--line);display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.kpi b{display:block;font-size:22px;font-weight:500;letter-spacing:-.01em;margin-top:2px}
+.kpi span{font-size:12px;color:var(--mut)}
 
 /* 표 */
 .scroll{overflow-x:auto;border:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--bg)}
 th:first-child,td:first-child{text-align:left}
-th{font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--mut);background:var(--bg)}
-.buy{color:var(--buy);font-weight:500}.sell{color:var(--sell);font-weight:500}.pos{color:var(--sell)}.neg{color:var(--buy)}
-.msg{padding:10px 14px;margin:0 0 12px;font-size:13px;background:var(--wb);color:var(--wt);border-left:3px solid var(--ac)}
-.note{font-size:13px;line-height:1.7;color:var(--mut)}
+th{font-size:12px;font-weight:500;color:var(--mut);background:var(--bg);border-bottom-color:var(--rule)}
+.buy{color:var(--buy);font-weight:600}.sell{color:var(--sell);font-weight:600}.pos{color:var(--up)}.neg{color:var(--dn)}
+.msg{padding:10px 14px;margin:0 0 12px;font-size:14px;background:var(--wb);color:var(--wt);border-left:3px solid var(--ac)}
+.note{font-size:13px;line-height:1.75;color:var(--mut)}
 
 /* 버튼 */
-button{font:inherit;font-size:13px;font-weight:500;letter-spacing:.04em;padding:9px 16px;border:1px solid var(--tx);border-radius:0;background:transparent;color:var(--tx);cursor:pointer;transition:background-color .15s,color .15s}
-button:hover{background:var(--tx);color:var(--bg)}
-button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-button.pri:hover{filter:brightness(1.08);background:var(--ac);color:#fff}
-button.mini{padding:4px 10px;font-size:12px;border-color:var(--line);color:var(--mut)}
-button.mini:hover{border-color:var(--tx);color:var(--bg)}
+button{font:inherit;font-size:14px;font-weight:500;padding:9px 16px;border:1px solid var(--rule);border-radius:0;background:var(--surface);color:var(--tx);cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+button:hover{border-color:var(--tx)}
+button.pri{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+button.pri:hover{background:var(--ac);border-color:var(--ac);color:#fff}
+button.mini{padding:4px 10px;font-size:13px;color:var(--mut);background:transparent}
+button.mini:hover{color:var(--tx)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
 details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-summary{cursor:pointer;font-size:13px;font-weight:500;letter-spacing:.04em;color:var(--tx)}
+summary{cursor:pointer;font-size:14px;font-weight:500;color:var(--tx)}
 summary:hover{color:var(--ac)}
 section.card>details:first-child{margin-top:0;border-top:0;padding-top:0}
 
 /* 접기 */
-section.card.fold>h2:first-child{cursor:pointer;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;user-select:none;-webkit-tap-highlight-color:transparent;flex-wrap:wrap}
-section.card.fold>h2:first-child::before{flex-basis:100%}
-section.card.fold>h2:first-child::after{content:"";width:8px;height:8px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:translateY(-6px) rotate(45deg);transition:transform .15s;margin-left:auto}
+section.card.fold>h2:first-child{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none;-webkit-tap-highlight-color:transparent}
+section.card.fold>h2:first-child::after{content:"";flex:none;width:8px;height:8px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:translateY(-3px) rotate(45deg);transition:transform .15s}
 section.card.fold.closed>h2:first-child{margin-bottom:0}
-section.card.fold.closed>h2:first-child::after{transform:translateY(-3px) rotate(-45deg)}
+section.card.fold.closed>h2:first-child::after{transform:rotate(-45deg)}
 section.card.fold.closed>:not(:first-child){display:none}
 section.card.fold>h2:first-child:focus-visible{outline:2px solid var(--ac);outline-offset:4px}
 
-footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:var(--mut);display:flex;justify-content:space-between}
-
 @media (max-width:640px){
-main{display:flex;flex-direction:column;padding:24px 12px 32px}
+main{display:flex;flex-direction:column;padding:20px 12px 32px}
 #gh{order:-2}
 main>section:nth-of-type(2){order:1}main>section:nth-of-type(3){order:2}main>section:nth-of-type(5){order:3}main>section:nth-of-type(4){order:4}main>section:nth-of-type(6){order:5}main>section:nth-of-type(1){order:6}main>section:nth-of-type(7){order:7}
-.band{padding:40px 16px 34px}
+.page-head{padding:28px 16px 18px}
 .card{padding:16px;margin-bottom:14px}
 input[type=number],input[type=date],input[type=text],input[type=password],select{font-size:16px;min-height:44px}
 button{min-height:44px;font-size:14px}
@@ -128,34 +93,27 @@ button{min-height:44px;font-size:14px}
 table,thead,tbody,tr,td{display:block}
 thead{display:none}
 tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;border:1px solid var(--line);padding:12px;margin-bottom:8px;background:var(--surface)}
+tbody tr:hover td{background:none}
 td,td:first-child{border:0;padding:2px 0;text-align:left;white-space:normal}
-td::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.06em;color:var(--mut)}
+td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}
 td.w,td[colspan]{grid-column:1/-1}
 td button{width:100%}
 }
 </style>
 </head>
 <body>
-<script src="../common/nav.js?v=1"></script>
+<script src="../common/nav.js?v=2"></script>
 
-<section class="band">
-  <svg viewBox="0 0 1600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g stroke="rgba(255,255,255,.10)" stroke-width="1"><path d="M0 100H1600M0 200H1600M0 300H1600"/><path d="M200 0V400M400 0V400M600 0V400M800 0V400M1000 0V400M1200 0V400M1400 0V400"/></g>
-    <path d="M-20 360 L120 330 L220 345 L330 300 L430 320 L540 260 L640 285 L760 220 L860 245 L980 180 L1080 205 L1200 135 L1300 160 L1420 95 L1620 60" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M-20 360 L120 330 L220 345 L330 300 L430 320 L540 260 L640 285 L760 220 L860 245 L980 180 L1080 205 L1200 135 L1300 160 L1420 95 L1620 60 V400 H-20Z" fill="rgba(255,255,255,.06)"/>
-  </svg>
-  <div>
-    <div class="kicker">INFINITE BUYING</div>
-    <h1>TQQQ</h1>
-    <p>무한매수법 주문 계산 · 토스 자동 주문 · 체결 이력</p>
-  </div>
-</section>
+<header class="page-head"><div class="in">
+  <h1>TQQQ 무한매수</h1>
+  <p>오늘의 LOC 주문 계산, 토스 자동 주문, 체결 이력</p>
+</div></header>
 
 <nav class="tabs" aria-label="TQQQ 메뉴"><div class="in">
-  <a href="#s-order">ORDER<small>오늘 주문</small></a>
-  <a href="#fform">FILLS<small>체결 기록</small></a>
-  <a href="#s-hist">HISTORY<small>이력</small></a>
-  <a href="#s-cfg">SETTINGS<small>설정</small></a>
+  <a href="#s-order">오늘 주문</a>
+  <a href="#fform">체결 기록</a>
+  <a href="#s-hist">이력</a>
+  <a href="#s-cfg">전략 설정</a>
   <span class="sp"></span>
   <a href="#" id="foldAll" class="sm">모두 접기</a>
   <a href="#" id="unfoldAll" class="sm">모두 펼치기</a>
@@ -272,7 +230,7 @@ T는 체결 기록마다 갱신합니다: 매수 시 T += 매수금 ÷ 1회 매�
 이 공식은 널리 알려진 V2.1~V2.2 계열 해석을 구현한 것이며, 라오어 원문과 세부 규칙이 다를 수 있습니다. 실제 주문 전에 원문과 비교해 확인하세요. 투자 조언이 아니며 손익은 본인 책임입니다.</p></details>
 </section>
 </main>
-<footer><span>© 2026 hAmA</span><a href="#top" style="text-decoration:none">TOP ↑</a></footer>
+<footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
 <script>
 const $=id=>document.getElementById(id);
 const LS="tqqq-ib3-s",LE="tqqq-ib3-e";

@@ -1,5 +1,5 @@
-// 하위 페이지 공용 상단 메뉴: <body> 맨 앞에서 <script src="../common/nav.js"></script>로 불러온다.
-// 메인 페이지와 같은 구성(☰ · TQQQ · PLAN · TOOLS · ABOUT · hAmA · 연결 설정 · 테마)을 그리고 동작을 붙인다.
+// 공용 상단 메뉴: <body> 맨 앞에서 <script src="(../)common/nav.js"></script>로 불러온다. 메인 포함 모든 페이지.
+// ☰ · TQQQ · 플랜 · 소개 · hAmA · 연결 설정(메인 #connect) · 테마를 그리고 동작을 붙인다.
 (function(){
   var me=document.currentScript,root=new URL("../",me.src).href,path=location.pathname;
   var cur=/\/tqqq\//.test(path)?"tqqq":/\/plan\//.test(path)?"plan":"";
@@ -15,9 +15,8 @@
       '<div class="hm-l">'+
         '<button class="hm-icon" id="hmMenu" type="button" aria-label="메뉴 열기" aria-controls="hmDrawer" aria-expanded="false">'+svgMenu+'</button>'+
         '<a'+on("tqqq")+' href="'+root+'tqqq/">TQQQ</a>'+
-        '<a'+on("plan")+' href="'+root+'plan/">PLAN</a>'+
-        '<a class="hm-link" href="'+root+'#tools">TOOLS</a>'+
-        '<a class="hm-link" href="'+root+'#about">ABOUT</a>'+
+        '<a'+on("plan")+' href="'+root+'plan/">플랜</a>'+
+        '<a class="hm-link" href="'+root+'#about">소개</a>'+
       '</div>'+
       '<a class="hm-logo" href="'+root+'">hAmA</a>'+
       '<div class="hm-r">'+
@@ -30,11 +29,11 @@
       '<div class="hm-head"><a class="hm-logo" href="'+root+'">hAmA</a>'+
         '<button class="hm-icon" id="hmClose" type="button" aria-label="메뉴 닫기">'+svgX+'</button></div>'+
       '<div class="hm-list">'+
-        '<a href="'+root+'"><b>HOME</b><small>메인 페이지</small></a>'+
-        '<a'+don("tqqq")+' href="'+root+'tqqq/"><b>TQQQ 무한매수</b><small>주문 계산 · 토스 자동 주문 · 체결 이력</small></a>'+
-        '<a'+don("plan")+' href="'+root+'plan/"><b>PLAN</b><small>연간계획 · 월간점검 · 가계부</small></a>'+
-        '<a href="'+root+'#about"><b>ABOUT</b><small>이 공간에 대하여</small></a>'+
-        '<a href="'+root+'#connect"><b>연결 설정</b><small>GitHub 토큰 · 이 기기에만 저장</small></a>'+
+        '<a'+(cur?'':' class="on" aria-current="page"')+' href="'+root+'"><b>오늘</b><small>처음 화면</small></a>'+
+        '<a'+don("tqqq")+' href="'+root+'tqqq/"><b>TQQQ 무한매수</b><small>오늘 주문, 토스 자동 주문, 체결 이력</small></a>'+
+        '<a'+don("plan")+' href="'+root+'plan/"><b>연간계획과 가계부</b><small>월간점검, 가계부, 리포트</small></a>'+
+        '<a href="'+root+'#about"><b>소개</b><small>이 사이트가 데이터를 다루는 방식</small></a>'+
+        '<a href="'+root+'#connect"><b>연결 설정</b><small>GitHub 토큰, 이 기기에만 저장</small></a>'+
       '</div>'+
       '<p class="hm-foot">© '+new Date().getFullYear()+' hAmA</p>'+
     '</aside>');
@@ -59,6 +58,7 @@
   btn.addEventListener("click",function(){menu(true)});
   $("hmClose").addEventListener("click",function(){menu(false);btn.focus()});
   $("hmDim").addEventListener("click",function(){menu(false)});
+  drawer.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){menu(false)})}); // 같은 페이지 안 링크(#about 등)
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&body.classList.contains("hm-menu"))menu(false)});
 
   // 연결 상태 점: 초록=연결 정상, 주황=토큰 문제, 없음=토큰 없음·확인 못 함
