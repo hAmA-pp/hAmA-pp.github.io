@@ -17,8 +17,8 @@
 <script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../common/base.css?v=5">
-<link rel="stylesheet" href="../common/nav.css?v=5">
+<link rel="stylesheet" href="../common/base.css?v=6">
+<link rel="stylesheet" href="../common/nav.css?v=6">
 <style>
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
@@ -203,7 +203,7 @@ details.tbl table{margin-top:8px}
 </style>
 </head>
 <body>
-<script src="../common/nav.js?v=6"></script>
+<script src="../common/nav.js?v=7"></script>
 
 <header class="page-head band"><div class="in">
   <h1>연간 계획</h1>
@@ -238,7 +238,7 @@ details.tbl table{margin-top:8px}
 <footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../common/plan-calc.js?v=2"></script>
+<script src="../common/plan-calc.js?v=3"></script>
 <script>
 /* =========================================================
    데이터는 비공개 저장소에서 불러온다 (이 파일에는 개인 정보를 넣지 않는다)
@@ -282,14 +282,15 @@ function vHome(){
   const sav=GOALS.find(g=>g.auto==="net"),savOk=periods(sav,NOW).filter(m=>met(sav,rec(sav,m))).length;
   const monthly=GOALS.filter(g=>g.p==="M"&&g.k!=="ms");
   const done=monthly.filter(g=>rec(g,M).s||rec(g,M).v!=null).length;
-  const show=b&&!b.empty?b:prev;
+  let showM=M;while(showM>1&&!(book(showM)&&!book(showM).empty))showM--;   // 기록이 있는 가장 최근 달
+  const show=book(showM)&&!book(showM).empty?book(showM):{net:0,inc:0,out:0};
   return `
   <h2>OVERVIEW</h2>
   <p class="lead">${M}월, 점검할 목표 <b>${monthly.length-done}개</b>가 남았어요</p>
   <div class="kpis">
     <div class="kpi"><span>연간 달성률</span><b class="num">${pct(all)}</b><small>목표 ${GOALS.length}개 평균</small><div class="bar"><i style="width:${all*100}%"></i></div></div>
     <div class="kpi"><span>올해 순수지</span><b class="num">${man(cum)}</b><small>${won(cum)}원</small></div>
-    <div class="kpi"><span>${b&&!b.empty?M:M-1}월 순수지</span><b class="num ${show.net<0?"neg":""}">${man(show.net)}</b><small>수입 ${man(show.inc)} · 지출 ${man(show.out)}</small></div>
+    <div class="kpi"><span>${showM}월 순수지</span><b class="num ${show.net<0?"neg":""}">${man(show.net)}</b><small>수입 ${man(show.inc)} · 지출 ${man(show.out)}</small></div>
     <div class="kpi"><span>저축 ${man(META.saveGoal)} 달성</span><b class="num">${savOk}<small> / ${NOW-1}개월</small></b><small>가계부 순수지에서 자동</small></div>
   </div>
 

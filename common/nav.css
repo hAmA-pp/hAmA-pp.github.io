@@ -48,11 +48,15 @@ body.hm-menu .hm-list>:nth-child(5){transition-delay:240ms}
 #hmClose svg{transition:transform var(--d3) var(--ease)}
 body.hm-menu #hmClose svg{transform:rotate(90deg)}
 .hm-drawer .hm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.hm-drawer .hm-list a{display:block;padding:8px 10px;border-radius:var(--r);color:var(--tx)}
+.hm-drawer .hm-list a{display:grid;grid-template-columns:16px 1fr;gap:0 12px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--tx)}
+.hm-drawer .hm-list .ic{grid-row:1/3;width:16px;height:16px;color:var(--mut)}
 .hm-drawer .hm-list a:hover{background:var(--hover);text-decoration:none}
 .hm-drawer .hm-list b{display:block;font-weight:600}
 .hm-drawer .hm-list small{color:var(--mut);font-size:12px}
-.hm-drawer .hm-list a.on{background:var(--hover);box-shadow:inset 2px 0 0 var(--ac)}
+/* 선택된 항목: 옅은 파란 바탕 + 파란 글자·아이콘 (막대 없음) */
+.hm-drawer .hm-list a.on{background:var(--soft)}
+.hm-drawer .hm-list a.on b,.hm-drawer .hm-list a.on .ic{color:var(--ac)}
+.hm-drawer .hm-list a.on small{color:var(--tx);opacity:.7}
 .hm-drawer .hm-list hr{border:0;border-top:1px solid var(--line);margin:8px 0}
 .hm-drawer .hm-foot{margin-top:auto;font-size:12px;color:var(--mut)}
 

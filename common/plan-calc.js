@@ -56,12 +56,14 @@
     // 요약 화면용 숫자 (연간 계획 '요약' 탭과 메인 대시보드)
     function summary(M){
       M=M||NOW;
-      const all=avg(GOALS.map(g=>rate(g))),b=book(M),prev=book(M-1);
+      const all=avg(GOALS.map(g=>rate(g)));
       let cum=0;const nets=[];for(let m=1;m<=12;m++){const x=book(m);const v=x&&!x.empty?x.net:null;nets.push(v);if(v!=null)cum+=v}
       const sav=GOALS.find(g=>g.auto==="net"),savOk=sav?periods(sav,NOW).filter(m=>met(sav,rec(sav,m))).length:0;
       const monthly=GOALS.filter(g=>g.p==="M"&&g.k!=="ms");
       const done=monthly.filter(g=>rec(g,M).s||rec(g,M).v!=null).length;
-      const showM=b&&!b.empty?M:M-1,show=b&&!b.empty?b:prev;
+      // 기록이 있는 가장 최근 달 (이번 달이 비어 있으면 거슬러 올라감)
+      let showM=M;while(showM>1&&!(book(showM)&&!book(showM).empty))showM--;
+      const show=book(showM)&&!book(showM).empty?book(showM):null;
       return {M,all,cum,nets,savOk,monthly,done,left:monthly.length-done,showM,show,areas:AREAS.filter(Boolean).map(a=>({a,n:GOALS.filter(x=>x.a===a).length,r:areaRate(a)}))};
     }
     return {book,pIdx,rec,met,periods,total,rate,avg,areaRate,summary};

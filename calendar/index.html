@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../icon/favicon-32.png?v=4" sizes="32x32" type="image/png">
+<link rel="icon" href="../icon/favicon.svg?v=4" type="image/svg+xml">
+<link rel="icon" href="../icon/favicon-192.png?v=4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../icon/apple-touch-icon.png?v=4">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="hAmA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#010409" media="(prefers-color-scheme: dark)">
+<title>hAmA 일정</title>
+<script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../common/base.css?v=6">
+<link rel="stylesheet" href="../common/nav.css?v=6">
+<style>
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+
+/* 탭 + 연도 이동 (연간 계획과 같은 모양) */
+.tabs{position:sticky;top:64px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:8px}
+.tablist{display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:none}
+.tablist::-webkit-scrollbar{display:none}
+.tab{position:relative;flex:none;margin:8px 0;padding:5px 8px;font-size:14px;line-height:22px;color:var(--tx);border-radius:var(--r)}
+.tab:hover{background:var(--hover)}
+.tab[aria-selected="true"]{font-weight:600}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;border-radius:2px;background:var(--tab)}
+.yearc[hidden]{display:none}
+.yearc{flex:none;display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r);font-size:14px;font-weight:600;overflow:hidden}
+.yearc button{width:30px;height:30px;display:grid;place-items:center;color:var(--mut);font-size:16px;background:var(--subtle)}
+.yearc button:hover{color:var(--tx);background:var(--hover)}
+.yearc button:disabled{opacity:.4;cursor:default}
+.yearc span{min-width:64px;text-align:center;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:30px}
+
+main{max-width:1280px;margin:0 auto;padding:24px 24px 48px}
+.view{display:none}.view.on{display:block}
+.lead{margin:0 0 16px;font-size:20px;font-weight:600;line-height:1.4}
+.sec{margin-top:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.box>h3:first-child{margin:-16px -16px 12px;padding:10px 16px;background:var(--subtle);border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.box h3 .note{font-weight:400}
+.note{font-size:13px;color:var(--mut)}
+.empty{padding:24px 0;text-align:center;color:var(--mut);font-size:13px}
+
+/* 숫자 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.kpi{padding:16px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+.kpi span{display:block;font-size:12px;color:var(--mut)}
+.kpi b{display:block;font-size:24px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi small{font-size:12px;color:var(--mut)}
+.up{color:var(--up)}.dn{color:var(--dn)}
+
+/* 표 */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:12px;font-weight:600;color:var(--mut);background:var(--subtle)}
+th.l,td.l{text-align:left}
+tr.sum td{font-weight:600;background:var(--subtle)}
+tr.metric td{color:var(--mut)}
+tr.metric td.l{color:var(--tx)}
+/* 색 칸 표: 값이 클수록 진한 파랑 (한 가지 색의 진하기만 씀) */
+td.hm{text-align:center;min-width:38px;border-left:1px solid var(--bg)}
+td.hm.z{color:var(--faint)}
+/* 칸 안 막대 */
+.ib{display:inline-block;height:6px;border-radius:3px;background:var(--bar);vertical-align:middle;margin-left:8px}
+
+/* 다가오는 일정 */
+.ul{list-style:none;margin:0;padding:0}
+.ul li{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.ul li:first-child{border-top:0}
+.ul .when{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px;white-space:nowrap}
+.ul .ti{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 차트 */
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* 분류 규칙 */
+.rule{display:grid;grid-template-columns:150px 1fr auto;gap:8px 12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.rule:first-of-type{border-top:0}
+.rule input[type=text],.rule textarea{width:100%;padding:5px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--tx);font-size:14px}
+.rule textarea{min-height:56px;resize:vertical;font-size:13px}
+.rule input:focus,.rule textarea:focus{outline:none;border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.rule .cals{grid-column:2;display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.rule .cals label{display:inline-flex;gap:4px;align-items:center}
+.rule .cnt{font-size:12px;color:var(--mut);margin-top:4px}
+.rule .ops{display:flex;gap:4px}
+.ibtn{width:28px;height:28px;border:1px solid var(--line);border-radius:var(--r);background:var(--subtle);color:var(--mut);display:grid;place-items:center;font-size:13px}
+.ibtn:hover{background:var(--hover);color:var(--tx)}
+.ibtn.del:hover{color:var(--up)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{padding:2px 8px;border:1px solid var(--line);border-radius:2em;font-size:12px}
+.tags span i{font-style:normal;color:var(--mut);margin-left:4px}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;padding:5px 16px;min-height:32px;line-height:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--subtle);color:var(--tx);font-size:14px;font-weight:500}
+.btn:hover{background:var(--hover);text-decoration:none}
+.btn.pri{background:var(--pri);border-color:rgba(31,35,40,.15);color:var(--on-pri)}
+.btn.pri:hover{background:var(--pri-h)}
+.btn:disabled{opacity:.5;cursor:default}
+.bar-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.st{font-size:13px;color:var(--mut)}
+.st.bad{color:var(--up)}.st.ok{color:var(--ok)}
+.drop{border:1px dashed var(--line);border-radius:var(--r);padding:24px;text-align:center;background:var(--subtle)}
+.drop.over{border-color:var(--ac);background:var(--soft)}
+.steps{margin:0;padding-left:20px;font-size:14px;line-height:1.9}
+
+@media (max-width:720px){.tabs{top:56px}}
+@media (max-width:760px){
+  main{padding:16px 16px 32px}
+  .tabs .in{padding:0 16px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(3){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .kpi{padding:12px}
+  .kpi b{font-size:20px}
+  .row2{grid-template-columns:1fr}
+  .rule{grid-template-columns:1fr auto}
+  .rule textarea,.rule .cals{grid-column:1/-1}
+  .lead{font-size:18px}
+}
+</style>
+</head>
+<body>
+<script src="../common/nav.js?v=7"></script>
+
+<header class="page-head"><div class="in">
+  <h1>일정</h1>
+  <p id="sub">구글 캘린더의 약속을 종류별로 모아 월별·연간으로 봅니다</p>
+</div></header>
+
+<nav class="tabs" aria-label="일정 메뉴">
+  <div class="in">
+    <div class="tablist" role="tablist">
+      <button class="tab" role="tab" data-v="home" aria-selected="true">요약</button>
+      <button class="tab" role="tab" data-v="month" aria-selected="false">월별</button>
+      <button class="tab" role="tab" data-v="year" aria-selected="false">연간</button>
+      <button class="tab" role="tab" data-v="rules" aria-selected="false">분류 규칙</button>
+      <button class="tab" role="tab" data-v="import" aria-selected="false">가져오기</button>
+    </div>
+    <div class="yearc" id="yearc" hidden>
+      <button type="button" id="yPrev" aria-label="이전 해">‹</button>
+      <span id="yLabel" class="num">—</span>
+      <button type="button" id="yNext" aria-label="다음 해">›</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="view on" id="v-home"><p class="empty">불러오는 중...</p></section>
+  <section class="view" id="v-month"></section>
+  <section class="view" id="v-year"></section>
+  <section class="view" id="v-rules"></section>
+  <section class="view" id="v-import"></section>
+</main>
+<footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
+
+<script src="../common/cal-calc.js?v=1"></script>
+<script>
+/* =========================================================
+   일정: hAmA-data/calendar/events.json(일정), rules.json(분류 규칙)
+   계산은 ../common/cal-calc.js (메인 대시보드와 공용)
+   ========================================================= */
+const C=window.CalCalc,REPO="hAmA-data",BRANCH="main",EV_PATH="calendar/events.json",RU_PATH="calendar/rules.json";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const WD=["일","월","화","수","목","금","토"];
+let RAW=null,EVSHA=null,EV=[],RULES=JSON.parse(JSON.stringify(C.DEFAULT_RULES)),RUSHA=null,GHC=null,V="home",Y=new Date().getFullYear(),PENDING=null;
+const NOWT=Date.now(),THIS=C.kst(NOWT);
+
+/* ---------- GitHub ---------- */
+function ghCfg(){
+  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return {}}};
+  const m=read("hama-gh"),t=read("tqqq-gh-cfg"),p=read("hama-plan-gh"),guess=/\.github\.io$/.test(location.hostname)?location.hostname.split(".")[0]:"";
+  return {owner:m.owner||t.owner||p.owner||guess,token:m.token||t.token||p.token||""};
+}
+function api(path){return "https://api.github.com/repos/"+encodeURIComponent(GHC.owner)+"/"+REPO+"/contents/"+path}
+const HD=()=>({Accept:"application/vnd.github+json",Authorization:"Bearer "+GHC.token,"X-GitHub-Api-Version":"2022-11-28"});
+async function ghGet(path){
+  const r=await fetch(api(path)+"?ref="+BRANCH,{cache:"no-store",headers:HD()});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error(r.status===401?"토큰이 만료됐거나 올바르지 않아요":r.status===403?"저장소 권한이 없어요":"GitHub 오류 ("+r.status+")");
+  const j=await r.json(),b=atob(j.content.replace(/\s/g,""));
+  return {data:JSON.parse(new TextDecoder().decode(Uint8Array.from(b,x=>x.charCodeAt(0)))),sha:j.sha};
+}
+function b64(s){const by=new TextEncoder().encode(s);let b="";for(let i=0;i<by.length;i+=0x8000)b+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(b)}
+async function ghPut(path,obj,sha,msg){
+  const r=await fetch(api(path),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},HD()),
+    body:JSON.stringify(Object.assign({message:msg,content:b64(JSON.stringify(obj)),branch:BRANCH},sha?{sha}:{}))});
+  if(r.status===409||r.status===422)throw new Error("다른 곳에서 먼저 바뀌었어요. 새로고침한 뒤 다시 하세요.");
+  if(!r.ok)throw new Error(r.status===401||r.status===403?"저장 권한이 없어요. 토큰의 Contents 쓰기 권한을 확인하세요.":"GitHub 오류 ("+r.status+")");
+  return (await r.json()).content.sha;
+}
+
+/* ---------- 공통 ---------- */
+const fmt=e=>{const k=C.kst(e.t);return `${k.mo}/${k.d}(${WD[k.wd]}) ${e.a?"종일":String(k.h).padStart(2,"0")+":"+String(new Date(e.t+9*3600e3).getUTCMinutes()).padStart(2,"0")}`};
+const label=k=>`<span class="Label">${esc(k)}</span>`;
+const hrs=h=>h>=10?Math.round(h)+"시간":h.toFixed(1)+"시간";
+function kinds(){return C.kindNames(RULES)}
+// 해당 연도 비교용 끝 시각: 올해면 오늘까지
+function yEnd(y){return y===THIS.y?NOWT:C.yearStart(y+1)}
+function hasData(){return EV.length>0}
+
+/* ---------- 요약 ---------- */
+function vHome(){
+  if(!hasData())return noData();
+  const mS=C.monthStart(THIS.y,THIS.mo),mE=THIS.mo===12?C.yearStart(THIS.y+1):C.monthStart(THIS.y,THIS.mo+1);
+  const m=C.summarize(EV,RULES,mS,NOWT),mAll=C.summarize(EV,RULES,mS,mE);
+  const lyS=C.monthStart(THIS.y-1,THIS.mo),ly=C.summarize(EV,RULES,lyS,lyS+(NOWT-mS));       // 작년 같은 달 같은 날까지
+  const yt=C.summarize(EV,RULES,C.yearStart(THIS.y),NOWT),py=C.summarize(EV,RULES,C.yearStart(THIS.y-1),C.yearStart(THIS.y-1)+(NOWT-C.yearStart(THIS.y)));
+  const diff=m.busy-ly.busy,top=Object.entries(m.kinds).sort((a,b)=>b[1]-a[1])[0];
+  const rows=kinds().map(k=>[k,yt.kinds[k]||0,py.kinds[k]||0]).filter(r=>r[1]||r[2]).sort((a,b)=>b[1]-a[1]);
+  const mx=Math.max(1,...rows.map(r=>Math.max(r[1],r[2])));
+  const up=C.upcoming(EV,NOWT,8);
+  return `
+  <p class="lead">${THIS.mo}월 ${THIS.d}일까지 바쁜 날이 ${m.busy}일이에요${ly.days||ly.n?` · 작년 같은 때보다 ${diff===0?"같아요":Math.abs(diff)+"일 "+(diff>0?"많아요":"적어요")}`:""}</p>
+  <div class="kpis">
+    <div class="kpi"><span>바쁜 날 (${THIS.mo}월)</span><b class="num">${m.busy}일</b><small>평일 저녁 ${m.eve} · 주말 ${m.wk}</small></div>
+    <div class="kpi"><span>일정 있는 날</span><b class="num">${m.days}일</b><small>이번 달 예정 포함 ${mAll.days}일</small></div>
+    <div class="kpi"><span>일정 시간</span><b class="num">${hrs(m.hours)}</b><small>종일 일정 제외</small></div>
+    <div class="kpi"><span>가장 많은 약속</span><b>${top?esc(top[0]):"—"}</b><small>${top?top[1]+"건":"기록 없음"}</small></div>
+  </div>
+  <div class="row2 sec">
+    <div class="box">
+      <h3>올해 지금까지 · 작년 같은 기간 <span class="note">${THIS.mo}/${THIS.d} 기준</span></h3>
+      <div class="scroll"><table><thead><tr><th class="l">종류</th><th>${THIS.y}</th><th>${THIS.y-1}</th><th>차이</th></tr></thead><tbody>
+      ${rows.map(([k,a,b])=>`<tr><td class="l">${esc(k)}</td><td>${a}<span class="ib" style="width:${Math.round(a/mx*60)}px"></span></td><td>${b}</td><td class="${a>b?"up":a<b?"dn":""}">${a-b>0?"+":""}${a-b}</td></tr>`).join("")}
+      <tr class="sum"><td class="l">바쁜 날</td><td>${yt.busy}</td><td>${py.busy}</td><td>${yt.busy-py.busy>0?"+":""}${yt.busy-py.busy}</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="box">
+      <h3>다가오는 일정 <span class="note">가져온 파일 기준</span></h3>
+      ${up.length?`<ul class="ul">${up.map(e=>`<li><span class="when">${fmt(e)}</span>${label(C.kindOf(e,RULES))}<span class="ti">${esc(e.n)}</span></li>`).join("")}</ul>`:`<p class="empty">가져온 파일에 앞으로의 일정이 없어요</p>`}
+    </div>
+  </div>`;
+}
+function noData(){return `<p class="lead">아직 가져온 일정이 없어요</p><div class="box"><p style="margin:0 0 12px">구글 캘린더에서 내보낸 파일을 올리면 약속 종류별 집계와 바쁜 정도를 볼 수 있어요.</p><button type="button" class="btn pri" data-go="import">캘린더 가져오기</button></div>`}
+
+/* ---------- 월별 ---------- */
+function barChart(ms){
+  const W=720,H=220,L=30,R=8,T=20,B=26,iw=W-L-R,ih=H-T-B,bw=iw/12,max=Math.max(10,...ms.map(x=>x.busy)),top=Math.ceil(max/5)*5;
+  const y=v=>T+(top-v)/top*ih,y0=y(0),cur=Y===THIS.y?THIS.mo:0;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${Y}년 월별 바쁜 날 막대 차트">`;
+  ms.forEach((x,i)=>{s+=`<rect class="band" data-i="${i}" x="${L+i*bw+2}" y="${T-10}" width="${bw-4}" height="${ih+10}" rx="6" data-tip="${i+1}월 · 바쁜 날 ${x.busy}일 (평일 저녁 ${x.eve}, 주말 ${x.wk}) · 일정 ${x.n}건"/>`});
+  for(let v=0;v<=top;v+=top/5)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?"var(--faint)":"var(--line)"}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}</text>`;
+  ms.forEach((x,i)=>{
+    const bx=L+i*bw+bw*.2,w=bw*.6;
+    if(x.busy>0){const t=y(x.busy),h=y0-t,r=Math.min(4,h,w/2);
+      s+=`<path class="bar" data-i="${i}" d="M${bx},${y0}V${t+r}Q${bx},${t} ${bx+r},${t}H${bx+w-r}Q${bx+w},${t} ${bx+w},${t+r}V${y0}Z" fill="${i+1===cur?"var(--ac)":"var(--bar)"}" style="transform-origin:0 ${y0}px;animation-delay:${i*40}ms"/>`;
+      s+=`<text class="val" data-i="${i}" x="${bx+w/2}" y="${t-6}" text-anchor="middle" font-size="11" fill="var(--tx)">${x.busy}일</text>`}
+    s+=`<text class="mlab" data-i="${i}" x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="${i+1===cur?"var(--tx)":"var(--mut)"}">${i+1}월</text>`;
+  });
+  return `<div class="chart cfx">${s}</svg><div class="tip" role="status"></div></div>`;
+}
+function vMonth(){
+  if(!hasData())return noData();
+  const ms=C.months(EV,RULES,Y),ks=kinds();
+  const max=Math.max(1,...ks.flatMap(k=>ms.map(x=>x.kinds[k]||0)));
+  const cell=v=>{if(!v)return `<td class="hm z">·</td>`;const p=Math.round(12+v/max*68);return `<td class="hm" style="background:color-mix(in srgb,var(--ac) ${p}%,transparent);${p>52?"color:#fff;":""}">${v}</td>`};
+  const rows=ks.map(k=>{const vs=ms.map(x=>x.kinds[k]||0),sum=vs.reduce((a,b)=>a+b,0);return sum?`<tr><td class="l">${esc(k)}</td>${vs.map(cell).join("")}<td><b>${sum}</b></td></tr>`:""}).join("");
+  const tot=ms.reduce((a,x)=>a+x.n,0),busy=ms.reduce((a,x)=>a+x.busy,0);
+  return `
+  <p class="lead">${Y}년에는 바쁜 날이 ${busy}일, 약속이 ${tot}건이에요</p>
+  <div class="box"><h3>월별 바쁜 날 <span class="note">평일 18시 이후 또는 주말에 약속이 있는 날</span></h3>${barChart(ms)}</div>
+  <div class="box sec"><h3>종류별 월별 건수 <span class="note">진할수록 많음</span></h3>
+    <div class="scroll"><table><thead><tr><th class="l">종류</th>${ms.map((x,i)=>`<th style="text-align:center">${i+1}월</th>`).join("")}<th>합계</th></tr></thead><tbody>
+    ${rows||`<tr><td class="l" colspan="14">${Y}년 기록이 없어요</td></tr>`}
+    <tr class="metric"><td class="l">일정 있는 날</td>${ms.map(x=>`<td style="text-align:center">${x.days||"·"}</td>`).join("")}<td>${ms.reduce((a,x)=>a+x.days,0)}</td></tr>
+    <tr class="metric"><td class="l">일정 시간</td>${ms.map(x=>`<td style="text-align:center">${x.hours?Math.round(x.hours):"·"}</td>`).join("")}<td>${Math.round(ms.reduce((a,x)=>a+x.hours,0))}h</td></tr>
+    </tbody></table></div>
+  </div>`;
+}
+
+/* ---------- 연간 ---------- */
+function vYear(){
+  if(!hasData())return noData();
+  const ys=C.years(EV).filter(y=>y<=THIS.y&&C.summarize(EV,RULES,C.yearStart(y),yEnd(y)).n>=20);
+  const S=ys.map(y=>{const s=C.summarize(EV,RULES,C.yearStart(y),yEnd(y)),wks=(yEnd(y)-C.yearStart(y))/(7*864e5),we=C.weekendDays(C.yearStart(y),yEnd(y));return Object.assign(s,{wks,we})});
+  const ks=kinds().filter(k=>S.some(s=>s.kinds[k]));
+  const head=`<tr><th class="l">종류</th>${ys.map(y=>`<th>${y}${y===THIS.y?" (오늘까지)":""}</th>`).join("")}</tr>`;
+  const kr=ks.map(k=>{const vs=S.map(s=>s.kinds[k]||0),mx=Math.max(1,...vs);return `<tr><td class="l">${esc(k)}</td>${vs.map(v=>`<td>${v}<span class="ib" style="width:${Math.round(v/mx*48)}px"></span></td>`).join("")}</tr>`}).join("");
+  const mrow=(l,f)=>`<tr class="metric"><td class="l">${l}</td>${S.map(s=>`<td>${f(s)}</td>`).join("")}</tr>`;
+  const last=S[S.length-1],first=S[0];
+  return `
+  <p class="lead">주말에 약속이 있는 비율이 ${Math.round(first.wk/first.we*100)}%(${ys[0]})에서 ${Math.round(last.wk/last.we*100)}%(${ys[ys.length-1]})가 됐어요</p>
+  <div class="box"><h3>연도별 약속 종류 <span class="note">건수</span></h3>
+    <div class="scroll"><table><thead>${head}</thead><tbody>${kr}
+    <tr class="sum"><td class="l">합계</td>${S.map(s=>`<td>${s.n}</td>`).join("")}</tr></tbody></table></div>
+  </div>
+  <div class="box sec"><h3>연도별 바쁜 정도</h3>
+    <div class="scroll"><table><thead>${head.replace("종류","항목")}</thead><tbody>
+    ${mrow("일정 있는 날",s=>s.days+"일")}
+    ${mrow("바쁜 날",s=>s.busy+"일")}
+    ${mrow("평일 저녁 약속",s=>`주 ${(s.eve/s.wks).toFixed(1)}회`)}
+    ${mrow("주말 약속 비율",s=>Math.round(s.wk/s.we*100)+"%")}
+    ${mrow("일정 시간",s=>Math.round(s.hours)+"시간")}
+    </tbody></table></div>
+    <p class="note" style="margin:8px 0 0">바쁜 날: 평일 18시 이후 또는 주말에 시간이 정해진 약속이 있는 날. 종일 일정(연차·생일 등)은 빼고 셉니다.</p>
+  </div>`;
+}
+
+/* ---------- 분류 규칙 ---------- */
+function vRules(){
+  const cals=RAW&&RAW.cals||[],cnt={};EV.forEach(e=>{const k=C.kindOf(e,RULES);cnt[k]=(cnt[k]||0)+1});
+  const other={};EV.filter(e=>C.kindOf(e,RULES)===C.OTHER).forEach(e=>{other[e.n]=(other[e.n]||0)+1});
+  const ot=Object.entries(other).sort((a,b)=>b[1]-a[1]).slice(0,40);
+  return `
+  <p class="lead">제목에 들어간 단어로 약속 종류를 나눠요</p>
+  <div class="row2">
+  <div class="box"><h3>종류 <span class="note">위에서부터 먼저 맞는 종류로</span></h3>
+    <p class="note" style="margin:0 0 4px">1차로 제목 키워드(쉼표로 구분)를 보고, 맞는 게 없으면 2차로 체크한 캘린더를 봐요. 어디에도 안 맞으면 '${C.OTHER}'.</p>
+    <div id="rlist">${RULES.kinds.map((k,i)=>`<div class="rule" data-r="${i}">
+      <div><input type="text" class="rn" value="${esc(k.name)}" aria-label="종류 이름"><div class="cnt">${cnt[k.name]||0}건</div></div>
+      <textarea class="rk" aria-label="${esc(k.name)} 키워드">${esc((k.kw||[]).join(", "))}</textarea>
+      <div class="ops"><button type="button" class="ibtn" data-mv="${i}" data-d="-1" aria-label="위로" ${i?"":"disabled"}>↑</button><button type="button" class="ibtn" data-mv="${i}" data-d="1" aria-label="아래로" ${i<RULES.kinds.length-1?"":"disabled"}>↓</button><button type="button" class="ibtn del" data-rm="${i}" aria-label="${esc(k.name)} 삭제">×</button></div>
+      <div class="cals">${cals.map(c=>`<label><input type="checkbox" class="rc" value="${esc(c)}" ${(k.cal||[]).includes(c)?"checked":""}> ${esc(c)} 캘린더 전체</label>`).join("")}</div>
+    </div>`).join("")}</div>
+    <div class="bar-row"><button type="button" class="btn" id="rAdd">종류 추가</button><button type="button" class="btn pri" id="rSave">규칙 저장</button><button type="button" class="btn" id="rReset">기본값으로</button><span class="st" id="rSt"></span></div>
+  </div>
+  <div class="box"><h3>'${C.OTHER}'로 남은 제목 <span class="note">${cnt[C.OTHER]||0}건</span></h3>
+    ${ot.length?`<div class="tags">${ot.map(([n,c])=>`<span>${esc(n)}<i>${c}</i></span>`).join("")}</div>`:`<p class="empty">모든 약속이 분류됐어요</p>`}
+  </div></div>`;
+}
+function readRules(){
+  const list=[...document.querySelectorAll("#rlist .rule")].map(el=>({name:el.querySelector(".rn").value.trim()||"이름 없음",
+    kw:el.querySelector(".rk").value.split(/[,，\n]/).map(s=>s.trim()).filter(Boolean),cal:[...el.querySelectorAll(".rc:checked")].map(c=>c.value)}));
+  RULES={v:1,kinds:list};
+}
+
+/* ---------- 가져오기 ---------- */
+function vImport(){
+  const range=hasData()?`${fmtDay(EV[0].t)} ~ ${fmtDay(EV[EV.length-1].t)}`:"";
+  return `
+  <p class="lead">구글 캘린더 내보내기 파일을 올리면 일정을 새로 바꿔요</p>
+  <div class="row2">
+  <div class="box"><h3>파일 올리기</h3>
+    <label class="drop" id="drop" for="file"><b>여기에 .zip 또는 .ics 파일을 끌어 놓거나 눌러서 고르세요</b><br><span class="note">구글에서 받은 zip 그대로 올리면 돼요. 여러 개도 됩니다.</span></label>
+    <input type="file" id="file" accept=".zip,.ics" multiple hidden>
+    <div id="preview"></div>
+  </div>
+  <div class="box"><h3>지금 저장된 일정</h3>
+    ${hasData()?`<p style="margin:0">${EV.length.toLocaleString("ko-KR")}건 · ${range}</p><p class="note" style="margin:4px 0 0">캘린더: ${esc((RAW.cals||[]).join(", "))} · 가져온 날 ${esc((RAW.importedAt||"").slice(0,10))}${RAW.skipped&&RAW.skipped.recurring?` · 반복 일정 ${RAW.skipped.recurring}건 제외(생일 등)`:""}</p>`:`<p class="note" style="margin:0">아직 없어요</p>`}
+    <h3 style="margin:20px 0 8px;font-size:14px">구글 캘린더에서 내보내는 방법</h3>
+    <ol class="steps"><li>PC에서 구글 캘린더 → 오른쪽 위 톱니바퀴 → <b>설정</b></li><li>왼쪽 <b>가져오기/내보내기</b> → <b>내보내기</b></li><li>받은 zip 파일을 왼쪽에 올리기</li></ol>
+    <p class="note" style="margin:8px 0 0">새로 올리면 저장된 일정을 통째로 바꿔요. 분류 규칙은 그대로 남아요. 파일은 비공개 저장소 hAmA-data에만 저장돼요.</p>
+  </div></div>`;
+}
+const fmtDay=t=>{const k=C.kst(t);return `${k.y}.${k.mo}.${k.d}`};
+// zip 풀기 (브라우저 내장 DecompressionStream 사용)
+async function unzip(buf){
+  const dv=new DataView(buf),out=[];let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error("zip 파일을 읽을 수 없어요");
+  let p=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true),td=new TextDecoder();
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=td.decode(new Uint8Array(buf,p+46,nl));p+=46+nl+xl+cl;
+    if(!/\.ics$/i.test(name))continue;
+    const start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=new Uint8Array(buf,start,csize);
+    let data;
+    if(method===0)data=raw;
+    else if(method===8)data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    else continue;
+    out.push({name:name.split("/").pop(),text:td.decode(data)});
+  }
+  return out;
+}
+const calName=(fname,text)=>{const b=fname.replace(/\.ics$/i,"");if(b.includes("_"))return b.split("_")[0];const m=/X-WR-CALNAME:(.+)/.exec(text);return m?m[1].trim():b};
+async function readFiles(files){
+  const pv=$("preview");pv.innerHTML=`<p class="st">읽는 중...</p>`;
+  try{
+    const ics=[];
+    for(const f of files){
+      if(/\.zip$/i.test(f.name))ics.push(...await unzip(await f.arrayBuffer()));
+      else if(/\.ics$/i.test(f.name))ics.push({name:f.name,text:await f.text()});
+    }
+    if(!ics.length)throw new Error(".ics 일정 파일을 찾지 못했어요");
+    let rec=0;const list=ics.map(x=>{const cal=calName(x.name,x.text),r=C.parseICS(x.text,cal);rec+=r.recurring;return {cal,events:r.events}});
+    const P=C.pack(list);P.skipped={recurring:rec};P.source="Google Calendar 내보내기";PENDING=P;
+    const by={};P.events.forEach(r=>{const c=P.cals[r[3]];by[c]=(by[c]||0)+1});
+    pv.innerHTML=`<div class="scroll sec"><table><thead><tr><th class="l">캘린더</th><th>일정</th></tr></thead><tbody>${Object.entries(by).map(([c,n])=>`<tr><td class="l">${esc(c)}</td><td>${n}</td></tr>`).join("")}
+      <tr class="sum"><td class="l">합계</td><td>${P.events.length}</td></tr></tbody></table></div>
+      <p class="note">${P.events.length?fmtDay(P.events[0][0])+" ~ "+fmtDay(P.events[P.events.length-1][0]):""}${rec?` · 반복 일정 ${rec}건은 제외(생일 등)`:""}</p>
+      <div class="bar-row"><button type="button" class="btn pri" id="impSave">이 내용으로 바꾸기</button><span class="st" id="impSt"></span></div>`;
+  }catch(e){PENDING=null;pv.innerHTML=`<p class="st bad">${esc(e.message||"파일을 읽지 못했어요")}</p>`}
+}
+
+/* ---------- 렌더 & 이벤트 ---------- */
+const VIEWS={home:vHome,month:vMonth,year:vYear,rules:vRules,import:vImport};
+function render(){
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.v===V)));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+V));
+  const ys=C.years(EV);$("yearc").hidden=V!=="month";$("yLabel").textContent=Y+"년";
+  $("yPrev").disabled=!ys.length||Y<=ys[0];$("yNext").disabled=!ys.length||Y>=ys[ys.length-1];
+  $("v-"+V).innerHTML=VIEWS[V]();
+}
+function go(v){V=v;try{history.replaceState(null,"","#"+v)}catch(e){}render()}  // 탭을 바꿔도 스크롤은 그대로
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>go(t.dataset.v)));
+$("yPrev").addEventListener("click",()=>{Y--;render()});
+$("yNext").addEventListener("click",()=>{Y++;render()});
+const main=document.querySelector("main");
+main.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.mv!==undefined){readRules();const i=+t.dataset.mv,j=i+ +t.dataset.d,k=RULES.kinds;[k[i],k[j]]=[k[j],k[i]];render();return}
+  if(t.dataset.rm!==undefined){readRules();RULES.kinds.splice(+t.dataset.rm,1);render();return}
+  if(t.id==="rAdd"){readRules();RULES.kinds.push({name:"새 종류",kw:[],cal:[]});render();return}
+  if(t.id==="rReset"){RULES=JSON.parse(JSON.stringify(C.DEFAULT_RULES));render();$("rSt").textContent="기본값을 불러왔어요. 저장해야 반영돼요.";return}
+  if(t.id==="rSave"){readRules();const st=$("rSt");t.disabled=true;st.className="st";st.textContent="저장 중...";
+    try{RUSHA=await ghPut(RU_PATH,RULES,RUSHA,"일정 분류 규칙 저장");render();const s=$("rSt");s.className="st ok";s.textContent="저장했어요"}
+    catch(err){st.className="st bad";st.textContent=err.message;t.disabled=false}return}
+  if(t.id==="impSave"&&PENDING){const st=$("impSt");t.disabled=true;st.className="st";st.textContent="저장 중...";
+    try{EVSHA=await ghPut(EV_PATH,PENDING,EVSHA,"일정 가져오기 "+PENDING.events.length+"건");RAW=PENDING;EV=C.unpack(RAW);PENDING=null;render();
+      $("preview").innerHTML=`<p class="st ok">${EV.length}건으로 바꿨어요</p>`}
+    catch(err){st.className="st bad";st.textContent=err.message;t.disabled=false}return}
+});
+// 규칙을 고치면 바로 다시 분류해서 건수·'기타' 목록 갱신 (저장은 따로)
+main.addEventListener("change",e=>{
+  if(e.target.closest("#rlist")){readRules();const pos=scrollY;render();scrollTo(0,pos);$("rSt").textContent="바뀐 규칙으로 다시 셌어요. 저장해야 다른 화면·기기에도 반영돼요."}
+  if(e.target.id==="file"&&e.target.files.length)readFiles([...e.target.files]);
+});
+main.addEventListener("dragover",e=>{const d=e.target.closest("#drop");if(d){e.preventDefault();d.classList.add("over")}});
+main.addEventListener("dragleave",e=>{const d=e.target.closest("#drop");if(d)d.classList.remove("over")});
+main.addEventListener("drop",e=>{const d=e.target.closest("#drop");if(d){e.preventDefault();d.classList.remove("over");if(e.dataTransfer.files.length)readFiles([...e.dataTransfer.files])}});
+
+/* ---------- 불러오기 ---------- */
+async function load(){
+  GHC=ghCfg();
+  if(!GHC.owner||!GHC.token){$("v-home").innerHTML=`<p class="lead">비공개 저장소 연결이 필요해요</p><div class="box"><p style="margin:0">메인 화면 오른쪽 위 열쇠 아이콘(<a href="../#connect">연결 설정</a>)에서 GitHub 토큰을 저장하면 일정이 보여요.</p></div>`;return}
+  try{
+    const [ev,ru]=await Promise.all([ghGet(EV_PATH),ghGet(RU_PATH)]);
+    if(ev){RAW=ev.data;EVSHA=ev.sha;EV=C.unpack(RAW)}
+    if(ru&&ru.data&&Array.isArray(ru.data.kinds)){RULES=ru.data;RUSHA=ru.sha}
+    const h=location.hash.slice(1);if(VIEWS[h])V=h;
+    render();
+  }catch(e){$("v-home").innerHTML=`<p class="lead">불러오지 못했어요</p><div class="box"><p style="margin:0">${esc(e.message)}. <a href="../#connect">연결 설정 확인</a></p></div>`}
+}
+load();
+</script>
+</body>
+</html>
