@@ -1,45 +1,72 @@
-/* hAmA 공용 토큰 · 기본 스타일 (모든 페이지)
-   콘셉트: 개인 장부. 회녹색 장부 종이, 청흑 잉크, 왼쪽 주황 이중 여백선.
+/* hAmA 공용 토큰 · 기본 컴포넌트 (모든 페이지)
+   GitHub(Primer) 스타일: 흰/회색 바탕, 1px 테두리 + 6px 둥근 모서리 상자, 파란 링크, 초록 기본 버튼.
    돈 색은 국내 증권 관례: 매수·수익 = 빨강(--up), 매도·손실 = 파랑(--dn). */
 :root{
-  --bg:#eef1ec;--surface:#fbfcf9;--tx:#17212b;--mut:#5b6670;--faint:#9aa39f;--line:#d6ddd4;--rule:#b9c4b8;
-  --ac:#e2541c;--soft:#f8e6dc;--ink:#1d2b38;--on-ink:#eef1ec;
-  --up:#d12f3a;--dn:#2557c9;--up-bg:#fbe5e5;--dn-bg:#e4ebfa;
-  --buy:var(--up);--sell:var(--dn);--wb:#fbeadf;--wt:#8a3510;--bar:#e9c2ad;
-  --f-disp:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --f-ui:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --bg:#ffffff;--subtle:#f6f8fa;--surface:#ffffff;--hover:#eff2f5;
+  --tx:#1f2328;--mut:#59636e;--faint:#818b98;--line:#d1d9e0;--rule:#d1d9e0;
+  --ac:#0969da;--soft:#ddf4ff;--tab:#fd8c73;
+  --ink:#25292e;--on-ink:#ffffff;                       /* 툴팁·토스트 */
+  --pri:#1f883d;--pri-h:#1c8139;--on-pri:#ffffff;       /* 기본 버튼 */
+  --ok:#1a7f37;--warn-fg:#9a6700;--warn-bg:#fff8c5;--warn-bd:#d4a72c66;
+  --up:#d1242f;--dn:#0969da;--up-bg:#ffebe9;--dn-bg:#ddf4ff;
+  --buy:var(--up);--sell:var(--dn);--wb:var(--warn-bg);--wt:var(--warn-fg);--bar:#b6e3ff;
+  --r:6px;--shadow:0 1px 0 rgba(31,35,40,.04);
+  --f-disp:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-ui:var(--f-disp);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#10171d;--surface:#161f27;--tx:#e4e9ec;--mut:#8f9ca7;--faint:#5c6873;--line:#24313c;--rule:#33424f;
-  --ac:#ff7a45;--soft:#2c1d15;--ink:#e4e9ec;--on-ink:#10171d;
-  --up:#ff5f68;--dn:#6f9bff;--up-bg:#331a1d;--dn-bg:#18233a;
-  --wb:#2c1d15;--wt:#ffb08a;--bar:#6b3a24;
+  --bg:#0d1117;--subtle:#151b23;--surface:#0d1117;--hover:#1f2630;
+  --tx:#f0f6fc;--mut:#9198a1;--faint:#656c76;--line:#3d444d;--rule:#3d444d;
+  --ac:#4493f8;--soft:#121d2f;--tab:#f78166;
+  --ink:#3d444d;--on-ink:#f0f6fc;
+  --pri:#238636;--pri-h:#29903b;--on-pri:#ffffff;
+  --ok:#3fb950;--warn-fg:#d29922;--warn-bg:#272115;--warn-bd:#bb800966;
+  --up:#f85149;--dn:#4493f8;--up-bg:#25171c;--dn-bg:#121d2f;
+  --bar:#1f4a7f;--shadow:none;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#10171d;--surface:#161f27;--tx:#e4e9ec;--mut:#8f9ca7;--faint:#5c6873;--line:#24313c;--rule:#33424f;
-  --ac:#ff7a45;--soft:#2c1d15;--ink:#e4e9ec;--on-ink:#10171d;
-  --up:#ff5f68;--dn:#6f9bff;--up-bg:#331a1d;--dn-bg:#18233a;
-  --wb:#2c1d15;--wt:#ffb08a;--bar:#6b3a24;
+  --bg:#0d1117;--subtle:#151b23;--surface:#0d1117;--hover:#1f2630;
+  --tx:#f0f6fc;--mut:#9198a1;--faint:#656c76;--line:#3d444d;--rule:#3d444d;
+  --ac:#4493f8;--soft:#121d2f;--tab:#f78166;
+  --ink:#3d444d;--on-ink:#f0f6fc;
+  --pri:#238636;--pri-h:#29903b;--on-pri:#ffffff;
+  --ok:#3fb950;--warn-fg:#d29922;--warn-bg:#272115;--warn-bd:#bb800966;
+  --up:#f85149;--dn:#4493f8;--up-bg:#25171c;--dn-bg:#121d2f;
+  --bar:#1f4a7f;--shadow:none;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.65 var(--f-ui);word-break:keep-all;overflow-wrap:break-word}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 var(--f-ui);word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--ac);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--ac);outline-offset:-1px;border-radius:var(--r)}
 
-/* 페이지 머리: 장부 한 장의 머리. 왼쪽 이중 여백선이 hAmA의 표식 */
-.page-head{max-width:1080px;margin:0 auto;padding:44px 16px 28px}
-.page-head .in{position:relative;padding-left:22px}
-.page-head .in::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:5px;border-left:2px solid var(--ac);border-right:1px solid var(--ac)}
-.page-head h1{margin:0;font:700 clamp(30px,5vw,44px)/1.15 var(--f-disp);letter-spacing:-.03em}
-.page-head p{margin:8px 0 0;color:var(--mut);font-size:14px}
-.page-head .tag{display:inline-block;margin-top:12px;padding:2px 9px;border:1px solid var(--rule);font-size:12px;color:var(--mut)}
+/* 페이지 머리 (GitHub 저장소 머리처럼): 제목 + 설명. 아래 탭과 붙음 */
+.page-head{background:var(--bg)}
+.page-head .in{max-width:1280px;margin:0 auto;padding:24px 24px 4px}
+.page-head h1{margin:0;font:600 20px/1.4 var(--f-disp);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.page-head p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.page-head .tag{display:inline-block;margin-top:8px;padding:0 7px;border:1px solid var(--warn-bd);border-radius:2em;font-size:12px;font-weight:500;line-height:20px;color:var(--warn-fg)}
 
-footer.foot{max-width:1080px;margin:0 auto;padding:24px 16px max(40px,env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:12px}
-footer.foot a{text-decoration:none}
-footer.foot a:hover{color:var(--tx)}
+/* 상자 (Box) */
+.Box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.Box-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:var(--subtle);border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}
+.Box-h h2,.Box-h h3{margin:0;font-size:14px;font-weight:600}
+.Box-b{padding:16px}
 
+/* 라벨·카운터 */
+.Label{display:inline-block;padding:0 7px;border:1px solid var(--line);border-radius:2em;font-size:12px;font-weight:500;line-height:18px;color:var(--mut);white-space:nowrap}
+.Counter{display:inline-block;min-width:20px;padding:0 6px;border-radius:2em;background:var(--hover);font-size:12px;font-weight:500;line-height:18px;text-align:center;color:var(--tx)}
+
+footer.foot{max-width:1280px;margin:40px auto 0;padding:24px 24px max(40px,env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:12px}
+footer.foot a{color:var(--mut)}
+footer.foot a:hover{color:var(--ac)}
+
+@media (max-width:640px){
+  .page-head .in{padding:16px 16px 0}
+  footer.foot{padding-left:16px;padding-right:16px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
