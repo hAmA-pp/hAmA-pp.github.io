@@ -500,7 +500,7 @@ function render(){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+V));
   $("v-"+V).innerHTML=VIEWS[V]();
 }
-function go(v){V=v;try{history.replaceState(null,"","#"+v)}catch(e){}render();window.scrollTo({top:document.querySelector(".band").offsetHeight,behavior:"smooth"})}
+function go(v){V=v;try{history.replaceState(null,"","#"+v)}catch(e){}render()}  // 탭을 바꿔도 스크롤 위치는 그대로 둔다
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2200)}
 
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>go(t.dataset.v)));
