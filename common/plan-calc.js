@@ -1,8 +1,12 @@
-// 연간계획·가계부 계산 (플랜 화면과 메인 대시보드가 함께 씀). 화면 코드 없음, 순수 계산만.
-// d: hAmA-data/plan/data.json, st: 화면에서 입력 중인 값 {ED, CHECKED} (대시보드는 비워서 넘김)
+// 연간 계획(목표·가계부) 계산 (연간 계획 화면과 메인 대시보드가 함께 씀). 화면 코드 없음, 순수 계산만.
+// d: hAmA-data/plan/data.json, st: 화면에서 입력 중인 값 {ED, CHECKED} (대시보드는 비워서 넘기면 d에 저장된 값을 씀)
+// 저장 형식: data.json에 ED(목표별 월 기록, "목표번호:월" → {s|v|why}), RET(월 회고), CHECKED(점검 완료한 달)가 함께 들어감
 (function(g){
+  // 이번 달: 계획 연도가 올해면 오늘 날짜의 달(데이터의 NOW보다 늦으면), 아니면 데이터의 NOW 그대로
+  function nowOf(d){var t=new Date(),y=d.META&&+d.META.year;if(y===t.getFullYear())return Math.max(+d.NOW||1,t.getMonth()+1);if(y&&y<t.getFullYear())return 12;return +d.NOW||1}
   g.PlanCalc=function(d,st){
-    const {NOW,GOALS,SUM,BUD,AREAS}=d,ED=(st&&st.ED)||{},CHECKED=(st&&st.CHECKED)||{};
+    // 화면에서 입력 중인 값(st)이 없으면 데이터 파일에 저장된 값(d.ED, d.CHECKED)을 쓴다
+    const {GOALS,SUM,BUD,AREAS}=d,NOW=nowOf(d),ED=(st&&st.ED)||d.ED||{},CHECKED=(st&&st.CHECKED)||d.CHECKED||{};
 
     // 가계부: 변동비 = 지출 합계 − 카드로 낸 고정비 (카드비에 이미 포함되므로 이중 계산 방지)
     function book(m){
@@ -49,7 +53,7 @@
     const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0)/a.length:0};
     const areaRate=a=>avg(GOALS.filter(g=>g.a===a).map(g=>rate(g)));
 
-    // 요약 화면용 숫자 (플랜 '요약' 탭과 메인 대시보드)
+    // 요약 화면용 숫자 (연간 계획 '요약' 탭과 메인 대시보드)
     function summary(M){
       M=M||NOW;
       const all=avg(GOALS.map(g=>rate(g))),b=book(M),prev=book(M-1);
@@ -62,4 +66,5 @@
     }
     return {book,pIdx,rec,met,periods,total,rate,avg,areaRate,summary};
   };
+  g.PlanCalc.nowOf=nowOf;
 })(window);

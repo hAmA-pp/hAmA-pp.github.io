@@ -95,13 +95,13 @@
 </style>
 </head>
 <body>
-<script src="common/nav.js?v=5"></script>
+<script src="common/nav.js?v=6"></script>
 
 <div class="modal" id="conn" role="dialog" aria-modal="true" aria-labelledby="connT" aria-hidden="true">
   <form class="panel" id="connForm" autocomplete="off">
     <p class="ttl" id="connT">GitHub 연결</p>
     <div class="bd">
-    <p class="lede">TQQQ와 플랜이 비공개 데이터를 읽고 쓰는 데 씁니다.</p>
+    <p class="lede">TQQQ와 연간 계획이 비공개 데이터를 읽고 쓰는 데 씁니다.</p>
     <label>GitHub 사용자명<input id="cOwner" autocapitalize="none" spellcheck="false" required></label>
     <label>액세스 토큰<input id="cToken" type="password" spellcheck="false"></label>
     <div class="row">
@@ -110,7 +110,7 @@
       <button type="button" id="cClose">닫기</button>
     </div>
     <p class="msg" id="cMsg" role="status"></p>
-    <p class="note">비공개 저장소 <b>hAmA-data</b>의 Contents 읽기·쓰기 권한이 있는 토큰을 넣으세요. 접근이 확인되면 저장합니다.<br>토큰은 이 기기 브라우저에만 저장되고, TQQQ와 플랜 페이지가 함께 씁니다.</p>
+    <p class="note">비공개 저장소 <b>hAmA-data</b>의 Contents 읽기·쓰기 권한이 있는 토큰을 넣으세요. 접근이 확인되면 저장합니다.<br>토큰은 이 기기 브라우저에만 저장되고, TQQQ와 연간 계획 페이지가 함께 씁니다.</p>
     </div>
   </form>
 </div>
@@ -130,7 +130,7 @@
       <div class="Box-b" id="dTq"><p class="wait">불러오는 중...</p></div>
     </section>
     <section class="Box" aria-labelledby="plT">
-      <div class="Box-h"><h2 id="plT"><a href="plan/">연간계획과 가계부</a></h2></div>
+      <div class="Box-h"><h2 id="plT"><a href="plan/">연간 계획</a></h2></div>
       <div class="Box-b" id="dPl"><p class="wait">불러오는 중...</p></div>
     </section>
   </div>
@@ -150,7 +150,7 @@
 </footer>
 
 <script src="common/tqqq-calc.js?v=1"></script>
-<script src="common/plan-calc.js?v=1"></script>
+<script src="common/plan-calc.js?v=2"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -201,7 +201,7 @@
     }
   }catch(e){$("mkt").hidden=true}
 
-  // 연결 설정 (GitHub 토큰): hama-gh에 저장하고 TQQQ·PLAN 설정에도 반영
+  // 연결 설정 (GitHub 토큰): hama-gh에 저장하고 TQQQ·연간 계획 설정에도 반영
   var DATA_REPO="hAmA-data",KEY="hama-gh",TQ="tqqq-gh-cfg",PL="hama-plan-gh";
   var conn=$("conn"),cMsg=$("cMsg"),cOwner=$("cOwner"),cToken=$("cToken"),cClear=$("cClear"),armClear=false,lastFocus=null;
   function rd(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return {}}}
@@ -261,9 +261,9 @@
       if(!t.owner)t.owner=owner;
       if(t.remember!==false){t.token=token;if(t.remember===undefined)t.remember=true}
       wr(TQ,t);
-      try{localStorage.removeItem(PL)}catch(x){}      // PLAN은 hama-gh를 먼저 읽음
+      try{localStorage.removeItem(PL)}catch(x){}      // 연간 계획은 hama-gh를 먼저 읽음
       cToken.value="";cToken.placeholder="저장된 토큰 사용 중, 바꾸려면 새로 입력";
-      say("연결됐어요. TQQQ와 플랜에서 이 토큰을 써요.","ok");paintKey();loadDash();
+      say("연결됐어요. TQQQ와 연간 계획에서 이 토큰을 써요.","ok");paintKey();loadDash();
     })
     .catch(function(err){say(err.message||"네트워크 오류로 확인하지 못했어요.","bad")})
     .then(function(){btnS.disabled=false});
@@ -275,7 +275,7 @@
     armClear=false;cClear.textContent="이 기기에서 지우기";cClear.classList.remove("warn");
     say("이 기기에서 토큰을 지웠어요.","ok");paintKey();loadDash();
   });
-  /* ---------- 대시보드: hAmA-data에서 TQQQ·플랜 요약 ---------- */
+  /* ---------- 대시보드: hAmA-data에서 TQQQ·연간 계획 요약 ---------- */
   var usd=function(n){return (n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};
   var won=function(n){return Math.round(n).toLocaleString("ko-KR")};
   var man=function(n){var v=n/10000;return (v<0?"-":"")+Math.abs(v).toLocaleString("ko-KR",{maximumFractionDigits:Math.abs(v)<10?1:0})+"만"};
@@ -332,7 +332,7 @@
     });
   }
 
-  // 플랜
+  // 연간 계획
   function netBars(nets,cur,goal){
     var W=Math.max(300,Math.round(($("dPl").clientWidth||640))),H=W<480?118:128,T=20,B=20,bw=W/12,vals=nets.filter(function(v){return v!=null});
     var max=Math.max(goal*1.15,Math.max.apply(null,vals.concat([0]))),min=Math.min(0,Math.min.apply(null,vals.concat([0])));
@@ -353,7 +353,7 @@
     return s;
   }
   function plPaint(d){
-    lastPl=d;lastW=$("dPl").clientWidth;var C=PlanCalc(d),s=C.summary(),M=d.META||{};
+    lastPl=d;lastW=$("dPl").clientWidth;d.NOW=PlanCalc.nowOf(d);var C=PlanCalc(d),s=C.summary(),M=d.META||{};
     var st=stat("연간 달성률",Math.round(s.all*100)+"%","목표 "+d.GOALS.length+"개 평균")
       +stat(s.M+"월 점검",s.left?s.left+"개 남음":"모두 기록됨","매월 목표 "+s.monthly.length+"개 중 "+s.done+"개 기록")
       +(s.show?stat(s.showM+"월 순수지",man(s.show.net),"수입 "+man(s.show.inc)+", 지출 "+man(s.show.out),s.show.net<0?"dn":""):"")

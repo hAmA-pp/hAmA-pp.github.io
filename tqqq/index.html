@@ -118,7 +118,7 @@ td button{width:100%}
 </style>
 </head>
 <body>
-<script src="../common/nav.js?v=5"></script>
+<script src="../common/nav.js?v=6"></script>
 
 <header class="page-head"><div class="in">
   <h1>TQQQ 무한매수</h1>
@@ -423,7 +423,7 @@ ids.forEach(i=>$(i).addEventListener("input",()=>{S[i]=$(i).value;save();render(
 ["m01","re"].forEach(i=>$(i).addEventListener("change",()=>{S[i]=$(i).checked;save();render()}));
 $("fd").value=today();
 load();render();
-// 탭: 주소 #order·#fills·#hist·#reserve·#cfg 로 기억 (플랜과 같은 방식)
+// 탭: 주소 #order·#fills·#hist·#reserve·#cfg 로 기억 (연간 계획과 같은 방식)
 const TABS=["order","fills","hist","reserve","cfg"];
 function showTab(v,top){
   if(!TABS.includes(v))v="order";

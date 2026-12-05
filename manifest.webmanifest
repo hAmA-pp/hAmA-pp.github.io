@@ -2,7 +2,7 @@
   "id": "/",
   "name": "hAmA",
   "short_name": "hAmA",
-  "description": "hAmA의 작은 도구들: TQQQ 무한매수, 연간계획과 가계부",
+  "description": "hAmA의 작은 도구들: TQQQ 무한매수, 연간 계획",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
@@ -18,6 +18,6 @@
   ],
   "shortcuts": [
     { "name": "TQQQ 오늘 주문", "short_name": "TQQQ", "url": "tqqq/#order", "icons": [{ "src": "icon/favicon-192.png", "sizes": "192x192" }] },
-    { "name": "연간계획과 가계부", "short_name": "플랜", "url": "plan/", "icons": [{ "src": "icon/favicon-192.png", "sizes": "192x192" }] }
+    { "name": "연간 계획", "short_name": "연간 계획", "url": "plan/", "icons": [{ "src": "icon/favicon-192.png", "sizes": "192x192" }] }
   ]
 }
