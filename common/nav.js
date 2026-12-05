@@ -75,3 +75,60 @@
     headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"}})
     .then(function(r){if(r.ok)mark("ok");else if(r.status===401||r.status===403||r.status===404)mark("bad")}).catch(function(){});
 })();
+
+// 탭 밑줄: [role=tablist]마다 밑줄 하나(.tab-ink)를 두고, 선택이 바뀌면 그 탭 위치·폭으로 미끄러져 이동.
+// 위치와 폭은 transform(translateX·scaleX)으로만 바꾼다. 페이지 코드의 aria-selected 변경을 지켜보기만 함.
+(function(){
+  function setup(list){
+    if(list.__ink)return;
+    var ink=document.createElement("span");ink.className="tab-ink";ink.setAttribute("aria-hidden","true");
+    list.appendChild(ink);list.classList.add("has-ink");list.__ink=ink;
+    function place(anim){
+      var t=list.querySelector('[role="tab"][aria-selected="true"]');
+      if(!t||!t.offsetWidth){ink.style.opacity="0";return}
+      if(!anim)ink.classList.add("no-anim");
+      ink.style.opacity="1";
+      ink.style.transform="translateX("+t.offsetLeft+"px) scaleX("+(t.offsetWidth/100)+")";
+      if(!anim){void ink.offsetWidth;ink.classList.remove("no-anim")}
+    }
+    place(false);
+    new MutationObserver(function(){place(true)}).observe(list,{subtree:true,attributes:true,attributeFilter:["aria-selected"]});
+    window.addEventListener("resize",function(){place(false)});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){place(false)});
+  }
+  function init(){document.querySelectorAll('[role="tablist"]').forEach(setup)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+// 막대 차트 효과(.cfx): 마우스(휴대폰은 손가락)를 올린 달의 막대·배경·값·월 표시에 .hot을 붙이고, 툴팁을 따라 움직임.
+// 차트 쪽은 [data-i]가 붙은 요소(달 칸 .band, 막대 .bar, 값 .val, 월 .mlab)와 .tip만 그리면 된다.
+(function(){
+  var last=null;
+  function clear(c){
+    c.classList.remove("hovering");c.removeAttribute("data-hot");
+    c.querySelectorAll(".hot").forEach(function(x){x.classList.remove("hot")});
+    var t=c.querySelector(".tip");if(t)t.classList.remove("on");
+  }
+  function move(e){
+    var c=e.target.closest?e.target.closest(".cfx"):null;
+    if(last&&last!==c){clear(last);last=null}
+    if(!c)return;last=c;
+    var b=e.target.closest("[data-i]");
+    if(!b||!c.contains(b)){clear(c);return}
+    var i=b.getAttribute("data-i");
+    if(c.getAttribute("data-hot")!==i){
+      c.querySelectorAll(".hot").forEach(function(x){x.classList.remove("hot")});
+      c.querySelectorAll('[data-i="'+i+'"]').forEach(function(x){x.classList.add("hot")});
+      c.setAttribute("data-hot",i);
+    }
+    c.classList.add("hovering");
+    var t=c.querySelector(".tip"),tip=b.getAttribute("data-tip")||(c.querySelector('.band[data-i="'+i+'"]')||{getAttribute:function(){return ""}}).getAttribute("data-tip");
+    if(t&&tip){
+      var r=c.getBoundingClientRect(),x=Math.max(48,Math.min(r.width-48,e.clientX-r.left));
+      t.textContent=tip;t.style.left=x+"px";t.style.top=(e.clientY-r.top-12)+"px";t.classList.add("on");
+    }
+  }
+  document.addEventListener("pointermove",move,{passive:true});
+  document.addEventListener("pointerdown",move,{passive:true});
+  document.addEventListener("pointerleave",function(){if(last){clear(last);last=null}});
+})();

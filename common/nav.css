@@ -28,12 +28,25 @@
 :root[data-theme="dark"] .hm-theme .sun{display:block}:root[data-theme="dark"] .hm-theme .moon{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hm-theme .sun{display:block}:root:not([data-theme="light"]) .hm-theme .moon{display:none}}
 
-.hm-dim{position:fixed;inset:0;z-index:30;background:rgba(1,4,9,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+/* 서랍 메뉴: 열 때는 감속하며 미끄러져 들어오고(340ms), 닫을 때는 더 빠르게(200ms) 빠짐 */
+.hm-dim{position:fixed;inset:0;z-index:30;background:rgba(1,4,9,.45);opacity:0;pointer-events:none;transition:opacity 200ms ease}
 .hm-drawer{position:fixed;inset:8px auto 8px 8px;z-index:31;width:min(320px,calc(100vw - 48px));background:var(--bg);color:var(--tx);visibility:hidden;
-  padding:16px;transform:translateX(calc(-100% - 16px));transition:transform .25s ease,visibility 0s linear .25s;display:flex;flex-direction:column;
-  font-family:var(--f-ui);font-size:14px;line-height:1.5;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(1,4,9,.2)}
-body.hm-menu .hm-dim{opacity:1;pointer-events:auto}
-body.hm-menu .hm-drawer{transform:none;visibility:visible;transition:transform .25s ease}
+  padding:16px;display:flex;flex-direction:column;font-family:var(--f-ui);font-size:14px;line-height:1.5;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(1,4,9,.2);
+  opacity:0;transform:translateX(calc(-100% - 16px));
+  transition:transform 200ms var(--ease-in),opacity 200ms ease,visibility 0s linear 200ms}
+body.hm-menu .hm-dim{opacity:1;pointer-events:auto;transition-duration:var(--d3)}
+body.hm-menu .hm-drawer{opacity:1;transform:none;visibility:visible;transition:transform var(--d3) var(--ease),opacity var(--d2) ease}
+/* 메뉴 항목: 열릴 때 40ms 간격으로 차례로 */
+.hm-drawer .hm-head,.hm-drawer .hm-list>*{opacity:0;transform:translateX(-12px);transition:opacity 120ms ease,transform 120ms ease}
+body.hm-menu .hm-drawer .hm-head,body.hm-menu .hm-drawer .hm-list>*{opacity:1;transform:none;transition:opacity var(--d2) ease,transform var(--d3) var(--ease)}
+body.hm-menu .hm-drawer .hm-head{transition-delay:40ms}
+body.hm-menu .hm-list>:nth-child(1){transition-delay:80ms}
+body.hm-menu .hm-list>:nth-child(2){transition-delay:120ms}
+body.hm-menu .hm-list>:nth-child(3){transition-delay:160ms}
+body.hm-menu .hm-list>:nth-child(4){transition-delay:200ms}
+body.hm-menu .hm-list>:nth-child(5){transition-delay:240ms}
+#hmClose svg{transition:transform var(--d3) var(--ease)}
+body.hm-menu #hmClose svg{transform:rotate(90deg)}
 .hm-drawer .hm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .hm-drawer .hm-list a{display:block;padding:8px 10px;border-radius:var(--r);color:var(--tx)}
 .hm-drawer .hm-list a:hover{background:var(--hover);text-decoration:none}
@@ -44,4 +57,3 @@ body.hm-menu .hm-drawer{transform:none;visibility:visible;transition:transform .
 .hm-drawer .hm-foot{margin-top:auto;font-size:12px;color:var(--mut)}
 
 @media (max-width:720px){.hm-top a.hm-link,.hm-div{display:none}.hm-top{height:56px}}
-@media (prefers-reduced-motion:reduce){.hm-dim,.hm-drawer{transition:none}}

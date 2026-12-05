@@ -17,8 +17,8 @@
 <script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../common/base.css?v=4">
-<link rel="stylesheet" href="../common/nav.css?v=4">
+<link rel="stylesheet" href="../common/base.css?v=5">
+<link rel="stylesheet" href="../common/nav.css?v=5">
 <style>
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
@@ -166,7 +166,6 @@ textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
 /* 차트 */
 .chart{position:relative}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
-.chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;padding:4px 8px;border-radius:var(--r);white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .1s}
 .hb{display:grid;grid-template-columns:80px 1fr 52px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
 .hb .t{height:8px;background:var(--hover);border-radius:4px;position:relative;overflow:hidden}
 .hb .t i{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:4px}
@@ -197,7 +196,7 @@ details.tbl table{margin-top:8px}
 </style>
 </head>
 <body>
-<script src="../common/nav.js?v=4"></script>
+<script src="../common/nav.js?v=5"></script>
 
 <header class="page-head band"><div class="in">
   <h1 id="title">연간계획과 가계부</h1>
@@ -463,29 +462,30 @@ function vReport(){
 
 /* ---------- 차트: 월별 순수지 (단일 계열 막대 + 목표선) ---------- */
 function netChart(){
-  const W=720,H=240,L=46,R=8,T=14,B=26,iw=W-L-R,ih=H-T-B;
+  const W=720,H=240,L=46,R=8,T=18,B=26,iw=W-L-R,ih=H-T-B;
   const data=Array.from({length:12},(_,i)=>{const b=book(i+1);return b&&!b.empty?b.net:null});
   const vals=data.filter(v=>v!=null),max=Math.max(6000000,...vals),min=Math.min(...vals)<0?-1000000:0;
-  const y=v=>T+(max-v)/(max-min)*ih,bw=iw/12;
+  const y=v=>T+(max-v)/(max-min)*ih,bw=iw/12,y0=y(0);
   const ticks=[];for(let v=0;v<=max;v+=2000000)ticks.push(v);if(min<0)ticks.unshift(-1000000);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 순수지 막대 차트">`;
+  // 달 칸(마우스 영역) → 눈금 → 막대 → 값·월 표시 순서. 막대는 기준선에서 차례로 자람
+  data.forEach((v,i)=>{s+=`<rect class="band" data-i="${i}" x="${L+i*bw+2}" y="${T-8}" width="${bw-4}" height="${ih+8}" rx="6" data-tip="${i+1}월 · ${v==null?"기록 없음":won(v)+"원"}${v!=null&&v>=META.saveGoal?" · 목표 달성":""}"/>`});
   ticks.forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?"var(--faint)":"var(--line)"}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v===0?"0":man(v)}</text>`});
   data.forEach((v,i)=>{
     const x=L+i*bw+bw*.2,w=bw*.6;
-    if(v!=null){const y0=y(0),y1=y(v),top=Math.min(y0,y1),h=Math.max(1,Math.abs(y1-y0));
-      // 끝 4px 라운드 (기준선 쪽은 각지게)
+    if(v!=null){const y1=y(v),top=Math.min(y0,y1),h=Math.max(1,Math.abs(y1-y0));
       const r=Math.min(4,h,w/2);
       const d=v>=0?`M${x},${y0}V${top+r}Q${x},${top} ${x+r},${top}H${x+w-r}Q${x+w},${top} ${x+w},${top+r}V${y0}Z`
                   :`M${x},${y0}V${top+h-r}Q${x},${top+h} ${x+r},${top+h}H${x+w-r}Q${x+w},${top+h} ${x+w},${top+h-r}V${y0}Z`;
-      s+=`<path d="${d}" fill="${i+1===M?"var(--ac)":"var(--bar)"}"/>`;
+      s+=`<path class="bar" data-i="${i}" d="${d}" fill="${i+1===M?"var(--ac)":"var(--bar)"}" style="transform-origin:0 ${y0}px;animation-delay:${i*40}ms"/>`;
+      s+=`<text class="val" data-i="${i}" x="${x+w/2}" y="${v>=0?top-6:top+h+14}" text-anchor="middle" font-size="11" fill="var(--tx)">${man(v)}</text>`;
     }
-    s+=`<text x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="${i+1===M?"var(--tx)":"var(--mut)"}">${i+1}월</text>`;
-    s+=`<rect x="${L+i*bw}" y="${T}" width="${bw}" height="${ih}" fill="transparent" data-tip="${i+1}월 · ${v==null?"기록 없음":won(v)+"원"}${v!=null&&v>=META.saveGoal?" · 목표 달성":""}"/>`;
+    s+=`<text class="mlab" data-i="${i}" x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="${i+1===M?"var(--tx)":"var(--mut)"}">${i+1}월</text>`;
   });
   s+=`<line x1="${L}" x2="${W-R}" y1="${y(META.saveGoal)}" y2="${y(META.saveGoal)}" stroke="var(--tx)" stroke-dasharray="4 4" opacity=".55"/>`;
   s+=`<text x="${W-R}" y="${y(META.saveGoal)-6}" text-anchor="end" font-size="11" fill="var(--mut)">목표 ${man(META.saveGoal)}</text></svg>`;
   const rows=data.map((v,i)=>v==null?"":`<tr><td class="l">${i+1}월</td><td class="num">${won(v)}</td><td>${v>=META.saveGoal?"● 달성":"✕"}</td></tr>`).join("");
-  return `<div class="chart">${s}<div class="tip"></div></div>
+  return `<div class="chart cfx">${s}<div class="tip" role="status"></div></div>
   <details class="tbl"><summary>표로 보기</summary><div class="scroll"><table><tr><th class="l">월</th><th>순수지(원)</th><th>목표</th></tr>${rows}</table></div></details>`;
 }
 
@@ -528,13 +528,7 @@ document.querySelector("main").addEventListener("submit",e=>{
   BUD[M].tx.push([$("aSg").value,$("aCat").value,a,$("aMemo").value]);
   toast("추가했어요 · 순수지와 저축 목표가 함께 바뀌어요");render();
 });
-// 차트 툴팁
-document.querySelector("main").addEventListener("mousemove",e=>{
-  const r=e.target.closest("[data-tip]"),c=e.target.closest(".chart");
-  document.querySelectorAll(".chart .tip").forEach(t=>{if(!c||t.parentNode!==c)t.style.opacity=0});
-  if(!r||!c)return;const tip=c.querySelector(".tip"),b=c.getBoundingClientRect();
-  tip.textContent=r.dataset.tip;tip.style.left=(e.clientX-b.left)+"px";tip.style.top=(e.clientY-b.top-10)+"px";tip.style.opacity=1;
-});
+// 차트 마우스 효과·툴팁은 ../common/nav.js의 .cfx 공용 코드가 처리
 /* ---------- 비공개 저장소에서 불러오기 ---------- */
 function ghCfg(){
   const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}};

@@ -18,8 +18,8 @@
 <script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="common/base.css?v=4">
-<link rel="stylesheet" href="common/nav.css?v=4">
+<link rel="stylesheet" href="common/base.css?v=5">
+<link rel="stylesheet" href="common/nav.css?v=5">
 <style>
 /* 대시보드: 왼쪽 열(오늘·소개) + 오른쪽 넓은 열(도구 요약). 모바일은 한 열 */
 .dash{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:296px minmax(0,1fr);grid-template-areas:"today main" "about main";grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}
@@ -63,7 +63,6 @@
 .wait{margin:0;color:var(--mut)}
 .mini{position:relative;margin-top:16px;border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 4px}
 .mini svg{display:block;width:100%;height:auto;overflow:visible}
-.mini .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;padding:4px 8px;border-radius:var(--r);white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .1s}
 .mini-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--mut);margin-bottom:6px}
 .mini-h b{font-weight:600;color:var(--tx)}
 
@@ -96,7 +95,7 @@
 </style>
 </head>
 <body>
-<script src="common/nav.js?v=4"></script>
+<script src="common/nav.js?v=5"></script>
 
 <div class="modal" id="conn" role="dialog" aria-modal="true" aria-labelledby="connT" aria-hidden="true">
   <form class="panel" id="connForm" autocomplete="off">
@@ -335,48 +334,45 @@
 
   // 플랜
   function netBars(nets,cur,goal){
-    var W=Math.max(300,Math.round(($("dPl").clientWidth||640))),H=W<480?110:120,T=14,B=20,bw=W/12,vals=nets.filter(function(v){return v!=null});
+    var W=Math.max(300,Math.round(($("dPl").clientWidth||640))),H=W<480?118:128,T=20,B=20,bw=W/12,vals=nets.filter(function(v){return v!=null});
     var max=Math.max(goal*1.15,Math.max.apply(null,vals.concat([0]))),min=Math.min(0,Math.min.apply(null,vals.concat([0])));
     var y=function(v){return T+(max-v)/(max-min||1)*(H-T-B)},y0=y(0),s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="월별 순수지 막대, 현재 '+cur+'월 강조">';
+    // 달 칸(마우스 영역) → 기준선 → 막대(기준선에서 차례로 자람) → 값·월 표시. 효과는 nav.js의 .cfx 공용 코드
+    nets.forEach(function(v,i){s+='<rect class="band" data-i="'+i+'" x="'+(i*bw+1)+'" y="2" width="'+(bw-2)+'" height="'+(H-4)+'" rx="6" data-tip="'+(i+1)+'월 · '+(v==null?"기록 없음":won(v)+"원"+(v>=goal?" · 목표 달성":""))+'"/>'});
     s+='<line x1="0" x2="'+W+'" y1="'+y0+'" y2="'+y0+'" stroke="var(--rule)"/>';
     nets.forEach(function(v,i){
       var x=i*bw+bw*.22,w=bw*.56,on=i+1===cur;
       if(v!=null){var y1=y(v),top=Math.min(y0,y1),h=Math.max(1,Math.abs(y1-y0)),r=Math.min(4,h,w/2);
         var d=v>=0?"M"+x+","+y0+"V"+(top+r)+"Q"+x+","+top+" "+(x+r)+","+top+"H"+(x+w-r)+"Q"+(x+w)+","+top+" "+(x+w)+","+(top+r)+"V"+y0+"Z"
                   :"M"+x+","+y0+"V"+(top+h-r)+"Q"+x+","+(top+h)+" "+(x+r)+","+(top+h)+"H"+(x+w-r)+"Q"+(x+w)+","+(top+h)+" "+(x+w)+","+(top+h-r)+"V"+y0+"Z";
-        s+='<path d="'+d+'" fill="'+(on?"var(--ac)":"var(--bar)")+'"/>'}
-      s+='<text x="'+(i*bw+bw/2)+'" y="'+(H-5)+'" text-anchor="middle" font-size="11" fill="'+(on?"var(--tx)":"var(--mut)")+'">'+(i+1)+'</text>';
-      s+='<rect x="'+(i*bw)+'" y="0" width="'+bw+'" height="'+H+'" fill="transparent" data-tip="'+(i+1)+'월 · '+(v==null?"기록 없음":won(v)+"원"+(v>=goal?" · 목표 달성":""))+'"/>';
+        s+='<path class="bar" data-i="'+i+'" d="'+d+'" fill="'+(on?"var(--ac)":"var(--bar)")+'" style="transform-origin:0 '+y0+'px;animation-delay:'+(i*40)+'ms"/>';
+        s+='<text class="val" data-i="'+i+'" x="'+(x+w/2)+'" y="'+(v>=0?top-5:top+h+12)+'" text-anchor="middle" font-size="11" fill="var(--tx)">'+man(v)+'</text>'}
+      s+='<text class="mlab" data-i="'+i+'" x="'+(i*bw+bw/2)+'" y="'+(H-5)+'" text-anchor="middle" font-size="11" fill="'+(on?"var(--tx)":"var(--mut)")+'">'+(i+1)+'</text>';
     });
     s+='<line x1="0" x2="'+W+'" y1="'+y(goal)+'" y2="'+y(goal)+'" stroke="var(--tx)" stroke-dasharray="4 4" opacity=".45"/></svg>';
     return s;
   }
   function plPaint(d){
-    lastPl=d;var C=PlanCalc(d),s=C.summary(),M=d.META||{};
+    lastPl=d;lastW=$("dPl").clientWidth;var C=PlanCalc(d),s=C.summary(),M=d.META||{};
     var st=stat("연간 달성률",Math.round(s.all*100)+"%","목표 "+d.GOALS.length+"개 평균")
       +stat(s.M+"월 점검",s.left?s.left+"개 남음":"모두 기록됨","매월 목표 "+s.monthly.length+"개 중 "+s.done+"개 기록")
       +(s.show?stat(s.showM+"월 순수지",man(s.show.net),"수입 "+man(s.show.inc)+", 지출 "+man(s.show.out),s.show.net<0?"dn":""):"")
       +stat("올해 순수지",man(s.cum),won(s.cum)+"원")
       +stat("저축 목표 달성",s.savOk+" / "+Math.max(0,d.NOW-1)+"개월","월 "+man(M.saveGoal||0)+" 이상");
     st=st.replace('</b><small>목표 '+d.GOALS.length,'</b><div class="bar"><i style="width:'+Math.round(s.all*100)+'%"></i></div><small>목표 '+d.GOALS.length);
-    $("dPl").innerHTML='<div class="stats">'+st+'</div><div class="mini"><div class="mini-h"><b>월별 순수지</b><span>점선은 저축 목표 '+man(M.saveGoal||0)+'</span></div>'+netBars(s.nets,d.NOW,M.saveGoal||0)+'<div class="tip"></div></div>'
+    $("dPl").innerHTML='<div class="stats">'+st+'</div><div class="mini cfx"><div class="mini-h"><b>월별 순수지</b><span>점선은 저축 목표 '+man(M.saveGoal||0)+'</span></div>'+netBars(s.nets,d.NOW,M.saveGoal||0)+'<div class="tip" role="status"></div></div>'
       +'<p class="src">'+esc((M.year||"")+" "+(M.theme||""))+'</p>';
   }
   var lastPl=null,rsz=null;
-  window.addEventListener("resize",function(){clearTimeout(rsz);rsz=setTimeout(function(){if(lastPl)plPaint(lastPl)},150)});
+  var lastW=0;
+  window.addEventListener("resize",function(){clearTimeout(rsz);rsz=setTimeout(function(){var w=$("dPl").clientWidth;if(lastPl&&w!==lastW){lastW=w;plPaint(lastPl)}},150)});
   function loadPl(c){
     if(!c.token){$("dPl").innerHTML=NEED;return}
     ghGet(c,"hAmA-data","main","plan/data.json").then(plPaint)
       .catch(function(e){$("dPl").innerHTML='<p class="wait">불러오지 못했습니다: '+esc(e.message)+'. <a href="#connect">연결 설정 확인</a></p>'});
   }
   function loadDash(){var c=cfg();if(!c.owner)c.token="";loadTq(c);loadPl(c)}
-  // 차트 툴팁
-  document.addEventListener("mousemove",function(e){
-    var r=e.target.closest&&e.target.closest("[data-tip]"),c=e.target.closest&&e.target.closest(".mini");
-    document.querySelectorAll(".mini .tip").forEach(function(t){if(!c||t.parentNode!==c)t.style.opacity=0});
-    if(!r||!c)return;var tip=c.querySelector(".tip"),b=c.getBoundingClientRect();
-    tip.textContent=r.getAttribute("data-tip");tip.style.left=(e.clientX-b.left)+"px";tip.style.top=(e.clientY-b.top-8)+"px";tip.style.opacity=1;
-  });
+  // 차트 마우스 효과·툴팁은 common/nav.js의 .cfx 공용 코드가 처리
   loadDash();
   if(location.hash==="#connect")openConn();
 })();

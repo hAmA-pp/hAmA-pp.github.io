@@ -11,6 +11,8 @@
   --up:#d1242f;--dn:#0969da;--up-bg:#ffebe9;--dn-bg:#ddf4ff;
   --buy:var(--up);--sell:var(--dn);--wb:var(--warn-bg);--wt:var(--warn-fg);--bar:#b6e3ff;
   --r:6px;--shadow:0 1px 0 rgba(31,35,40,.04);
+  /* 움직임 공용 값: 도착은 감속(스프링 느낌), 떠날 때는 더 짧게 */
+  --ease:cubic-bezier(.2,.8,.2,1);--ease-in:cubic-bezier(.4,0,1,1);--d1:150ms;--d2:250ms;--d3:340ms;
   --f-disp:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-ui:var(--f-disp);
   color-scheme:light;
@@ -69,4 +71,35 @@ footer.foot a:hover{color:var(--ac)}
   .page-head .in{padding:16px 16px 0}
   footer.foot{padding-left:16px;padding-right:16px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* 탭: 선택 밑줄이 한 줄로 미끄러져 이동 (nav.js가 .tab-ink를 붙임) */
+.has-ink{position:relative}
+.has-ink [role="tab"][aria-selected]::after{display:none!important}
+[role="tab"]{transition:background-color var(--d1) ease}
+.tab-ink{position:absolute;left:0;bottom:0;width:100px;height:2px;border-radius:2px;background:var(--tab);transform-origin:0 0;pointer-events:none;
+  transition:transform var(--d3) var(--ease),opacity var(--d1) ease}
+.tab-ink.no-anim{transition:none}
+/* 탭 내용은 살짝 떠오르며 교차 */
+.view.on{animation:viewIn var(--d2) var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}}
+
+/* 막대 차트 공통 효과 (.cfx): 처음에는 막대가 기준선에서 차례로 자라고, 마우스를 올린 달만 또렷해짐 */
+.cfx{position:relative}
+.cfx .band{fill:var(--hover);opacity:0;transition:opacity var(--d2) var(--ease)}
+.cfx .band.hot{opacity:.9}
+.cfx .bar{pointer-events:none;transform-box:view-box;animation:barIn 600ms var(--ease) both;transition:opacity var(--d2) var(--ease),filter var(--d2) var(--ease)}
+.cfx.hovering .bar{opacity:.35}
+.cfx .bar.hot{opacity:1;filter:brightness(1.1) saturate(1.25)}
+.cfx .val{opacity:0;transform:translateY(6px);transform-box:fill-box;transition:opacity var(--d2) var(--ease),transform var(--d3) var(--ease);pointer-events:none;font-weight:600}
+.cfx .val.hot{opacity:1;transform:none}
+.cfx .mlab{transition:fill var(--d1) ease}
+.cfx .mlab.hot{fill:var(--tx);font-weight:600}
+.cfx text,.cfx line{pointer-events:none}
+.cfx .tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;padding:4px 8px;border-radius:var(--r);white-space:nowrap;z-index:2;
+  opacity:0;transform:translate(-50%,-100%) translateY(6px) scale(.96);transition:opacity var(--d1) ease,transform var(--d2) var(--ease),left 120ms ease-out,top 120ms ease-out}
+.cfx .tip.on{opacity:1;transform:translate(-50%,-100%)}
+@keyframes barIn{from{transform:scaleY(0)}}
+
+/* 움직임 줄이기 설정: 이동·크기 변화는 끄고 흐려짐(색·투명도)만 남김 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition-property:opacity,background-color,color,border-color,fill!important}
+}
