@@ -93,6 +93,22 @@ td,td:first-child{border:0;padding:2px 0;text-align:left;white-space:normal}
 td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut)}
 td.w,td[colspan]{grid-column:1/-1}
 td button{width:100%}
+/* 이력: 카드 대신 한 줄 목록 */
+#cycles,#histRows{border-top:1px solid var(--line)}
+#cycles tr,#histRows tr{gap:0 10px;align-items:center;border:0;border-bottom:1px solid var(--line);padding:10px 2px;margin:0;background:none;font-size:14px}
+#histRows tr{grid-template-columns:auto auto auto 1fr auto auto}
+#cycles tr{grid-template-columns:auto 1fr auto auto}
+#cycles td,#histRows td{white-space:nowrap;padding:0}
+#cycles td::before,#histRows td::before{display:none}
+#cycles td[colspan],#histRows td[colspan]{grid-column:1/-1;white-space:normal;padding:6px 0}
+#histRows td.w{grid-column:auto}
+#histRows td:nth-child(1),#cycles td:nth-child(2){color:var(--mut);font-size:13px}
+#histRows td:nth-child(4)::before{content:"× ";display:inline;font-size:inherit;color:var(--mut)}
+#histRows td:nth-child(5){text-align:right;font-weight:500}
+#histRows td:nth-child(6),#histRows td:nth-child(7),#cycles td:nth-child(3),#cycles td:nth-child(4){display:none}
+#cycles td:nth-child(n+5){text-align:right}
+#histRows td button{width:auto;min-height:30px;padding:2px 8px;font-size:12px}
+.yr{display:none}
 }
 </style>
 </head>
@@ -167,7 +183,7 @@ td button{width:100%}
 <h3 class="sub">사이클 요약</h3>
 <div class="scroll"><table><thead><tr><th>사이클</th><th>기간</th><th>매수 합계</th><th>매도 합계</th><th>손익</th><th>수익률</th></tr></thead><tbody id="cycles"></tbody></table></div>
 <h3 class="sub">체결 내역</h3>
-<div class="scroll"><table><thead><tr><th>날짜</th><th>구분</th><th>가격</th><th>수량</th><th>금액</th><th>T(기록 후)</th><th>메모</th><th></th></tr></thead><tbody id="hist"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>날짜</th><th>구분</th><th>가격</th><th>수량</th><th>금액</th><th>T(기록 후)</th><th>메모</th><th></th></tr></thead><tbody id="histRows"></tbody></table></div>
 </section>
 </div>
 
@@ -356,10 +372,11 @@ function render(){
   }).join("");
   // 이력
   const wins=D.cycles.filter(c=>c.pnl>0).length;
+  const dd=s=>{s=esc(s);return /^\d{4}-/.test(s)?`<span class="yr">${s.slice(0,5)}</span>${s.slice(5)}`:s};
   $("hKpi").innerHTML=kp("누적 실현손익",`<span class="${D.pnlAll>=0?"pos":"neg"}" style="font-size:17px;color:inherit">${usd(D.pnlAll)}</span>`)+kp("완료 사이클",D.cycles.length+"회")+kp("승/패",wins+" / "+(D.cycles.length-wins))+kp("체결 기록",E.length+"건");
-  $("cycles").innerHTML=D.cycles.length?D.cycles.map(c=>`<tr><td data-l="사이클">${c.n}회차</td><td data-l="기간">${c.s||"-"} ~ ${c.e}</td><td data-l="매수 합계">${usd(c.cc)}</td><td data-l="매도 합계">${usd(c.cp)}</td><td data-l="손익" class="${c.pnl>=0?"pos":"neg"}">${usd(c.pnl)}</td><td data-l="수익률" class="${c.pnl>=0?"pos":"neg"}">${c.cc>0?(c.pnl/c.cc*100).toFixed(2)+"%":"-"}</td></tr>`).join(""):`<tr><td colspan="6" style="text-align:center;color:var(--mut)">완료된 사이클이 없습니다.</td></tr>`;
+  $("cycles").innerHTML=D.cycles.length?D.cycles.map(c=>`<tr><td data-l="사이클">${c.n}회차</td><td data-l="기간">${c.s?dd(c.s):"-"} ~ ${dd(c.e)}</td><td data-l="매수 합계">${usd(c.cc)}</td><td data-l="매도 합계">${usd(c.cp)}</td><td data-l="손익" class="${c.pnl>=0?"pos":"neg"}">${usd(c.pnl)}</td><td data-l="수익률" class="${c.pnl>=0?"pos":"neg"}">${c.cc>0?(c.pnl/c.cc*100).toFixed(2)+"%":"-"}</td></tr>`).join(""):`<tr><td colspan="6" style="text-align:center;color:var(--mut)">완료된 사이클이 없습니다.</td></tr>`;
   const arr=E.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.ts-a.ts);
-  $("hist").innerHTML=arr.length?arr.map(e=>`<tr><td data-l="날짜">${esc(e.d)}</td><td data-l="구분" class="${e.side==="sell"?"sell":"buy"}">${SIDE[e.side]}${e.side==="reserve"?" "+e.tier+"단계":""}</td><td data-l="가격">${usd(e.p)}</td><td data-l="수량">${e.q}주</td><td data-l="금액">${usd(e.p*e.q)}</td><td data-l="기록 후 T">${(D.Ta[e.ts]||0).toFixed(2)}${hasT(e)?" (직접)":""}</td><td data-l="메모" class="w" style="text-align:left">${esc(e.memo)||"-"}</td><td class="w"><button class="mini" data-del="${e.ts}">${armed===e.ts?"정말 삭제":"삭제"}</button></td></tr>`).join(""):`<tr><td colspan="7" style="text-align:center;color:var(--mut)">아직 체결 기록이 없습니다.</td></tr>`;
+  $("histRows").innerHTML=arr.length?arr.map(e=>`<tr><td data-l="날짜">${dd(e.d)}</td><td data-l="구분" class="${e.side==="sell"?"sell":"buy"}">${SIDE[e.side]}${e.side==="reserve"?" "+e.tier+"단계":""}</td><td data-l="가격">${usd(e.p)}</td><td data-l="수량">${e.q}주</td><td data-l="금액">${usd(e.p*e.q)}</td><td data-l="기록 후 T">${(D.Ta[e.ts]||0).toFixed(2)}${hasT(e)?" (직접)":""}</td><td data-l="메모" class="w" style="text-align:left">${esc(e.memo)||"-"}</td><td class="w"><button class="mini" data-del="${e.ts}">${armed===e.ts?"정말 삭제":"삭제"}</button></td></tr>`).join(""):`<tr><td colspan="7" style="text-align:center;color:var(--mut)">아직 체결 기록이 없습니다.</td></tr>`;
 }
 function fill(side,p,q,tier,memo){
   showTab("fills");
