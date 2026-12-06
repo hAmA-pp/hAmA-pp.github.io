@@ -307,8 +307,8 @@ function vHome(){
     <div class="kpi"><span>이번 달 테니스 일정</span><b class="num">${thisMonth}회</b><small>일정 메뉴의 캘린더 기준</small></div>
   </div>
   <div class="row2 sec">
-    <div class="box"><h3>최근 경기 흐름 <span class="note">왼쪽이 오래된 경기</span></h3>
-      ${gs.length?formRow(last)+`<ul class="mlist" style="margin-top:8px">${es.slice(0,4).map(eRow).join("")}</ul>`:`<p class="empty">아직 경기 기록이 없어요.</p><button type="button" class="btn pri" data-new="match">첫 대회 기록하기</button>`}
+    <div class="box"><h3>최근 경기 흐름 <span class="note">최근 대회·경기 4개</span></h3>
+      ${gs.length?`<ul class="mlist">${es.slice(0,4).map(eRow).join("")}</ul>`:`<p class="empty">아직 경기 기록이 없어요.</p><button type="button" class="btn pri" data-new="match">첫 대회 기록하기</button>`}
     </div>
     <div class="box"><h3>기록 안 된 대회 <span class="note">캘린더에 '대회'가 들어간 최근 일정</span></h3>
       ${miss.length?`<ul class="mlist">${miss.map(e=>{const d=new Date(e.t+9*3600e3).toISOString().slice(0,10);return `<li><div class="mrow" style="grid-template-columns:72px minmax(0,1fr) auto"><span class="dt">${dLabel(d)}</span><span class="tt"><b>${esc(e.n)}</b></span><button type="button" class="btn sm" data-from="${d}" data-ev="${esc(e.n)}">기록하기</button></div></li>`}).join("")}</ul>`:`<p class="empty">최근 대회는 모두 기록했어요</p>`}
