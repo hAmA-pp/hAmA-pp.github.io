@@ -45,6 +45,9 @@ body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 var(--f-ui);wor
 a{color:var(--ac);text-decoration:none}
 a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--ac);outline-offset:-1px;border-radius:var(--r)}
+/* 드롭다운 선택지: 브라우저 기본 흰 바탕 대신 사이트 색 (다크 모드에서 흰 바탕에 흰 글자가 되는 것 방지) */
+select{color-scheme:inherit}
+select option,select optgroup{background-color:var(--bg);color:var(--tx)}
 
 /* 페이지 머리 (GitHub 저장소 머리처럼): 제목 + 설명. 아래 탭과 붙음 */
 .page-head{background:var(--bg)}
