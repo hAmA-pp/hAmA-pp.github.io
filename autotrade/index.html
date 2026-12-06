@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../icon/favicon-32.png?v=4" sizes="32x32" type="image/png">
+<link rel="icon" href="../icon/favicon.svg?v=4" type="image/svg+xml">
+<link rel="icon" href="../icon/favicon-192.png?v=4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../icon/apple-touch-icon.png?v=4">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="hAmA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#010409" media="(prefers-color-scheme: dark)">
+<title>hAmA 자동매매</title>
+<script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../common/base.css?v=7">
+<link rel="stylesheet" href="../common/nav.css?v=8">
+<style>
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+.tabs{position:sticky;top:64px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:8px}
+.tablist{display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:none}
+.tablist::-webkit-scrollbar{display:none}
+.tab{position:relative;flex:none;margin:8px 0;padding:5px 8px;font-size:14px;line-height:22px;color:var(--tx);border-radius:var(--r)}
+.tab:hover{background:var(--hover)}
+.tab[aria-selected="true"]{font-weight:600}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;border-radius:2px;background:var(--tab)}
+main{max-width:1280px;margin:0 auto;padding:24px 24px 48px}
+.view{display:none}.view.on{display:block}
+.sec{margin-top:16px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.box>h3:first-child{margin:-16px -16px 12px;padding:10px 16px;background:var(--subtle);border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mut)}
+.empty{padding:20px 0;text-align:center;color:var(--mut);font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:5px 16px;min-height:32px;line-height:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--subtle);color:var(--tx);font-size:14px;font-weight:500}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--pri);border-color:rgba(31,35,40,.15);color:var(--on-pri)}
+.btn.pri:hover{background:var(--pri-h)}
+.btn.sm{padding:3px 12px;min-height:28px;font-size:12px}
+.btn.danger{color:var(--up)}
+.btn.danger.arm{background:var(--up);border-color:var(--up);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.bar-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.ibtn{width:32px;height:32px;border:1px solid var(--line);border-radius:var(--r);background:var(--subtle);color:var(--mut);display:grid;place-items:center;font-size:15px;flex:none}
+.ibtn:hover{background:var(--hover);color:var(--up)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 상태 줄 */
+.mode{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--mut)}
+.mode::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.mode.sim::before{background:var(--ok)}
+.mode.live{color:var(--up);font-weight:600}.mode.live::before{background:var(--up)}
+.mode.bad{color:var(--up)}.mode.bad::before{background:var(--up)}
+
+/* 규칙 문장: 이 페이지의 중심. 조건은 보통 글씨, 행동은 굵게 매수 빨강·매도 파랑 */
+.sent{margin:0;font-size:15px;line-height:1.6}
+.sent .if{color:var(--mut)}
+.sent .op{font-weight:600}
+.sent .BUY{color:var(--up);font-weight:700}.sent .SELL{color:var(--dn);font-weight:700}
+.sent+.sent{margin-top:4px}
+
+/* 전략 목록 */
+.slist{list-style:none;margin:0;padding:0}
+.slist>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:14px 0;border-top:1px solid var(--line)}
+.slist>li:first-child{border-top:0;padding-top:0}
+.slist h4{margin:0 0 6px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.slist .ctl{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.slist .acts{display:flex;gap:8px}
+
+/* 스위치 */
+.sw{display:inline-flex;align-items:center;gap:8px;min-height:32px;font-size:13px;cursor:pointer;user-select:none}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{position:relative;width:34px;height:20px;border-radius:10px;background:var(--line);transition:background var(--d1) ease;flex:none}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform var(--d1) var(--ease)}
+.sw input:checked+i{background:var(--ok)}
+.sw.live input:checked+i{background:var(--up)}
+.sw input:checked+i::after{transform:translateX(14px)}
+.sw input:focus-visible+i{outline:2px solid var(--ac);outline-offset:2px}
+.sw.arm{color:var(--up);font-weight:600}
+
+/* 편집 */
+.fm{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 16px}
+.fm label{display:block;font-size:14px;font-weight:600}
+.fm .wide{grid-column:1/-1}
+.fm .hint{display:block;margin-top:4px;font-size:12px;font-weight:400;color:var(--mut)}
+input,select,textarea{padding:5px 10px;min-height:32px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--tx);font-size:14px}
+.fm input,.fm select,.fm textarea{display:block;width:100%;margin-top:6px;font-weight:400}
+textarea{min-height:72px;resize:vertical;width:100%}
+textarea.code{font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:180px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.rule{border:1px solid var(--line);border-radius:var(--r);margin-top:12px}
+.rule>header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 12px;background:var(--subtle);border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}
+.rule>div{padding:12px}
+.rule .k{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:0 0 6px}
+.crow,.arow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.opnd{display:inline-flex;gap:4px;align-items:center}
+.opnd input{width:72px}
+.seg{display:inline-flex;gap:2px;padding:2px;background:var(--hover);border-radius:var(--r)}
+.seg button{padding:3px 12px;font-size:13px;line-height:22px;border-radius:5px}
+.seg button[aria-pressed="true"]{background:var(--bg);box-shadow:0 0 0 1px var(--line);font-weight:600}
+.err{color:var(--up);font-size:13px;white-space:pre-wrap}
+details.json{margin-top:16px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+details.json summary{cursor:pointer;font-size:14px;font-weight:600}
+details.json[open] summary{margin-bottom:8px}
+
+/* 시험 결과·기록 */
+.ck{list-style:none;margin:6px 0 0;padding:0;font-size:13px}
+.ck li{padding:2px 0}
+.ck .y{color:var(--ok);font-weight:700}.ck .n{color:var(--mut);font-weight:700}
+.ck b{font-variant-numeric:tabular-nums}
+.res{font-size:13px;margin-top:6px}
+.rlist{list-style:none;margin:0;padding:0}
+.rlist>li{border-top:1px solid var(--line);padding:10px 0}
+.rlist>li:first-child{border-top:0;padding-top:0}
+.rlist .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.rlist .t{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.Label.live{color:var(--up);border-color:var(--up)}
+.Label.ok{color:var(--ok);border-color:var(--ok)}
+.rlist details summary{cursor:pointer;font-size:12px;color:var(--ac);margin-top:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--on-ink);padding:10px 16px;border-radius:var(--r);font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.help{font-size:13px;line-height:1.7;color:var(--mut)}
+.help code{font-size:12px;background:var(--hover);padding:1px 5px;border-radius:4px;color:var(--tx)}
+@media (prefers-reduced-motion:reduce){.sw i,.sw i::after,.toast{transition:none}}
+@media (max-width:720px){.tabs{top:56px}}
+@media (max-width:760px){
+  main{padding:16px 16px 32px}
+  .tabs .in{padding:0 16px}
+  .slist>li{grid-template-columns:1fr}
+  .slist .ctl{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .fm{grid-template-columns:1fr 1fr}
+  input,select,textarea{min-height:44px;font-size:16px}
+  .btn,.sw{min-height:44px}
+  .ibtn{width:44px;height:44px}
+  .seg button{padding:8px 14px}
+}
+</style>
+</head>
+<body>
+<script src="../common/nav.js?v=10"></script>
+
+<header class="page-head"><div class="in">
+  <h1>자동매매</h1>
+  <p>중계 서버(라즈베리파이)가 정규장 마감 전에 전략을 실행하고 주문을 냅니다.</p>
+  <span class="mode" id="mode" role="status">연결 확인 중…</span>
+</div></header>
+
+<nav class="tabs" aria-label="자동매매 메뉴"><div class="in"><div class="tablist" role="tablist">
+  <button class="tab" role="tab" data-v="list" aria-selected="true">전략</button>
+  <button class="tab" role="tab" data-v="runs" aria-selected="false">실행 기록</button>
+  <button class="tab" role="tab" data-v="cfg" aria-selected="false">연결 설정</button>
+</div></div></nav>
+
+<main>
+  <section class="view on" id="v-list"></section>
+  <section class="view" id="v-runs"></section>
+  <section class="view" id="v-cfg">
+    <div class="box"><h3>중계 서버 연결</h3>
+      <div class="fm">
+        <label class="wide">중계 서버 주소<input id="cUrl" type="url" autocomplete="off" placeholder="https://….ts.net"></label>
+        <label class="wide">중계 키<input id="cKey" type="password" autocomplete="off"><span class="hint">TQQQ 무한매수 페이지의 토스 연결 설정과 같은 값을 씁니다(이 기기에만 저장).</span></label>
+      </div>
+      <div class="bar-row"><button type="button" class="btn pri" id="cSave">저장하고 연결 확인</button></div>
+    </div>
+    <div class="box sec help"><h3>전략은 이렇게 동작합니다</h3>
+      <p>켜 둔 전략은 미국 정규장이 열리는 날, 마감 N분 전에 하루 한 번 실행됩니다. 조건이 모두 맞는 규칙마다 주문 하나가 나갑니다. 서머타임과 조기 폐장은 토스 장 운영 정보로 자동 반영됩니다.</p>
+      <p>실제 주문은 <b>중계 서버가 실거래 모드(<code>live: true</code>)이고 전략의 실거래 스위치가 켜져 있을 때만</b> 나갑니다. 그 밖에는 모의 실행으로 기록만 남습니다. 1건·하루 매수 한도와 같은 날 중복 주문 방지는 TQQQ 주문과 함께 적용됩니다.</p>
+      <p>쓸 수 있는 값: <code>price</code> 현재가, <code>prev</code> 전일 종가, <code>chg</code> 전일 대비 %, <code>avg</code> 평단, <code>qty</code> 보유 수량, <code>pnl</code> 평단 대비 수익률 %, <code>sma(n)</code> n일 이동평균, <code>rsi(n)</code> n일 RSI, <code>high(n)</code>·<code>low(n)</code> 최근 n일 최고·최저 종가. 비교: <code>&lt; &lt;= &gt; &gt;= == !=</code></p>
+      <p>JSON 예:</p>
+      <textarea class="code" readonly id="example"></textarea>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const usd=x=>"$"+(+x).toLocaleString("en-US",{maximumFractionDigits:2});
+const LT="tqqq-toss-cfg";
+let TS={url:"",key:"",remember:true};try{TS=Object.assign(TS,JSON.parse(localStorage.getItem(LT)||"{}"))}catch(e){}
+let S=null,ED=null,TEST=null,ARM=null,busy=false;   // S 서버 상태, ED 편집 중인 전략, TEST 시험 결과
+const EXAMPLE={id:"dip",name:"급락하면 사고 10% 오르면 팔기",symbol:"TQQQ",beforeClose:20,memo:"전일 대비 3% 넘게 빠지고 RSI가 낮으면 $500어치 LOC 매수",
+  rules:[{if:[["chg","<=",-3],["rsi(14)","<",40]],side:"BUY",kind:"LOC",price:"price",pct:3,usd:500},
+         {if:[["pnl",">=",10]],side:"SELL",kind:"LOC",price:"price",pct:0,qty:"all"}]};
+$("example").value=JSON.stringify(EXAMPLE,null,2);
+
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),3000)}
+async function api(p,body){
+  if(!TS.url||!TS.key)throw new Error("연결 설정에 중계 서버 주소와 키를 입력하세요.");
+  let r;
+  try{r=await fetch(TS.url.trim().replace(/\/+$/,"")+p,{method:body?"POST":"GET",cache:"no-store",
+    headers:Object.assign({"X-Relay-Key":TS.key},body?{"Content-Type":"application/json"}:{}),body:body?JSON.stringify(body):undefined})}
+  catch(e){throw new Error("중계 서버에 연결할 수 없습니다. 라즈베리파이와 서버 주소를 확인하세요.")}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error((j&&j.message)||(r.status===404?"중계 서버가 자동매매를 지원하지 않습니다. server.js를 업데이트하세요.":"중계 서버 오류 ("+r.status+")"));
+  return j;
+}
+
+// ---------- 규칙을 문장으로 ----------
+const LBL={price:"현재가",prev:"전일 종가",chg:"전일 대비(%)",avg:"평단",qty:"보유 수량",pnl:"수익률(%)",sma:"이동평균",rsi:"RSI",high:"최고 종가",low:"최저 종가"};
+const NEEDN={sma:20,rsi:14,high:20,low:20};
+const parse=t=>typeof t==="number"?{f:"num",n:t}:(m=>m?{f:m[1],n:m[2]?+m[2]:null}:{f:"price",n:null})(/^([a-z]+)(?:\((\d+)\))?$/.exec(String(t)));
+const opTxt=t=>{const p=parse(t);return p.f==="num"?String(p.n):p.n!=null?p.n+"일 "+LBL[p.f]:LBL[p.f]||t};
+const qtyTxt=r=>r.qty==="all"?"보유 전량":r.usd!=null?usd(r.usd)+"어치":r.qty+"주";
+function sentence(r){
+  const c=r.if&&r.if.length?r.if.map(x=>`${esc(opTxt(x[0]))} <span class="op">${esc(x[1])}</span> ${esc(opTxt(x[2]))}`).join(" 그리고 ")+"이면":"매번";
+  const pct=+r.pct?(r.pct>0?" +":" ")+r.pct+"%":"";
+  return `<p class="sent"><span class="if">${c}</span> → <span class="${r.side}">${r.kind==="LOC"?"LOC":"지정가"} ${r.side==="BUY"?"매수":"매도"}</span> ${esc(opTxt(r.price||"price"))}${pct}, ${qtyTxt(r)}</p>`;
+}
+const when=s=>`${esc(s.symbol)} · 마감 ${s.beforeClose}분 전`;
+
+// ---------- 상태 줄 ----------
+function mode(){
+  const el=$("mode");
+  if(!S){el.className="mode bad";return}
+  const on=S.strategies.filter(s=>s.on),live=on.filter(s=>s.live);
+  const real=S.live&&live.length;
+  el.className="mode "+(real?"live":"sim");
+  el.textContent=`서버 ${S.live?"실거래":"모의 실행"} 모드 · 켜진 전략 ${on.length}개`+(real?` · 실제 주문 나가는 전략 ${live.length}개`:on.length?" · 모두 모의 실행":"");
+}
+
+// ---------- 전략 목록 ----------
+function renderList(){
+  const v=$("v-list");
+  if(ED)return renderEdit();
+  if(!S){v.innerHTML=`<div class="box"><p class="empty" id="lerr">${esc(renderList.err||"불러오는 중…")}</p>${renderList.err?'<div class="bar-row" style="justify-content:center"><button type="button" class="btn" data-tab="cfg">연결 설정 열기</button></div>':""}</div>`;return}
+  const L=S.strategies;
+  v.innerHTML=`<div class="box"><h3><span>전략 <span class="Counter">${L.length}</span></span>
+    <span style="display:flex;gap:8px"><button type="button" class="btn sm" id="imp">JSON 가져오기</button><button type="button" class="btn sm pri" id="add">새 전략</button></span></h3>
+    ${L.length?`<ul class="slist">${L.map(s=>`<li>
+      <div><h4>${esc(s.name)} <span class="Label">${when(s)}</span></h4>${s.rules.map(sentence).join("")}${s.memo?`<p class="note" style="margin:6px 0 0">${esc(s.memo)}</p>`:""}</div>
+      <div class="ctl">
+        <label class="sw"><input type="checkbox" role="switch" data-on="${s.id}" ${s.on?"checked":""}><i></i>켜기</label>
+        <label class="sw live ${ARM===s.id?"arm":""}"><input type="checkbox" role="switch" data-live="${s.id}" ${s.live?"checked":""}><i></i>${ARM===s.id?"한 번 더 누르면 실거래":"실거래"}</label>
+        <span class="acts"><button type="button" class="btn sm" data-test="${s.id}">지금 시험 실행</button><button type="button" class="btn sm" data-edit="${s.id}">편집</button></span>
+      </div></li>`).join("")}</ul>`
+    :`<p class="empty">아직 전략이 없습니다. 새로 만들거나, 다른 곳의 전략 JSON을 붙여 넣어 가져오세요.</p>`}
+    ${S.live?"":`<p class="note" style="margin:12px 0 0">중계 서버가 모의 실행 모드(<code>live: false</code>)라 실거래 스위치를 켜도 주문은 나가지 않습니다.</p>`}
+  </div>
+  <div id="impBox" class="box sec" hidden><h3>JSON 가져오기</h3>
+    <p class="note" style="margin:0 0 8px">전략 하나 또는 여러 개의 배열을 붙여 넣으세요. 가져온 전략은 꺼진 상태·모의 실행으로 추가됩니다.</p>
+    <textarea class="code" id="impTx" aria-label="가져올 전략 JSON"></textarea>
+    <p class="err" id="impErr" role="alert"></p>
+    <div class="bar-row" style="margin-top:8px"><button type="button" class="btn pri" id="impGo">가져오기</button><button type="button" class="btn" id="impX">취소</button></div>
+  </div>
+  ${TEST&&!ED?`<div class="box sec" id="testBox"><h3>시험 실행 결과 <span class="note">${esc(TEST.name||"")}</span></h3>${runBody(TEST,true)}</div>`:""}`;
+}
+function uid(){const L=S?S.strategies:[];let id;do{id="s"+Math.random().toString(36).slice(2,6)}while(L.some(s=>s.id===id));return id}
+async function saveAll(list,msg){
+  busy=true;
+  try{const j=await api("/strategies",{strategies:list});S.strategies=j.strategies;if(msg)toast(msg);return true}
+  catch(e){toast("저장하지 못했습니다: "+e.message);return false}
+  finally{busy=false;mode();renderList()}
+}
+async function test(s){
+  TEST={name:s.name,checks:null,pending:true};paint();
+  try{TEST=Object.assign(await api("/strategies/test",{strategy:s}),{name:s.name})}
+  catch(e){TEST={name:s.name,error:e.message}}
+  paint();load(true);
+  const b=$("testBox");if(b)b.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+const paint=()=>{renderList();renderRuns()};
+
+// ---------- 실행 결과 (시험·기록 공용) ----------
+function runBody(r,full){
+  if(r.pending)return `<p class="note">시세를 받아 조건을 계산하는 중…</p>`;
+  if(r.error)return `<p class="err">${esc(r.error)}</p>`;
+  const s=S&&S.strategies.find(x=>x.id===r.id)||(ED&&ED.id===r.id?ED:null);
+  const head=`<p class="note" style="margin:0">현재가 <b class="num">${usd(r.price)}</b> · 보유 <b class="num">${r.qty}주</b>${r.qty?` · 평단 <b class="num">${usd(r.avg)}</b>`:""}</p>`;
+  const ck=(r.checks||[]).map(c=>{
+    const rule=s&&s.rules[c.rule];
+    return `<div style="margin-top:10px">${rule?sentence(rule):`<b>규칙 ${c.rule+1}</b>`}<ul class="ck">${c.conds.map(x=>`<li><span class="${x.ok?"y":"n"}" aria-label="${x.ok?"맞음":"아님"}">${x.ok?"✓":"✗"}</span> ${esc(opTxt(x.c[0]))} <b>${x.a==null?"데이터 부족":x.a}</b> ${esc(x.c[1])} ${typeof x.c[2]==="number"?"":esc(opTxt(x.c[2]))+" "}<b>${x.b==null?"데이터 부족":x.b}</b></li>`).join("")}
+      ${c.hit?(c.skip?`<li class="err">조건은 맞았지만 주문하지 않음: ${esc(c.skip)}</li>`:""):`<li class="note">조건이 맞지 않아 주문 없음</li>`}</ul></div>`}).join("");
+  const res=(r.results||[]).map(x=>{const q=x.request||{};return `<li>${x.ok?(x.dryRun?"모의 ✓":"접수 ✓"):x.already?"건너뜀 ·":"실패 ✗"} ${q.side==="SELL"?"매도":"매수"} ${q.timeInForce==="CLS"?"LOC":"지정가"} ${q.price?usd(q.price):""} × ${q.quantity||""}주${x.ok?"":" — "+esc(x.error)}</li>`}).join("");
+  return head+ck+(res?`<div class="res"><b>${r.live?"실제 주문":"모의 주문"}</b><ul class="ck">${res}</ul></div>`:"");
+}
+function renderRuns(){
+  const v=$("v-runs");
+  if(!S){v.innerHTML=`<div class="box"><p class="empty">${esc(renderList.err||"불러오는 중…")}</p></div>`;return}
+  const R=S.runs;
+  v.innerHTML=`<div class="box"><h3>실행 기록 <span class="note">최근 ${R.length}건 · 자동 실행과 시험 실행</span><button type="button" class="btn sm" id="reload">새로 고침</button></h3>
+  ${R.length?`<ul class="rlist">${R.map(r=>{
+    const n=(r.results||[]).filter(x=>x.ok).length;
+    const tag=r.error?`<span class="Label live">오류</span>`:r.live?`<span class="Label live">실제 주문 ${n}건</span>`:(r.orders||[]).length?`<span class="Label ok">모의 주문 ${(r.orders||[]).length}건</span>`:`<span class="Label">주문 없음</span>`;
+    return `<li><div class="hd"><span class="t">${new Date(r.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</span><b>${esc(r.name)}</b><span class="Label">${r.how==="auto"?"자동":"시험"}</span>${tag}</div>
+      <details><summary>자세히</summary>${runBody(r,true)}</details></li>`}).join("")}</ul>`:`<p class="empty">아직 실행 기록이 없습니다. 전략 탭에서 '지금 시험 실행'을 눌러 보세요.</p>`}</div>`;
+}
+
+// ---------- 편집 ----------
+function opnd(path,t,label){
+  const p=parse(t);
+  const opts=`<option value="num"${p.f==="num"?" selected":""}>숫자</option>`+Object.keys(LBL).map(k=>`<option value="${k}"${p.f===k?" selected":""}>${LBL[k]}</option>`).join("");
+  const showN=p.f==="num"||NEEDN[p.f];
+  return `<span class="opnd"><select data-op="${path}" aria-label="${label}">${opts}</select>${showN?`<input type="number" step="any" data-opn="${path}" value="${p.f==="num"?p.n:p.n}" aria-label="${p.f==="num"?label+" 숫자":label+" 기간(일)"}">${p.f!=="num"?'<span class="note">일</span>':""}`:""}</span>`;
+}
+function seg(path,val,opts,label){return `<span class="seg" role="group" aria-label="${label}">${opts.map(([v,t])=>`<button type="button" data-seg="${path}" data-val="${v}" aria-pressed="${val===v}">${t}</button>`).join("")}</span>`}
+function renderEdit(){
+  const s=ED,v=$("v-list"),isNew=!S.strategies.some(x=>x.id===s.id);
+  v.innerHTML=`<div class="box"><h3>${isNew?"새 전략":"전략 편집"} <span class="note">id ${esc(s.id)}</span></h3>
+    <div class="fm">
+      <label>이름<input id="eName" value="${esc(s.name)}" maxlength="40"></label>
+      <label>종목<select id="eSym">${S.symbols.map(x=>`<option${x===s.symbol?" selected":""}>${esc(x)}</option>`).join("")}</select><span class="hint">종목을 늘리려면 중계 서버 config.json의 symbols에 추가</span></label>
+      <label>실행 시각<input id="eBc" type="number" min="5" max="360" value="${s.beforeClose}"><span class="hint">정규장 마감 몇 분 전 (5~360)</span></label>
+      <label class="wide">메모<textarea id="eMemo" maxlength="500">${esc(s.memo||"")}</textarea></label>
+    </div>
+    ${s.rules.map((r,i)=>`<section class="rule" aria-label="규칙 ${i+1}"><header><div>${sentence(r)}</div>${s.rules.length>1?`<button type="button" class="ibtn" data-rdel="${i}" aria-label="규칙 ${i+1} 지우기" title="규칙 지우기">×</button>`:""}</header><div>
+      <span class="k">조건 (모두 맞을 때)</span>
+      ${r.if.map((c,j)=>`<div class="crow">${opnd(i+".c"+j+".0",c[0],"조건 "+(j+1)+" 왼쪽 값")}
+        <select data-cmp="${i}.${j}" aria-label="조건 ${j+1} 비교">${["<","<=",">",">=","==","!="].map(o=>`<option${o===c[1]?" selected":""}>${esc(o)}</option>`).join("")}</select>
+        ${opnd(i+".c"+j+".2",c[2],"조건 "+(j+1)+" 오른쪽 값")}<button type="button" class="ibtn" data-cdel="${i}.${j}" aria-label="조건 ${j+1} 지우기" title="조건 지우기">×</button></div>`).join("")||`<p class="note" style="margin:0 0 6px">조건이 없으면 매번 주문합니다.</p>`}
+      <button type="button" class="btn sm" data-cadd="${i}">조건 추가</button>
+      <span class="k" style="margin-top:14px">주문</span>
+      <div class="arow">${seg(i+".side",r.side,[["BUY","매수"],["SELL","매도"]],"매수 매도")} ${seg(i+".kind",r.kind,[["LOC","LOC"],["LIMIT","지정가"]],"주문 유형")}</div>
+      <div class="arow"><span class="note">가격</span>${opnd(i+".price",r.price,"주문 가격 기준")}<span class="note">에서</span><input type="number" step="0.1" data-pct="${i}" value="${r.pct||0}" style="width:80px" aria-label="가격 가감 %"><span class="note">%</span></div>
+      <div class="arow"><span class="note">수량</span>${seg(i+".qt",r.qty==="all"?"all":r.usd!=null?"usd":"qty",[["qty","주"],["usd","달러"]].concat(r.side==="SELL"?[["all","보유 전량"]]:[]),"수량 단위")}
+        ${r.qty==="all"?"":`<input type="number" min="1" step="${r.usd!=null?"any":"1"}" data-amt="${i}" value="${r.usd!=null?r.usd:r.qty}" style="width:100px" aria-label="${r.usd!=null?"금액(달러)":"수량(주)"}">`}</div>
+    </div></section>`).join("")}
+    <div class="bar-row" style="margin-top:12px">${s.rules.length<10?'<button type="button" class="btn sm" id="radd">규칙 추가</button>':""}</div>
+    <details class="json"><summary>JSON으로 보기·붙여 넣기</summary>
+      <textarea class="code" id="eJson" aria-label="전략 JSON">${esc(JSON.stringify(strip(s),null,2))}</textarea>
+      <div class="bar-row" style="margin-top:8px"><button type="button" class="btn sm" id="jApply">이 JSON으로 바꾸기</button><button type="button" class="btn sm" id="jCopy">복사</button></div>
+    </details>
+    <p class="err" id="eErr" role="alert"></p>
+    <div class="bar-row"><button type="button" class="btn pri" id="eSave">저장</button><button type="button" class="btn" id="eTest">지금 시험 실행</button><button type="button" class="btn" id="eCancel">취소</button>
+      ${isNew?"":`<button type="button" class="btn danger ${ARM==="del"?"arm":""}" id="eDel" style="margin-left:auto">${ARM==="del"?"한 번 더 누르면 삭제":"삭제"}</button>`}</div>
+  </div>
+  ${TEST?`<div class="box sec" id="testBox"><h3>시험 실행 결과</h3>${runBody(Object.assign({id:s.id},TEST),true)}</div>`:""}`;
+}
+// 서버에 보내는 모양 (켜기·실거래는 목록 스위치로만)
+const strip=s=>({id:s.id,name:s.name,symbol:s.symbol,beforeClose:s.beforeClose,memo:s.memo||"",rules:s.rules});
+function newRule(){return {if:[["rsi(14)","<",30]],side:"BUY",kind:"LOC",price:"price",pct:0,qty:1}}
+function readOpnd(path){
+  const f=document.querySelector(`[data-op="${path}"]`).value,n=document.querySelector(`[data-opn="${path}"]`);
+  if(f==="num")return n&&n.value!==""?+n.value:0;
+  if(!NEEDN[f])return f;
+  const k=n&&+n.value>=1?Math.min(190,Math.round(+n.value)):NEEDN[f];
+  return f+"("+k+")";
+}
+function setOpnd(path,val){
+  const [i,a,b]=path.split("."),r=ED.rules[+i];
+  if(a==="price")r.price=val;else r.if[+a.slice(1)][+b]=val;
+}
+function editField(e){
+  const t=e.target,d=t.dataset;
+  if(t.id==="eName")ED.name=t.value;
+  else if(t.id==="eSym")ED.symbol=t.value;
+  else if(t.id==="eBc")ED.beforeClose=+t.value;
+  else if(t.id==="eMemo")ED.memo=t.value;
+  else if(d.op){if(e.type!=="change")return;
+    const f=t.value;setOpnd(d.op,f==="num"?0:NEEDN[f]?f+"("+NEEDN[f]+")":f);renderEdit();const el=document.querySelector(`[data-op="${d.op}"]`);if(el)el.focus();return}
+  else if(d.opn)setOpnd(d.opn,readOpnd(d.opn));
+  else if(d.cmp){const [i,j]=d.cmp.split(".");ED.rules[+i].if[+j][1]=t.value}
+  else if(d.pct)ED.rules[+d.pct].pct=+t.value||0;
+  else if(d.amt){const r=ED.rules[+d.amt];if(r.usd!=null)r.usd=+t.value;else r.qty=Math.round(+t.value)}
+  else return;
+  // 문장 미리보기만 다시 그림 (입력 중 포커스 유지)
+  document.querySelectorAll(".rule").forEach((sec,i)=>{const h=sec.querySelector("header>div");if(h&&ED.rules[i])h.innerHTML=sentence(ED.rules[i])});
+  const j=$("eJson");if(j&&!j.matches(":focus"))j.value=JSON.stringify(strip(ED),null,2);
+}
+
+// ---------- 이벤트 ----------
+document.addEventListener("input",editField);
+document.addEventListener("change",async e=>{
+  const t=e.target,d=t.dataset;
+  if(!d.on&&!d.live)return ED?editField(e):undefined;
+  if(busy){t.checked=!t.checked;return}
+  const L=S.strategies.map(s=>Object.assign({},s));
+  if(d.on){const s=L.find(x=>x.id===d.on);s.on=t.checked;await saveAll(L,s.name+(s.on?" 켬":" 끔"))}
+  if(d.live){
+    const s=L.find(x=>x.id===d.live);
+    if(t.checked&&ARM!==s.id){t.checked=false;ARM=s.id;renderList();setTimeout(()=>{if(ARM===s.id){ARM=null;renderList()}},5000);return}
+    ARM=null;s.live=t.checked;
+    await saveAll(L,s.name+(s.live?(S.live?" 실거래로 바꿈. 켜져 있으면 실제 주문이 나갑니다.":" 실거래로 바꿈(서버가 모의 모드라 아직 주문은 안 나감)"):" 모의 실행으로 바꿈"));
+  }
+});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const d=b.dataset;
+  if(b.classList.contains("tab"))return showTab(d.v);
+  if(d.tab)return showTab(d.tab);
+  if(b.id==="reload")return load();
+  if(b.id==="add"){ED={id:uid(),name:"새 전략",symbol:S.symbols[0]||"TQQQ",beforeClose:20,memo:"",on:false,live:false,rules:[newRule()]};TEST=null;return renderList()}
+  if(d.edit){ED=JSON.parse(JSON.stringify(S.strategies.find(s=>s.id===d.edit)));TEST=null;return renderList()}
+  if(d.test)return test(S.strategies.find(s=>s.id===d.test));
+  if(b.id==="imp"){$("impBox").hidden=false;$("impTx").focus();return}
+  if(b.id==="impX"){$("impBox").hidden=true;return}
+  if(b.id==="impGo"){
+    let x;try{x=JSON.parse($("impTx").value)}catch(err){$("impErr").textContent="JSON 형식이 아닙니다: "+err.message;return}
+    const add=(Array.isArray(x)?x:[x]).map(s=>Object.assign({},s,{on:false,live:false,id:S.strategies.some(o=>o.id===s.id)||!/^[a-z0-9]{1,10}$/.test(s.id||"")?uid():s.id}));
+    const ok=await saveAll(S.strategies.concat(add),add.length+"개 전략을 가져왔습니다(꺼진 상태).");
+    if(!ok){renderList();$("impBox").hidden=false;$("impTx").value=JSON.stringify(x,null,2);$("impErr").textContent="가져오지 못했습니다. 아래 알림의 오류를 확인하세요."}
+    return;
+  }
+  if(!ED)return;
+  // 편집 화면
+  if(d.seg){
+    const [i,k]=d.seg.split("."),r=ED.rules[+i],v=d.val;
+    if(k==="side"){r.side=v;if(v==="BUY"&&r.qty==="all"){r.qty=1}}
+    else if(k==="kind")r.kind=v;
+    else if(k==="qt"){delete r.usd;if(v==="usd"){r.usd=500;delete r.qty}else r.qty=v==="all"?"all":1}
+    return renderEdit();
+  }
+  if(d.cadd){const r=ED.rules[+d.cadd];if(r.if.length<8)r.if.push(["price",">","sma(20)"]);return renderEdit()}
+  if(d.cdel){const [i,j]=d.cdel.split(".");ED.rules[+i].if.splice(+j,1);return renderEdit()}
+  if(d.rdel){ED.rules.splice(+d.rdel,1);return renderEdit()}
+  if(b.id==="radd"){ED.rules.push(newRule());return renderEdit()}
+  if(b.id==="jCopy"){try{await navigator.clipboard.writeText($("eJson").value);toast("JSON을 복사했습니다.")}catch(err){$("eJson").select()}return}
+  if(b.id==="jApply"){
+    try{const x=JSON.parse($("eJson").value);if(!Array.isArray(x.rules))throw new Error("rules 배열이 없습니다.");ED=Object.assign({},x,{id:ED.id,on:ED.on,live:ED.live});ED.rules.forEach(r=>{r.if=r.if||[];r.price=r.price||"price";r.kind=r.kind||"LOC"});renderEdit();toast("JSON을 적용했습니다. 저장해야 반영됩니다.")}
+    catch(err){$("eErr").textContent="JSON을 적용하지 못했습니다: "+err.message}
+    return;
+  }
+  if(b.id==="eCancel"){ED=null;TEST=null;ARM=null;return renderList()}
+  if(b.id==="eTest")return test(ED);
+  if(b.id==="eSave"){
+    const L=S.strategies.filter(s=>s.id!==ED.id),i=S.strategies.findIndex(s=>s.id===ED.id);
+    L.splice(i<0?L.length:i,0,Object.assign(strip(ED),{on:ED.on,live:ED.live}));
+    busy=true;b.disabled=true;
+    try{const j=await api("/strategies",{strategies:L});S.strategies=j.strategies;ED=null;TEST=null;toast("저장했습니다.")}
+    catch(err){$("eErr").textContent=err.message;b.disabled=false;$("eErr").focus&&$("eErr").scrollIntoView({block:"nearest"})}
+    finally{busy=false;mode();if(!ED)renderList()}
+    return;
+  }
+  if(b.id==="eDel"){
+    if(ARM!=="del"){ARM="del";renderEdit();setTimeout(()=>{if(ARM==="del"){ARM=null;if(ED)renderEdit()}},5000);return}
+    ARM=null;const id=ED.id;ED=null;TEST=null;await saveAll(S.strategies.filter(s=>s.id!==id),"삭제했습니다.");
+  }
+});
+function showTab(v){
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.v===v)));
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+}
+
+// ---------- 연결 ----------
+$("cUrl").value=TS.url||"";$("cKey").value=TS.key||"";
+$("cSave").addEventListener("click",()=>{
+  TS.url=$("cUrl").value.trim();TS.key=$("cKey").value.trim();
+  try{localStorage.setItem(LT,JSON.stringify(TS))}catch(e){}
+  load().then(()=>{if(S){toast("연결됐습니다.");showTab("list")}});
+});
+async function load(quiet){
+  try{const j=await api("/strategies");S=j;renderList.err=null}
+  catch(e){if(!quiet){S=null;renderList.err=e.message;$("mode").textContent="연결 안 됨: "+e.message}}
+  mode();if(!S)$("mode").textContent="연결 안 됨: "+renderList.err;
+  if(!quiet||!ED)renderList();renderRuns();
+  if(!S&&(!TS.url||!TS.key))showTab("cfg");
+}
+load();
+</script>
+</body>
+</html>

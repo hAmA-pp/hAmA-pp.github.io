@@ -2,14 +2,14 @@
 // ☰ · 로고 · hAmA / 현재 페이지 … 연결 설정(메인 #connect) · 테마를 그리고 동작을 붙인다. 페이지 이동은 ☰ 서랍 메뉴로.
 (function(){
   var me=document.currentScript,root=new URL("../",me.src).href,path=location.pathname;
-  var cur=/\/tqqq\//.test(path)?"tqqq":/\/plan\//.test(path)?"plan":/\/calendar\//.test(path)?"calendar":/\/tennis\//.test(path)?"tennis":"";
+  var cur=/\/tqqq\//.test(path)?"tqqq":/\/plan\//.test(path)?"plan":/\/calendar\//.test(path)?"calendar":/\/tennis\//.test(path)?"tennis":/\/autotrade\//.test(path)?"autotrade":"";
   function don(k){return cur===k?' class="on" aria-current="page"':''}
   var svgMenu='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
   var svgX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var svgKey='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6 20 3M16.5 6.5l3 3M14 9l2.5 2.5"/></svg>';
   var svgMoon='<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
   var svgSun='<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-  var NAME={tqqq:"TQQQ 무한매수",plan:"연간 계획",calendar:"일정",tennis:"테니스 일지"};
+  var NAME={tqqq:"TQQQ 무한매수",plan:"연간 계획",calendar:"일정",tennis:"테니스 일지",autotrade:"자동매매"};
   // 서랍 메뉴 아이콘 (16px 선 아이콘)
   function ic(p){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
   var IC={home:ic('<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>'),
@@ -17,6 +17,7 @@
     plan:ic('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>'),
     calendar:ic('<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/>'),
     tennis:ic('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/>'),
+    autotrade:ic('<path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M5 3v5h5M19 21v-5h-5"/>'),
     key:ic('<circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6 20 3M16.5 6.5l3 3M14 9l2.5 2.5"/>')};
   var logo='<img class="hm-mark" src="'+root+'icon/favicon.svg?v=4" alt="" width="32" height="32">';
   me.insertAdjacentHTML("beforebegin",
@@ -41,6 +42,7 @@
         '<a'+don("plan")+' href="'+root+'plan/">'+IC.plan+'<b>연간 계획</b><small>목표, 월간점검, 가계부, 리포트</small></a>'+
         '<a'+don("calendar")+' href="'+root+'calendar/">'+IC.calendar+'<b>일정</b><small>약속 종류별 집계, 바쁜 정도</small></a>'+
         '<a'+don("tennis")+' href="'+root+'tennis/">'+IC.tennis+'<b>테니스 일지</b><small>경기 기록, 서브 연습, 테니스 일정</small></a>'+
+        '<a'+don("autotrade")+' href="'+root+'autotrade/">'+IC.autotrade+'<b>자동매매</b><small>전략 규칙, 자동 주문, 실행 기록</small></a>'+
         '<hr>'+
         '<a href="'+root+'#connect">'+IC.key+'<b>연결 설정</b><small>GitHub 토큰, 이 기기에만 저장</small></a>'+
       '</div>'+
