@@ -220,7 +220,7 @@ details.cmts .fm{margin-top:12px}
 <div class="gtip" id="gtip" aria-hidden="true"></div>
 
 <script src="../common/cal-calc.js?v=2"></script>
-<script src="../common/tennis-calc.js?v=4"></script>
+<script src="../common/tennis-calc.js?v=5"></script>
 <script>
 /* =========================================================
    테니스 일지: hAmA-data/tennis/log.json (경기·서브 연습)
@@ -373,7 +373,6 @@ function matchForm(e){
       <span class="err" id="gE" hidden></span>
       <button type="button" class="btn sm" id="gAdd" style="margin-top:8px">경기 추가</button>
     </div>
-    <label>최종 결과<input name="final" id="fFinal" value="${esc(e.final||"")}" placeholder="${esc(T.autoFinal(e)||"진 경기가 없으면 비워 둬요")}"><span class="hint">비워 두면 진 경기의 라운드가 최종 결과 (결승에서 이기면 우승)</span></label>
     <details class="cmts wide" ${hasCmt?"open":""}><summary>코멘트 <span class="note">잘된 점 · 아쉬운 점 · 메모 (선택)</span></summary>
       <div class="fm">
         <label class="wide">잘된 점<textarea name="good" placeholder="예: 리턴을 낮게 깔아서 첫 포인트를 많이 가져옴">${esc(e.good||"")}</textarea></label>
@@ -490,7 +489,7 @@ function readEvent(){
   const f=$("fMatch"),v=n=>f.elements[n].value.trim(),segv=(root,n)=>{const b=root.querySelector(`[data-seg="${n}"][aria-pressed="true"]`);return b?b.dataset.val:""};
   const games=[...f.querySelectorAll(".grow")].map(r=>{const q=n=>r.querySelector(`[name=${n}]`).value.trim(),sc=rowScore(r);
     const g={round:q("round"),score:sc.s,res:T.parseScore(sc.s).res,surf:q("surf"),_half:sc.half};if(q("opp"))g.opp=q("opp");return g});
-  return {id:EDIT_M&&EDIT_M.id,d:v("d"),ev:v("ev"),kind:segv(f,"kind")||"대회",fmt:segv(f,"fmt")||"복식",partner:v("partner"),games,final:v("final"),good:v("good"),bad:v("bad"),cmt:v("cmt")};
+  return {id:EDIT_M&&EDIT_M.id,d:v("d"),ev:v("ev"),kind:segv(f,"kind")||"대회",fmt:segv(f,"fmt")||"복식",partner:v("partner"),games,good:v("good"),bad:v("bad"),cmt:v("cmt")};
 }
 function redrawForm(e){EDIT_M=e;const old=$("mform");old.outerHTML=matchForm(e)}
 const main=document.querySelector("main");
@@ -529,7 +528,7 @@ main.addEventListener("click",e=>{
   if(b.dataset.year){SYEAR=+b.dataset.year;render();return}
 });
 // 점수를 고르면 그 줄의 승패를 바로 표시하고, 최종 결과 자동값을 갱신
-function updFinal(){const i=$("fFinal");if(i)i.placeholder=T.autoFinal(readEvent())||"진 경기가 없으면 비워 둬요"}
+function updFinal(){}  // 최종 결과는 입력 화면에 없음 (목록에서 마지막 경기로 계산해 보여줌)
 function updRow(r){if(!r)return;const res=T.parseScore(rowScore(r).s).res,b=r.querySelector(".resb");b.className="resb "+res;b.textContent=res?resL(res):"–";const er=$("gE");if(er)er.hidden=true;updFinal()}
 main.addEventListener("change",e=>{const t=e.target;if(t.matches(".sa,.sb"))updRow(t.closest(".grow"))});
 main.addEventListener("input",e=>{if(e.target.name==="round")updFinal()});

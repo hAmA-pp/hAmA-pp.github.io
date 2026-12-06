@@ -1,7 +1,7 @@
 // 테니스 일지 계산 (테니스 일지 화면이 씀). 화면 코드 없음.
 // 저장 형식 hAmA-data/tennis/log.json (v2):
 //  {v:2, events:[{id, d:"YYYY-MM-DD", ev:"신인부(홍성)", kind:"대회|연습경기|클럽", fmt:"단식|복식", partner,
-//                 games:[{round:"예선 1경기", opp, score:"6-4", res:"W|L|D", surf:"하드|클레이|잔디"}], final:"본선 64강", good, bad, cmt}],
+//                 games:[{round:"예선 1경기", opp, score:"6-4", res:"W|L|D", surf:"하드|클레이|잔디"}], good, bad, cmt}],   (최종 결과는 저장하지 않고 마지막 경기로 계산)
 //   serves:[{id,d,tot,in,kind,note}]}
 // v1(경기 한 건씩 matches[])은 normalize()가 v2로 옮긴다: 같은 날·같은 이름·같은 단복식 경기를 한 대회로 묶음.
 (function(g){
@@ -38,16 +38,14 @@
     return out;
   }
   function record(games){var w=0,l=0,d=0;(games||[]).forEach(function(x){if(x.res==="W")w++;else if(x.res==="L")l++;else d++});return {w:w,l:l,d:d}}
-  // 최종 결과 자동: 진 경기(마지막으로 진 경기)의 라운드. 진 경기가 없으면 결승 승리일 때만 우승, 아니면 비움
+  // 최종 결과: 마지막 경기의 라운드 (마지막 경기가 결승이고 이겼으면 우승). 입력받지 않고 항상 계산
   function autoFinal(e){
     var gs=e.games||[];if(!gs.length)return "";
-    var lost=gs.filter(function(x){return x.res==="L"});
-    if(lost.length)return lost[lost.length-1].round||"";
     var last=gs[gs.length-1];
     if(/결승/.test(last.round||"")&&!/준결승/.test(last.round||"")&&last.res==="W")return "우승";
-    return "";
+    return last.round||"";
   }
-  function finalOf(e){return (e.final||"").trim()||autoFinal(e)}
+  function finalOf(e){return autoFinal(e)}
 
   function matchStats(games){
     var o={n:games.length,w:0,l:0,d:0,sw:0,sl:0,gw:0,gl:0};
