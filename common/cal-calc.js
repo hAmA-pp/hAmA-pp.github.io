@@ -57,7 +57,8 @@
     var cals=[],ev=[],seen={};
     list.forEach(function(x){var ci=cals.indexOf(x.cal);if(ci<0){ci=cals.length;cals.push(x.cal)}
       x.events.forEach(function(e){var k=e.t+"|"+e.n+"|"+ci;if(seen[k])return;seen[k]=1;ev.push([e.t,e.m,e.a,ci,e.n])})});
-    ev.sort(function(a,b){return a[0]-b[0]});
+    // 시각 → 캘린더 → 제목 → 길이 순으로 고정 (구글이 같은 시각 일정을 매번 다른 순서로 줘도 결과가 같게)
+    ev.sort(function(a,b){return a[0]-b[0]||a[3]-b[3]||(a[4]<b[4]?-1:a[4]>b[4]?1:0)||a[1]-b[1]||a[2]-b[2]});
     return {v:1,importedAt:new Date().toISOString(),cals:cals,events:ev};
   }
   function unpack(d){return (d&&d.events||[]).map(function(r){return {t:r[0],m:r[1],a:r[2],cal:d.cals[r[3]],n:r[4]}})}
