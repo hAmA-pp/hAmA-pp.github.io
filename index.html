@@ -412,7 +412,7 @@
       return '<li><span class="ty">'+q.mo+"/"+q.d+"("+WDn[q.wd]+") "+(e.a?"종일":pad(q.h)+":"+pad(mm))+'</span><span class="ti">'+esc(e.n)+'</span><span class="am"><span class="Label">'+esc(CC.kindOf(e,rules))+'</span></span></li>'}).join("")
       :'<li><span class="em">가져온 파일에 앞으로의 일정이 없어요. 일정 메뉴에서 새로 가져오세요.</span></li>';
     $("dCa").innerHTML='<div class="stats">'+st+'</div><div class="cols"><div style="grid-column:1/-1"><h3>다가오는 일정</h3><ul class="lst cal">'+li+'</ul></div></div>'
-      +'<p class="src">'+(raw.importedAt?esc(raw.importedAt.slice(0,10))+" 가져온 파일 기준":"")+'</p>';
+      +'<p class="src">'+(raw.importedAt?(function(d){return (/자동/.test(raw.source||"")?"자동 동기화 ":"파일 가져옴 ")+(d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes())+" 기준"})(new Date(raw.importedAt)):"")+'</p>';
   }
   function loadCa(c){
     if(!c.token){$("dCa").innerHTML=NEED;return}

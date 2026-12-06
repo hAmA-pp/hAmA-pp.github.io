@@ -242,7 +242,7 @@ function vHome(){
       </tbody></table></div>
     </div>
     <div class="box">
-      <h3>다가오는 일정 <span class="note">가져온 파일 기준</span></h3>
+      <h3>다가오는 일정 <span class="note">${esc(srcText(RAW))}</span></h3>
       ${up.length?`<ul class="ul">${up.map(e=>`<li><span class="when">${fmt(e)}</span>${label(C.kindOf(e,RULES))}<span class="ti">${esc(e.n)}</span></li>`).join("")}</ul>`:`<p class="empty">가져온 파일에 앞으로의 일정이 없어요</p>`}
     </div>
   </div>`;
@@ -352,12 +352,14 @@ function vImport(){
     <div id="preview"></div>
   </div>
   <div class="box"><h3>지금 저장된 일정</h3>
-    ${hasData()?`<p style="margin:0">${EV.length.toLocaleString("ko-KR")}건 · ${range}</p><p class="note" style="margin:4px 0 0">캘린더: ${esc((RAW.cals||[]).join(", "))} · 가져온 날 ${esc((RAW.importedAt||"").slice(0,10))}${RAW.skipped&&RAW.skipped.recurring?` · 반복 일정 ${RAW.skipped.recurring}건 제외(생일 등)`:""}</p>`:`<p class="note" style="margin:0">아직 없어요</p>`}
+    ${hasData()?`<p style="margin:0">${EV.length.toLocaleString("ko-KR")}건 · ${range}</p><p class="note" style="margin:4px 0 0">캘린더: ${esc((RAW.cals||[]).join(", "))} · ${esc(srcText(RAW))}${RAW.skipped&&RAW.skipped.recurring?` · 반복 일정 ${RAW.skipped.recurring}건 제외(생일 등)`:""}</p>`:`<p class="note" style="margin:0">아직 없어요</p>`}
     <h3 style="margin:20px 0 8px;font-size:14px">구글 캘린더에서 내보내는 방법</h3>
     <ol class="steps"><li>PC에서 구글 캘린더 → 오른쪽 위 톱니바퀴 → <b>설정</b></li><li>왼쪽 <b>가져오기/내보내기</b> → <b>내보내기</b></li><li>받은 zip 파일을 왼쪽에 올리기</li></ol>
-    <p class="note" style="margin:8px 0 0">새로 올리면 저장된 일정을 통째로 바꿔요. 분류 규칙은 그대로 남아요. 파일은 비공개 저장소 hAmA-data에만 저장돼요.</p>
+    <p class="note" style="margin:8px 0 0">라즈베리파이가 2시간마다 구글 캘린더에서 자동으로 받아 와요. 이 화면은 파이가 꺼졌을 때 쓰는 수동 방법이에요. 새로 올리면 저장된 일정을 통째로 바꿔요. 분류 규칙은 그대로 남아요. 파일은 비공개 저장소 hAmA-data에만 저장돼요.</p>
   </div></div>`;
 }
+// 일정 출처: 파이 자동 동기화면 '자동 동기화 · 12/6 14:17', 파일이면 '파일 가져옴 · 12/5'
+const srcText=r=>{if(!r||!r.importedAt)return "";const d=new Date(r.importedAt),md=(d.getMonth()+1)+"/"+d.getDate();return /자동/.test(r.source||"")?"자동 동기화 · "+md+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"):"파일 가져옴 · "+md};
 const fmtDay=t=>{const k=C.kst(t);return `${k.y}.${k.mo}.${k.d}`};
 // zip 풀기 (브라우저 내장 DecompressionStream 사용)
 async function unzip(buf){
