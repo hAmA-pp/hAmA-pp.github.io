@@ -14,10 +14,6 @@
 .hm-crumb b{font-weight:600}
 .hm-crumb .sep{color:var(--faint)}
 .hm-crumb>b{padding:2px 6px}
-.hm-top a.hm-link{padding:5px 10px;border-radius:var(--r);font-weight:500;color:var(--tx)}
-.hm-top a.hm-link:hover{background:var(--hover);text-decoration:none}
-.hm-top a.hm-link.on{background:var(--hover)}
-.hm-div{width:1px;height:20px;background:var(--line);margin:0 4px}
 .hm-icon{position:relative;width:32px;height:32px;min-height:0;display:grid;place-items:center;padding:0;margin:0;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--mut);cursor:pointer;text-decoration:none;flex:none}
 .hm-icon:hover{background:var(--hover);color:var(--tx);text-decoration:none}
 .hm-icon svg{width:16px;height:16px}
@@ -60,4 +56,4 @@ body.hm-menu #hmClose svg{transform:rotate(90deg)}
 .hm-drawer .hm-list hr{border:0;border-top:1px solid var(--line);margin:8px 0}
 .hm-drawer .hm-foot{margin-top:auto;font-size:12px;color:var(--mut)}
 
-@media (max-width:720px){.hm-top a.hm-link,.hm-div{display:none}.hm-top{height:56px}}
+@media (max-width:720px){.hm-top{height:56px}}

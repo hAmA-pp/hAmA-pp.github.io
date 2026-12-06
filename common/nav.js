@@ -1,9 +1,8 @@
 // 공용 상단 메뉴: <body> 맨 앞에서 <script src="(../)common/nav.js"></script>로 불러온다. 메인 포함 모든 페이지.
-// ☰ · 로고 · hAmA / 현재 페이지 … TQQQ · 연간 계획 · 일정 · 테니스 · 연결 설정(메인 #connect) · 테마를 그리고 동작을 붙인다.
+// ☰ · 로고 · hAmA / 현재 페이지 … 연결 설정(메인 #connect) · 테마를 그리고 동작을 붙인다. 페이지 이동은 ☰ 서랍 메뉴로.
 (function(){
   var me=document.currentScript,root=new URL("../",me.src).href,path=location.pathname;
   var cur=/\/tqqq\//.test(path)?"tqqq":/\/plan\//.test(path)?"plan":/\/calendar\//.test(path)?"calendar":/\/tennis\//.test(path)?"tennis":"";
-  function on(k){return cur===k?' class="hm-link on" aria-current="page"':' class="hm-link"'}
   function don(k){return cur===k?' class="on" aria-current="page"':''}
   var svgMenu='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
   var svgX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -28,11 +27,6 @@
         '<nav class="hm-crumb" aria-label="현재 위치"><a href="'+root+'">hAmA</a>'+(cur?'<span class="sep">/</span><a href="'+root+cur+'/" aria-current="page"><b>'+NAME[cur]+'</b></a>':'<span class="sep">/</span><b>대시보드</b>')+'</nav>'+
       '</div>'+
       '<div class="hm-r">'+
-        '<a'+on("tqqq")+' href="'+root+'tqqq/">TQQQ</a>'+
-        '<a'+on("plan")+' href="'+root+'plan/">연간 계획</a>'+
-        '<a'+on("calendar")+' href="'+root+'calendar/">일정</a>'+
-        '<a'+on("tennis")+' href="'+root+'tennis/">테니스</a>'+
-        '<span class="hm-div" aria-hidden="true"></span>'+
         '<a class="hm-icon" id="hmKey" href="'+root+'#connect" aria-label="GitHub 연결 설정" title="GitHub 연결 설정">'+svgKey+'<span class="hm-dot"></span></a>'+
         '<button class="hm-icon hm-theme" id="hmTheme" type="button" aria-label="다크/라이트 모드 전환" title="다크/라이트 모드 전환">'+svgMoon+svgSun+'</button>'+
       '</div>'+
