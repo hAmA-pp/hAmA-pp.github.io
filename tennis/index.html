@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../icon/favicon-32.png?v=4" sizes="32x32" type="image/png">
+<link rel="icon" href="../icon/favicon.svg?v=4" type="image/svg+xml">
+<link rel="icon" href="../icon/favicon-192.png?v=4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../icon/apple-touch-icon.png?v=4">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="hAmA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#010409" media="(prefers-color-scheme: dark)">
+<title>hAmA 테니스 일지</title>
+<script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../common/base.css?v=6">
+<link rel="stylesheet" href="../common/nav.css?v=7">
+<style>
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+
+/* 탭 (연간 계획·일정과 같은 모양) */
+.tabs{position:sticky;top:64px;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:8px}
+.tablist{display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:none}
+.tablist::-webkit-scrollbar{display:none}
+.tab{position:relative;flex:none;margin:8px 0;padding:5px 8px;font-size:14px;line-height:22px;color:var(--tx);border-radius:var(--r)}
+.tab:hover{background:var(--hover)}
+.tab[aria-selected="true"]{font-weight:600}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;border-radius:2px;background:var(--tab)}
+.tab .Counter{margin-left:4px}
+
+main{max-width:1280px;margin:0 auto;padding:24px 24px 48px}
+.view{display:none}.view.on{display:block}
+.lead{margin:0 0 16px;font-size:20px;font-weight:600;line-height:1.4}
+.sec{margin-top:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.box>h3:first-child{margin:-16px -16px 12px;padding:10px 16px;background:var(--subtle);border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.box h3 .note{font-weight:400}
+.note{font-size:13px;color:var(--mut)}
+.empty{padding:20px 0;text-align:center;color:var(--mut);font-size:13px}
+.save{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--mut)}
+.save::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.save.ok::before{background:var(--ok)}.save.wait::before{background:var(--warn-fg)}
+.save.bad{color:var(--up)}.save.bad::before{background:var(--up)}
+
+/* 숫자 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.kpi{padding:16px;border-left:1px solid var(--line);min-width:0}
+.kpi:first-child{border-left:0}
+.kpi span{display:block;font-size:12px;color:var(--mut)}
+.kpi b{display:block;font-size:24px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi small{font-size:12px;color:var(--mut)}
+
+/* 테니스 잔디: 최근 1년, 하루 한 칸 (GitHub 잔디처럼 초록 진하기 4단계) */
+.grass{overflow-x:auto;padding-bottom:4px}
+.grass svg{display:block}
+.grass rect.d{rx:2;stroke:rgba(31,35,40,.06);stroke-width:1}
+.grass rect.l0{fill:var(--hover)}
+.grass rect.l1{fill:color-mix(in srgb,var(--ok) 30%,var(--bg))}
+.grass rect.l2{fill:color-mix(in srgb,var(--ok) 55%,var(--bg))}
+.grass rect.l3{fill:color-mix(in srgb,var(--ok) 80%,var(--bg))}
+.grass rect.l4{fill:var(--ok)}
+.grass rect.d:hover{stroke:var(--tx);stroke-width:1.5}
+.grass-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mut)}
+.legend{display:inline-flex;align-items:center;gap:3px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.gtip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;padding:4px 8px;border-radius:var(--r);white-space:nowrap;transform:translate(-50%,calc(-100% - 8px));opacity:0;transition:opacity var(--d1) ease}
+.gtip.on{opacity:1}
+
+/* 승패 */
+.W{color:var(--ok);font-weight:700}.L{color:var(--up);font-weight:700}.D{color:var(--mut);font-weight:700}
+.form{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.form i{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:#fff}
+.form i.W{background:var(--ok);color:#fff}.form i.L{background:var(--up);color:#fff}.form i.D{background:var(--faint);color:#fff}
+
+/* 표 */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:12px;font-weight:600;color:var(--mut);background:var(--subtle)}
+th.l,td.l{text-align:left}
+.ib{display:inline-block;height:6px;border-radius:3px;background:var(--ok);vertical-align:middle;margin-left:8px;opacity:.7}
+
+/* 경기 목록 */
+.mlist{list-style:none;margin:0;padding:0}
+.mlist>li{border-top:1px solid var(--line)}
+.mlist>li:first-child{border-top:0}
+.mrow{width:100%;display:grid;grid-template-columns:72px minmax(0,1fr) auto 36px;gap:12px;align-items:center;padding:10px 4px;text-align:left;border-radius:var(--r)}
+.mrow:hover{background:var(--subtle)}
+.mrow .dt{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mrow .tt{min-width:0}
+.mrow .tt b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .tt small{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .sc{font-variant-numeric:tabular-nums;font-weight:600}
+.mrow .rs{font-size:15px;text-align:center}
+.mdet{padding:4px 4px 14px 88px;font-size:14px}
+.mdet .stats{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.mdet p{margin:6px 0;white-space:pre-wrap}
+.mdet .k{color:var(--mut);font-size:12px;display:block}
+.ops{display:flex;gap:8px;margin-top:8px}
+
+/* 입력 양식 */
+.fm{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 16px}
+.fm label,.fl{display:block;font-size:14px;font-weight:600}
+.fm .wide{grid-column:1/-1}
+.req{color:var(--up);margin-left:2px}
+.fm input,.fm select,.fm textarea{display:block;width:100%;margin-top:6px;padding:5px 12px;min-height:32px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--tx);font-size:14px;font-weight:400}
+.fm textarea{min-height:72px;resize:vertical}
+.fm input:focus,.fm select:focus,.fm textarea:focus{outline:none;border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.fm .hint{display:block;margin-top:4px;font-size:12px;font-weight:400;color:var(--mut)}
+.fm .err{display:block;margin-top:4px;font-size:12px;font-weight:400;color:var(--up)}
+.fm input[aria-invalid="true"]{border-color:var(--up)}
+.seg{display:inline-flex;gap:2px;padding:2px;background:var(--hover);border-radius:var(--r);margin-top:6px}
+.seg button{padding:3px 12px;font-size:13px;line-height:22px;border-radius:5px}
+.seg button[aria-pressed="true"]{background:var(--bg);box-shadow:0 0 0 1px var(--line);font-weight:600}
+details.more{grid-column:1/-1;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
+details.more summary{cursor:pointer;font-size:14px;font-weight:600}
+details.more .fm{margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:5px 16px;min-height:32px;line-height:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--subtle);color:var(--tx);font-size:14px;font-weight:500}
+.btn:hover{background:var(--hover);text-decoration:none}
+.btn.pri{background:var(--pri);border-color:rgba(31,35,40,.15);color:var(--on-pri)}
+.btn.pri:hover{background:var(--pri-h)}
+.btn.sm{padding:3px 12px;min-height:28px;font-size:12px}
+.btn.danger{color:var(--up)}
+.btn.danger.arm{background:var(--up);border-color:var(--up);color:#fff}
+.bar-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+
+/* 차트 */
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--on-ink);padding:10px 16px;border-radius:var(--r);font-size:14px;box-shadow:0 8px 24px rgba(1,4,9,.2);opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:720px){.tabs{top:56px}}
+@media (max-width:760px){
+  main{padding:16px 16px 32px}
+  .tabs .in{padding:0 16px}
+  .lead{font-size:17px;margin-bottom:12px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(3){border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .kpi{padding:10px 12px}
+  .kpi b{font-size:17px}
+  .kpi small{font-size:11px}
+  .row2{grid-template-columns:1fr}
+  .mrow{grid-template-columns:54px minmax(0,1fr) auto 22px;gap:8px}
+  .mrow .dt{font-size:11px}
+  .mdet{padding-left:4px}
+  .fm{grid-template-columns:1fr 1fr}
+  .fm input,.fm select,.fm textarea{min-height:44px;font-size:16px}
+  .btn{min-height:40px}
+}
+</style>
+</head>
+<body>
+<script src="../common/nav.js?v=8"></script>
+
+<header class="page-head"><div class="in">
+  <h1>테니스 일지</h1>
+  <p>경기 기록과 코멘트, 서브 연습, 테니스 일정</p>
+  <span class="save" id="saveSt" role="status" hidden></span>
+</div></header>
+
+<nav class="tabs" aria-label="테니스 일지 메뉴">
+  <div class="in">
+    <div class="tablist" role="tablist">
+      <button class="tab" role="tab" data-v="home" aria-selected="true">요약</button>
+      <button class="tab" role="tab" data-v="match" aria-selected="false">경기 기록<span class="Counter" id="cM">0</span></button>
+      <button class="tab" role="tab" data-v="serve" aria-selected="false">서브 연습<span class="Counter" id="cS">0</span></button>
+      <button class="tab" role="tab" data-v="sched" aria-selected="false">일정</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="view on" id="v-home"><p class="empty">불러오는 중...</p></section>
+  <section class="view" id="v-match"></section>
+  <section class="view" id="v-serve"></section>
+  <section class="view" id="v-sched"></section>
+</main>
+<footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
+<div class="toast" id="toast" role="status"></div>
+<div class="gtip" id="gtip" aria-hidden="true"></div>
+
+<script src="../common/cal-calc.js?v=2"></script>
+<script src="../common/tennis-calc.js?v=1"></script>
+<script>
+/* =========================================================
+   테니스 일지: hAmA-data/tennis/log.json (경기·서브 연습)
+   테니스 일정은 hAmA-data/calendar(일정 메뉴와 같은 데이터)에서 '테니스' 종류만
+   계산은 ../common/tennis-calc.js
+   ========================================================= */
+const T=window.TennisCalc,C=window.CalCalc,REPO="hAmA-data",BRANCH="main",PATH="tennis/log.json";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const WD=["일","월","화","수","목","금","토"];
+const today=()=>new Date().toLocaleDateString("sv-SE");
+let LOG={v:1,matches:[],serves:[]},SHA=null,GHC=null,EV=[],RULES=null,V="home",OPEN=null,EDIT=null,ARM=null,SYEAR=new Date().getFullYear();
+
+/* ---------- GitHub ---------- */
+function ghCfg(){const r=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return {}}};const m=r("hama-gh"),t=r("tqqq-gh-cfg"),p=r("hama-plan-gh"),g=/\.github\.io$/.test(location.hostname)?location.hostname.split(".")[0]:"";return {owner:m.owner||t.owner||p.owner||g,token:m.token||t.token||p.token||""}}
+const api=p=>"https://api.github.com/repos/"+encodeURIComponent(GHC.owner)+"/"+REPO+"/contents/"+p;
+const HD=()=>({Accept:"application/vnd.github+json",Authorization:"Bearer "+GHC.token,"X-GitHub-Api-Version":"2022-11-28"});
+async function ghGet(p){const r=await fetch(api(p)+"?ref="+BRANCH,{cache:"no-store",headers:HD()});if(r.status===404)return null;
+  if(!r.ok)throw new Error(r.status===401?"토큰이 만료됐거나 올바르지 않아요":r.status===403?"저장소 권한이 없어요":"GitHub 오류 ("+r.status+")");
+  const j=await r.json(),b=atob(j.content.replace(/\s/g,""));return {data:JSON.parse(new TextDecoder().decode(Uint8Array.from(b,x=>x.charCodeAt(0)))),sha:j.sha}}
+function b64(s){const by=new TextEncoder().encode(s);let b="";for(let i=0;i<by.length;i+=0x8000)b+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(b)}
+
+/* ---------- 저장: 바꾸면 1초 뒤 커밋 (연간 계획과 같은 방식) ---------- */
+let timer=null,saving=false,pending=false,broken=false;
+function setSave(c,t){const e=$("saveSt");e.hidden=false;e.className="save "+c;e.textContent=t}
+function dirty(){if(broken)return;pending=true;setSave("wait","저장 대기 중");clearTimeout(timer);timer=setTimeout(saveNow,1000)}
+async function saveNow(){
+  if(saving){clearTimeout(timer);timer=setTimeout(saveNow,500);return}
+  if(!pending||broken)return;saving=true;pending=false;setSave("wait","저장 중...");let retry=0;
+  try{
+    const now=new Date().toISOString(),out=Object.assign({},LOG,{v:1,savedAt:now});
+    const r=await fetch(api(PATH),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},HD()),body:JSON.stringify(Object.assign({message:"테니스 일지 저장 "+now,content:b64(JSON.stringify(out,null,1)),branch:BRANCH},SHA?{sha:SHA}:{}))});
+    if(r.status===409||r.status===422){broken=true;setSave("bad","다른 기기에서 먼저 바뀌어 저장을 멈췄어요. 새로고침한 뒤 다시 입력하세요.");return}
+    if(r.status===401||r.status===403||r.status===404){broken=true;setSave("bad","저장 권한이 없어요. 토큰에 hAmA-data 쓰기 권한이 있는지 확인하세요.");return}
+    if(!r.ok){pending=true;retry=5000;setSave("bad","GitHub 오류("+r.status+")로 저장하지 못했어요. 5초 뒤 다시 시도해요.");return}
+    SHA=(await r.json()).content.sha;if(!pending)setSave("ok","저장됨 · "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}));
+  }catch(e){pending=true;retry=5000;setSave("bad","네트워크 오류로 저장하지 못했어요. 5초 뒤 다시 시도해요.")}
+  finally{saving=false;if(pending&&!broken){clearTimeout(timer);timer=setTimeout(saveNow,retry||1000)}}
+}
+window.addEventListener("beforeunload",e=>{if(pending||saving){e.preventDefault();e.returnValue=""}});
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),3000)}
+
+/* ---------- 공통 ---------- */
+const dLabel=d=>{const x=new Date(d+"T00:00:00");return (x.getMonth()+1)+"/"+x.getDate()+"("+WD[x.getDay()]+")"};
+const tennisEv=()=>EV.filter(e=>C.kindOf(e,RULES)==="테니스");
+const resL=r=>r==="W"?"승":r==="L"?"패":"무";
+const formRow=ms=>`<div class="form" aria-label="최근 경기 결과">${ms.map(m=>`<i class="${m.res}" title="${esc(m.d+" "+(m.ev||"")+" "+(m.score||""))}">${resL(m.res)}</i>`).join("")}</div>`;
+const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—";
+
+/* 테니스 잔디: 최근 53주, 하루 한 칸 */
+function grass(){
+  const days=T.activityDays(LOG,tennisEv()),end=new Date();end.setHours(0,0,0,0);
+  const start=new Date(end);start.setDate(start.getDate()-start.getDay()-52*7);
+  const cell=11,gap=3,W=53*(cell+gap)+28,H=7*(cell+gap)+18;let s=`<svg width="${W}" height="${H}" role="img" aria-label="최근 1년 테니스한 날">`,mon=-1,n=0;
+  ["월","수","금"].forEach((t,i)=>{s+=`<text x="0" y="${18+(i*2+1)*(cell+gap)+9}" font-size="10" fill="var(--mut)">${t}</text>`});
+  for(let w=0;w<53;w++)for(let d=0;d<7;d++){
+    const x=new Date(start);x.setDate(start.getDate()+w*7+d);if(x>end)continue;
+    const k=x.toLocaleDateString("sv-SE"),a=days[k],c=a?a.n:0,lv=c===0?0:c===1?2:c===2?3:4;if(c)n++;
+    if(d===0&&x.getMonth()!==mon&&x.getDate()<=7){mon=x.getMonth();s+=`<text x="${28+w*(cell+gap)}" y="10" font-size="10" fill="var(--mut)">${mon+1}월</text>`}
+    s+=`<rect class="d l${lv}" x="${28+w*(cell+gap)}" y="${16+d*(cell+gap)}" width="${cell}" height="${cell}" data-g="${esc(dLabel(k)+" · "+(a?a.what.join(", "):"기록 없음"))}"/>`;
+  }
+  return {svg:s+"</svg>",n};
+}
+
+/* ---------- 요약 ---------- */
+function vHome(){
+  const ms=T.sortMatches(LOG.matches),st=T.matchStats(ms),last=ms.slice(0,10).reverse(),g=grass();
+  const sv=T.serveStats(LOG.serves),now=new Date(),mS=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  const thisMonth=tennisEv().filter(e=>e.t>=mS-9*3600e3&&e.t<=Date.now()).length;
+  const miss=T.unrecordedTournaments(tennisEv(),LOG.matches,120);
+  return `
+  <p class="lead">최근 1년 동안 ${g.n}일 테니스를 쳤어요${st.n?` · 경기 ${st.w}승 ${st.l}패`:""}</p>
+  <div class="box"><h3>테니스 잔디 <span class="note">일정의 테니스, 경기 기록, 서브 연습을 합친 날</span></h3>
+    <div class="grass" id="grass">${g.svg}</div>
+    <div class="grass-ft"><span>칸에 마우스를 올리면 그날 한 것이 보여요</span><span class="legend">적음 <i style="background:var(--hover)"></i><i style="background:color-mix(in srgb,var(--ok) 55%,var(--bg))"></i><i style="background:color-mix(in srgb,var(--ok) 80%,var(--bg))"></i><i style="background:var(--ok)"></i> 많음</span></div>
+  </div>
+  <div class="kpis sec">
+    <div class="kpi"><span>경기 전적</span><b class="num">${st.n?st.w+"승 "+st.l+"패":"—"}</b><small>${st.n?"승률 "+pct(st.w,st.w+st.l):"경기를 기록하면 보여요"}</small></div>
+    <div class="kpi"><span>세트 · 게임 득실</span><b class="num">${st.n?st.sw+"-"+st.sl:"—"}</b><small>${st.n?"게임 "+st.gw+"-"+st.gl:"점수를 넣으면 계산돼요"}</small></div>
+    <div class="kpi"><span>서브 성공률 (최근 5회)</span><b class="num">${sv.recent!=null?Math.round(sv.recent*100)+"%":"—"}</b><small>${sv.prev!=null?"이전 5회 "+Math.round(sv.prev*100)+"%":sv.n?"연습 "+sv.n+"회":"연습을 기록하면 보여요"}</small></div>
+    <div class="kpi"><span>이번 달 테니스 일정</span><b class="num">${thisMonth}회</b><small>일정 메뉴의 캘린더 기준</small></div>
+  </div>
+  <div class="row2 sec">
+    <div class="box"><h3>최근 경기 흐름 <span class="note">왼쪽이 오래된 경기</span></h3>
+      ${ms.length?formRow(last)+`<ul class="mlist" style="margin-top:8px">${ms.slice(0,4).map(mRow).join("")}</ul>`:`<p class="empty">아직 경기 기록이 없어요.</p><button type="button" class="btn pri" data-new="match">첫 경기 기록하기</button>`}
+    </div>
+    <div class="box"><h3>기록 안 된 대회 <span class="note">캘린더에 '대회'가 들어간 최근 일정</span></h3>
+      ${miss.length?`<ul class="mlist">${miss.map(e=>{const d=new Date(e.t+9*3600e3).toISOString().slice(0,10);return `<li><div class="mrow" style="grid-template-columns:72px minmax(0,1fr) auto"><span class="dt">${dLabel(d)}</span><span class="tt"><b>${esc(e.n)}</b></span><button type="button" class="btn sm" data-from="${d}" data-ev="${esc(e.n)}">기록하기</button></div></li>`}).join("")}</ul>`:`<p class="empty">최근 대회는 모두 기록했어요</p>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- 경기 ---------- */
+function mRow(m){
+  const open=OPEN===m.id,sub=[m.kind,m.fmt,m.round,m.fmt==="복식"&&m.partner?"파트너 "+m.partner:"",m.opp?"상대 "+m.opp:""].filter(Boolean).join(" · ");
+  return `<li><button type="button" class="mrow" data-open="${m.id}" aria-expanded="${open}"><span class="dt">${dLabel(m.d)}</span><span class="tt"><b>${esc(m.ev||"경기")}</b><small>${esc(sub)}</small></span><span class="sc">${esc(m.score||"")}</span><span class="rs ${m.res}">${resL(m.res)}</span></button>
+  ${open?mDetail(m):""}</li>`;
+}
+function mDetail(m){
+  const s=m.st||{},chips=[];
+  if(s.ft)chips.push(`첫 서브 ${pct(s.fi||0,s.ft)} (${s.fi||0}/${s.ft})`);
+  if(s.df!=null&&s.df!=="")chips.push("더블폴트 "+s.df);
+  if(s.ace)chips.push("에이스 "+s.ace);
+  if(s.win!=null&&s.win!=="")chips.push("위너 "+s.win);
+  if(s.ue!=null&&s.ue!=="")chips.push("범실 "+s.ue);
+  return `<div class="mdet">
+    ${chips.length?`<div class="stats">${chips.map(c=>`<span class="Label">${c}</span>`).join("")}</div>`:""}
+    ${m.good?`<p><span class="k">잘된 점</span>${esc(m.good)}</p>`:""}
+    ${m.bad?`<p><span class="k">아쉬운 점</span>${esc(m.bad)}</p>`:""}
+    ${m.cmt?`<p><span class="k">코멘트</span>${esc(m.cmt)}</p>`:""}
+    ${!chips.length&&!m.good&&!m.bad&&!m.cmt?`<p class="note">세부 기록이 없어요. 수정에서 통계와 코멘트를 더할 수 있어요.</p>`:""}
+    <div class="ops"><button type="button" class="btn sm" data-edit="${m.id}">수정</button><button type="button" class="btn sm danger ${ARM===m.id?"arm":""}" data-del="${m.id}">${ARM===m.id?"한 번 더 누르면 삭제":"삭제"}</button></div>
+  </div>`;
+}
+function matchForm(m){
+  m=m||{d:today(),kind:"대회",fmt:"복식",st:{}};const s=m.st||{};
+  const seg=(name,opts,val)=>`<div class="seg" role="group" aria-label="${name}">${opts.map(o=>`<button type="button" data-seg="${name}" data-val="${o}" aria-pressed="${val===o}">${o}</button>`).join("")}</div>`;
+  return `<div class="box sec" id="mform"><h3>${m.id?"경기 수정":"경기 추가"} <span class="note"><span class="req">*</span> 필수</span></h3>
+  <form class="fm" id="fMatch" novalidate>
+    <label>날짜<span class="req">*</span><input type="date" name="d" value="${esc(m.d)}" required></label>
+    <label>대회·경기 이름<input name="ev" value="${esc(m.ev||"")}" placeholder="예: 구청장배 신인부"></label>
+    <div><span class="fl">종류</span>${seg("kind",["대회","연습경기","클럽"],m.kind)}</div>
+    <div><span class="fl">단식·복식</span>${seg("fmt",["단식","복식"],m.fmt)}</div>
+    <label>라운드<input name="round" value="${esc(m.round||"")}" placeholder="예: 예선 1경기, 16강"></label>
+    <label>파트너<input name="partner" value="${esc(m.partner||"")}" placeholder="복식일 때"></label>
+    <label>상대<input name="opp" value="${esc(m.opp||"")}" placeholder="예: 김OO·이OO"></label>
+    <label>점수<input name="score" value="${esc(m.score||"")}" placeholder="예: 6-4 3-6 10-7" aria-describedby="scH"><span class="hint" id="scH">내 점수를 앞에. 세트는 띄어쓰기, 타이브레이크는 7-6(5)처럼</span><span class="err" id="scE" hidden></span></label>
+    <div><span class="fl">결과</span>${seg("res",["승","패","무"],m.res?resL(m.res):"")}<span class="hint">점수를 넣으면 자동으로 정해져요</span></div>
+    <details class="more" ${s.ft||s.df||s.win||s.ue||s.ace?"open":""}><summary>경기 통계 (선택)</summary>
+      <div class="fm">
+        <label>첫 서브 들어감<input type="number" inputmode="numeric" min="0" name="fi" value="${s.fi??""}"></label>
+        <label>첫 서브 시도<input type="number" inputmode="numeric" min="0" name="ft" value="${s.ft??""}"></label>
+        <label>더블폴트<input type="number" inputmode="numeric" min="0" name="df" value="${s.df??""}"></label>
+        <label>에이스<input type="number" inputmode="numeric" min="0" name="ace" value="${s.ace??""}"></label>
+        <label>위너<input type="number" inputmode="numeric" min="0" name="win" value="${s.win??""}"></label>
+        <label>범실<input type="number" inputmode="numeric" min="0" name="ue" value="${s.ue??""}"></label>
+      </div>
+    </details>
+    <label class="wide">잘된 점<textarea name="good" placeholder="예: 리턴을 낮게 깔아서 첫 포인트를 많이 가져옴">${esc(m.good||"")}</textarea></label>
+    <label class="wide">아쉬운 점<textarea name="bad" placeholder="예: 듀스 코트 와이드 서브에 계속 당함">${esc(m.bad||"")}</textarea></label>
+    <label class="wide">코멘트<textarea name="cmt" placeholder="경기 흐름, 컨디션, 다음에 바꿀 것">${esc(m.cmt||"")}</textarea></label>
+  </form>
+  <div class="bar-row"><button type="button" class="btn pri" id="mSave">${m.id?"수정 저장":"경기 저장"}</button><button type="button" class="btn" id="mCancel">취소</button></div></div>`;
+}
+function vMatch(){
+  const ms=T.sortMatches(LOG.matches),st=T.matchStats(ms);
+  const tbl=(title,rows,label)=>rows.length?`<div class="box"><h3>${title}</h3><div class="scroll"><table><thead><tr><th class="l">${label}</th><th>경기</th><th>승</th><th>패</th><th>승률</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td class="l">${esc(r.k)}</td><td>${r.n}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r.w,r.w+r.l)}<span class="ib" style="width:${r.w+r.l?Math.round(r.w/(r.w+r.l)*48):0}px"></span></td></tr>`).join("")}</tbody></table></div></div>`:"";
+  const sv=st.serve;
+  return `
+  <p class="lead">${ms.length?`${ms.length}경기 · ${st.w}승 ${st.l}패${st.d?" "+st.d+"무":""} · 승률 ${pct(st.w,st.w+st.l)}`:"경기를 기록하면 승률과 흐름을 분석해요"}</p>
+  <div class="bar-row" style="margin-top:0"><button type="button" class="btn pri" data-new="match">경기 추가</button></div>
+  ${EDIT==="match"?matchForm(EDIT_M):""}
+  <div class="box sec"><h3>경기 목록 <span class="note">눌러서 코멘트·통계 보기</span></h3>
+    ${ms.length?`<ul class="mlist">${ms.map(mRow).join("")}</ul>`:`<p class="empty">아직 기록이 없어요. '경기 추가'로 첫 경기를 남겨 보세요.</p>`}
+  </div>
+  ${ms.length?`<div class="row2 sec">
+    ${tbl("종류별 성적",T.groupBy(ms,m=>m.kind||"기타"),"종류")}
+    ${tbl("단식·복식",T.groupBy(ms,m=>m.fmt||"—"),"구분")}
+  </div>
+  <div class="row2 sec">
+    ${tbl("파트너별 (복식)",T.groupBy(ms.filter(m=>m.fmt==="복식"&&m.partner),m=>m.partner),"파트너")||`<div class="box"><h3>파트너별 (복식)</h3><p class="empty">복식 경기에 파트너를 넣으면 보여요</p></div>`}
+    <div class="box"><h3>경기 통계 평균 <span class="note">통계를 넣은 ${sv.n}경기</span></h3>
+      ${sv.n?`<div class="scroll"><table><tbody>
+        <tr><td class="l">첫 서브 성공률</td><td>${sv.ft?pct(sv.fi,sv.ft):"—"}</td></tr>
+        <tr><td class="l">경기당 더블폴트</td><td>${sv.dfN?(sv.df/sv.dfN).toFixed(1):"—"}</td></tr>
+        <tr><td class="l">경기당 위너 · 범실</td><td>${sv.wN?(sv.win/sv.wN).toFixed(1):"—"} · ${sv.uN?(sv.ue/sv.uN).toFixed(1):"—"}</td></tr>
+        <tr><td class="l">이긴 경기 범실 · 진 경기 범실</td><td>${sv.ueW!=null?sv.ueW.toFixed(1):"—"} · ${sv.ueL!=null?sv.ueL.toFixed(1):"—"}</td></tr>
+      </tbody></table></div>`:`<p class="empty">경기 추가에서 '경기 통계'를 넣으면 평균을 보여줘요</p>`}
+    </div>
+  </div>`:""}`;
+}
+
+/* ---------- 서브 연습 ---------- */
+function serveChart(ss){
+  const list=ss.slice(-20),W=720,H=220,L=36,R=8,TP=20,B=30,iw=W-L-R,ih=H-TP-B,bw=iw/Math.max(list.length,1);
+  const y=v=>TP+(1-v)*ih,y0=y(0),avg=list.reduce((a,s)=>a+s.in,0)/Math.max(1,list.reduce((a,s)=>a+s.tot,0));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="서브 연습 성공률, 최근 ${list.length}회">`;
+  list.forEach((x,i)=>{s+=`<rect class="band" data-i="${i}" x="${L+i*bw+2}" y="${TP-10}" width="${bw-4}" height="${ih+10}" rx="6" data-tip="${dLabel(x.d)} · ${x.in}/${x.tot} (${pct(x.in,x.tot)})${x.kind?" · "+esc(x.kind):""}"/>`});
+  [0,.25,.5,.75,1].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?"var(--faint)":"var(--line)"}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v*100}%</text>`});
+  list.forEach((x,i)=>{const r=x.tot?x.in/x.tot:0,bx=L+i*bw+bw*.2,w=Math.min(bw*.6,40),cx=L+i*bw+bw/2,t=y(r),h=y0-t,rr=Math.min(4,h,w/2),xx=cx-w/2;
+    if(h>0)s+=`<path class="bar" data-i="${i}" d="M${xx},${y0}V${t+rr}Q${xx},${t} ${xx+rr},${t}H${xx+w-rr}Q${xx+w},${t} ${xx+w},${t+rr}V${y0}Z" fill="${i===list.length-1?"var(--ok)":"color-mix(in srgb,var(--ok) 45%,var(--bg))"}" style="transform-origin:0 ${y0}px;animation-delay:${i*30}ms"/>`;
+    s+=`<text class="val" data-i="${i}" x="${cx}" y="${t-6}" text-anchor="middle" font-size="11" fill="var(--tx)">${Math.round(r*100)}%</text>`;
+    s+=`<text class="mlab" data-i="${i}" x="${cx}" y="${H-10}" text-anchor="middle" font-size="10" fill="var(--mut)">${+x.d.slice(5,7)}/${+x.d.slice(8)}</text>`});
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--tx)" stroke-dasharray="4 4" opacity=".5"/><text x="${L+6}" y="${y(avg)-6}" text-anchor="start" font-size="11" fill="var(--mut)">평균 ${Math.round(avg*100)}%</text>`;
+  return `<div class="chart cfx">${s}</svg><div class="tip" role="status"></div></div>`;
+}
+function vServe(){
+  const ss=LOG.serves.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),sv=T.serveStats(LOG.serves),kinds=T.groupServe(LOG.serves);
+  return `
+  <p class="lead">${ss.length?`서브 연습 ${ss.length}회 · 전체 성공률 ${pct(sv.in,sv.tot)}${sv.recent!=null&&sv.prev!=null?` · 최근 5회 ${Math.round(sv.recent*100)}% (이전 ${Math.round(sv.prev*100)}%)`:""}`:"서브 연습을 기록하면 성공률 추이를 보여줘요"}</p>
+  <div class="box"><h3>연습 추가</h3>
+    <form class="fm" id="fServe" novalidate>
+      <label>날짜<span class="req">*</span><input type="date" name="d" value="${today()}" required></label>
+      <label>시도<span class="req">*</span><input type="number" inputmode="numeric" min="1" name="tot" placeholder="예: 50" required><span class="err" id="svE" hidden></span></label>
+      <label>들어감<span class="req">*</span><input type="number" inputmode="numeric" min="0" name="in" placeholder="예: 34" required></label>
+      <label>서브 종류<select name="kind"><option value="">섞어서</option><option>플랫</option><option>슬라이스</option><option>킥</option><option>세컨드</option></select></label>
+      <label class="wide">메모<input name="note" placeholder="예: 토스를 앞으로, 와이드 위주"></label>
+    </form>
+    <div class="bar-row"><button type="button" class="btn pri" id="sSave">연습 저장</button></div>
+  </div>
+  ${ss.length?`<div class="box sec"><h3>성공률 추이 <span class="note">최근 ${Math.min(20,ss.length)}회 · 점선은 평균</span></h3>${serveChart(ss)}</div>
+  <div class="row2 sec">
+    <div class="box"><h3>종류별</h3><div class="scroll"><table><thead><tr><th class="l">종류</th><th>연습</th><th>시도</th><th>성공률</th></tr></thead><tbody>
+      ${kinds.map(k=>`<tr><td class="l">${esc(k.k)}</td><td>${k.n}</td><td>${k.tot}</td><td>${pct(k.in,k.tot)}<span class="ib" style="width:${k.tot?Math.round(k.in/k.tot*48):0}px"></span></td></tr>`).join("")}</tbody></table></div></div>
+    <div class="box"><h3>연습 기록</h3><ul class="mlist">${ss.slice().reverse().map(s=>`<li><div class="mrow" style="grid-template-columns:72px minmax(0,1fr) auto auto"><span class="dt">${dLabel(s.d)}</span><span class="tt"><b>${s.in}/${s.tot} · ${pct(s.in,s.tot)}</b><small>${esc([s.kind||"섞어서",s.note].filter(Boolean).join(" · "))}</small></span><span></span><button type="button" class="btn sm danger ${ARM===s.id?"arm":""}" data-sdel="${s.id}">${ARM===s.id?"한 번 더":"삭제"}</button></div></li>`).join("")}</ul></div>
+  </div>`:""}`;
+}
+
+/* ---------- 일정 (캘린더의 테니스) ---------- */
+function vSched(){
+  const ev=tennisEv(),ys=[...new Set(ev.map(e=>C.kst(e.t).y))].sort();
+  if(!ev.length)return `<p class="lead">캘린더에 테니스 일정이 없어요</p><div class="box"><p style="margin:0">상단 메뉴 '일정'에서 구글 캘린더를 연결하면 테니스 일정이 여기에 모여요.</p></div>`;
+  if(!ys.includes(SYEAR))SYEAR=ys[ys.length-1];
+  const inY=ev.filter(e=>C.kst(e.t).y===SYEAR),byM=Array.from({length:12},(_,i)=>inY.filter(e=>C.kst(e.t).mo===i+1));
+  const cats=T.tennisCats(inY),up=ev.filter(e=>e.t>=Date.now()).slice(0,8),max=Math.max(5,...byM.map(a=>a.length)),top=Math.ceil(max/5)*5;
+  const W=720,H=200,L=30,R=8,TP=20,B=26,iw=W-L-R,ih=H-TP-B,bw=iw/12,y=v=>TP+(top-v)/top*ih,y0=y(0),cur=SYEAR===new Date().getFullYear()?new Date().getMonth()+1:0;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${SYEAR}년 월별 테니스 횟수">`;
+  byM.forEach((a,i)=>{s+=`<rect class="band" data-i="${i}" x="${L+i*bw+2}" y="${TP-10}" width="${bw-4}" height="${ih+10}" rx="6" data-tip="${i+1}월 · 테니스 ${a.length}회"/>`});
+  for(let v=0;v<=top;v+=top/5)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?"var(--faint)":"var(--line)"}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}</text>`;
+  byM.forEach((a,i)=>{const n=a.length,bx=L+i*bw+bw*.2,w=bw*.6,t=y(n),h=y0-t,r=Math.min(4,h,w/2);
+    if(n)s+=`<path class="bar" data-i="${i}" d="M${bx},${y0}V${t+r}Q${bx},${t} ${bx+r},${t}H${bx+w-r}Q${bx+w},${t} ${bx+w},${t+r}V${y0}Z" fill="${i+1===cur?"var(--ok)":"color-mix(in srgb,var(--ok) 45%,var(--bg))"}" style="transform-origin:0 ${y0}px;animation-delay:${i*40}ms"/><text class="val" data-i="${i}" x="${bx+w/2}" y="${t-6}" text-anchor="middle" font-size="11" fill="var(--tx)">${n}회</text>`;
+    s+=`<text class="mlab" data-i="${i}" x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${i+1}월</text>`});
+  return `
+  <p class="lead">${SYEAR}년 테니스 일정 ${inY.length}회${SYEAR===new Date().getFullYear()?" (예정 포함)":""}</p>
+  <div class="chips" style="margin-bottom:12px">${ys.map(y=>`<button type="button" class="btn sm" data-year="${y}" aria-pressed="${y===SYEAR}" ${y===SYEAR?'style="background:var(--soft);border-color:var(--ac);color:var(--ac)"':""}>${y}</button>`).join("")}</div>
+  <div class="box"><h3>월별 테니스 <span class="note">일정 메뉴의 분류에서 '테니스'인 약속</span></h3><div class="chart cfx">${s}</svg><div class="tip" role="status"></div></div></div>
+  <div class="row2 sec">
+    <div class="box"><h3>종류 <span class="note">제목으로 나눔</span></h3><div class="scroll"><table><tbody>
+      ${cats.map(c=>`<tr><td class="l">${esc(c.k)}</td><td>${c.n}회<span class="ib" style="width:${Math.round(c.n/Math.max(1,cats[0].n)*60)}px"></span></td></tr>`).join("")}</tbody></table></div></div>
+    <div class="box"><h3>다가오는 테니스</h3>${up.length?`<ul class="mlist">${up.map(e=>{const k=C.kst(e.t);return `<li><div class="mrow" style="grid-template-columns:110px minmax(0,1fr)"><span class="dt">${k.mo}/${k.d}(${WD[k.wd]}) ${e.a?"종일":String(k.h).padStart(2,"0")+":"+String(new Date(e.t+9*3600e3).getUTCMinutes()).padStart(2,"0")}</span><span class="tt"><b>${esc(e.n)}</b></span></div></li>`}).join("")}</ul>`:`<p class="empty">가져온 캘린더에 앞으로의 테니스 일정이 없어요</p>`}</div>
+  </div>`;
+}
+
+/* ---------- 렌더 & 이벤트 ---------- */
+const VIEWS={home:vHome,match:vMatch,serve:vServe,sched:vSched};
+let EDIT_M=null;
+function render(){
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.v===V)));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+V));
+  $("cM").textContent=LOG.matches.length;$("cS").textContent=LOG.serves.length;
+  $("v-"+V).innerHTML=VIEWS[V]();
+  const gr=$("grass");if(gr)gr.scrollLeft=gr.scrollWidth;
+}
+function go(v){V=v;try{history.replaceState(null,"","#"+v)}catch(e){}render()}  // 탭을 바꿔도 스크롤은 그대로
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>go(t.dataset.v)));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function openForm(m){EDIT="match";EDIT_M=m;V="match";try{history.replaceState(null,"","#match")}catch(e){}render();const f=$("mform");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const i=f.querySelector("input[name=ev]");if(i)i.focus({preventScroll:true})},300)}}
+function readMatch(){
+  const f=$("fMatch"),v=n=>f.elements[n].value.trim(),num=n=>{const x=f.elements[n].value;return x===""?null:Math.max(0,+x)};
+  const segv=n=>{const b=f.querySelector(`[data-seg="${n}"][aria-pressed="true"]`);return b?b.dataset.val:""};
+  const score=v("score"),parsed=T.parseScore(score),seg=segv("res");
+  return {d:v("d"),ev:v("ev"),kind:segv("kind")||"대회",fmt:segv("fmt")||"복식",round:v("round"),partner:v("partner"),opp:v("opp"),score,
+    res:seg?{승:"W",패:"L",무:"D"}[seg]:parsed.res,good:v("good"),bad:v("bad"),cmt:v("cmt"),
+    st:{fi:num("fi"),ft:num("ft"),df:num("df"),ace:num("ace"),win:num("win"),ue:num("ue")},_bad:score&&!parsed.sets.length};
+}
+const main=document.querySelector("main");
+main.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.seg){b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));return}
+  if(b.dataset.new==="match"){openForm(null);return}
+  if(b.dataset.from){openForm({d:b.dataset.from,ev:b.dataset.ev,kind:"대회",fmt:"복식",st:{}});return}
+  if(b.dataset.open){OPEN=OPEN===b.dataset.open?null:b.dataset.open;ARM=null;render();return}
+  if(b.dataset.edit){openForm(JSON.parse(JSON.stringify(LOG.matches.find(m=>m.id===b.dataset.edit))));return}
+  if(b.dataset.del){const id=b.dataset.del;if(ARM!==id){ARM=id;render();setTimeout(()=>{if(ARM===id){ARM=null;render()}},4000);return}
+    LOG.matches=LOG.matches.filter(m=>m.id!==id);ARM=null;OPEN=null;render();dirty();toast("경기를 삭제했어요");return}
+  if(b.dataset.sdel){const id=b.dataset.sdel;if(ARM!==id){ARM=id;render();setTimeout(()=>{if(ARM===id){ARM=null;render()}},4000);return}
+    LOG.serves=LOG.serves.filter(s=>s.id!==id);ARM=null;render();dirty();toast("연습 기록을 삭제했어요");return}
+  if(b.id==="mCancel"){EDIT=null;EDIT_M=null;render();return}
+  if(b.id==="mSave"){
+    const m=readMatch(),f=$("fMatch");
+    if(!m.d){f.elements.d.setAttribute("aria-invalid","true");f.elements.d.focus();return}
+    if(m._bad){const er=$("scE");er.hidden=false;er.textContent="점수를 읽지 못했어요. 6-4 3-6처럼 숫자-숫자를 띄어서 넣어 주세요.";f.elements.score.setAttribute("aria-invalid","true");f.elements.score.focus();return}
+    if(!m.res){const er=$("scE");er.hidden=false;er.textContent="점수를 넣거나 결과(승·패·무)를 골라 주세요.";f.elements.score.focus();return}
+    delete m._bad;Object.keys(m.st).forEach(k=>{if(m.st[k]==null)delete m.st[k]});
+    if(EDIT_M&&EDIT_M.id){m.id=EDIT_M.id;LOG.matches=LOG.matches.map(x=>x.id===m.id?m:x);toast("경기를 수정했어요")}
+    else{m.id=newId();LOG.matches.push(m);toast(`${resL(m.res)} 경기를 기록했어요`)}
+    OPEN=m.id;EDIT=null;EDIT_M=null;render();dirty();return}
+  if(b.id==="sSave"){
+    const f=$("fServe"),tot=+f.elements.tot.value,inn=+f.elements.in.value,er=$("svE");
+    if(!f.elements.d.value||!(tot>0)||f.elements.in.value===""||inn<0||inn>tot){er.hidden=false;er.textContent=!(tot>0)?"시도 횟수를 1 이상으로 넣어 주세요.":"들어간 수는 0부터 시도 횟수 사이로 넣어 주세요.";(!(tot>0)?f.elements.tot:f.elements.in).focus();return}
+    LOG.serves.push({id:newId(),d:f.elements.d.value,tot,in:inn,kind:f.elements.kind.value,note:f.elements.note.value.trim()});
+    render();dirty();toast(`서브 ${inn}/${tot} (${pct(inn,tot)}) 기록했어요`);return}
+  if(b.dataset.year){SYEAR=+b.dataset.year;render();return}
+});
+main.addEventListener("input",e=>{if(e.target.name==="score"){const er=$("scE");if(er){er.hidden=true;e.target.removeAttribute("aria-invalid")}}});
+// 잔디 칸 툴팁
+document.addEventListener("pointermove",e=>{const r=e.target.closest&&e.target.closest("#grass rect.d"),t=$("gtip");if(!r){t.classList.remove("on");return}
+  const b=r.getBoundingClientRect();t.textContent=r.getAttribute("data-g");t.style.left=(b.left+b.width/2)+"px";t.style.top=b.top+"px";t.classList.add("on")},{passive:true});
+
+/* ---------- 불러오기 ---------- */
+async function load(){
+  GHC=ghCfg();
+  if(!GHC.owner||!GHC.token){$("v-home").innerHTML=`<p class="lead">비공개 저장소 연결이 필요해요</p><div class="box"><p style="margin:0">메인 화면 오른쪽 위 열쇠 아이콘(<a href="../#connect">연결 설정</a>)에서 GitHub 토큰을 저장하면 테니스 일지가 보여요.</p></div>`;return}
+  try{
+    const [lg,ev,ru]=await Promise.all([ghGet(PATH),ghGet("calendar/events.json").catch(()=>null),ghGet("calendar/rules.json").catch(()=>null)]);
+    if(lg){LOG=Object.assign({v:1,matches:[],serves:[]},lg.data);SHA=lg.sha}
+    if(ev)EV=C.unpack(ev.data);
+    if(ru&&ru.data&&Array.isArray(ru.data.kinds))RULES=ru.data;
+    setSave("ok",lg?"입력하면 자동으로 저장돼요":"첫 기록을 저장하면 hAmA-data에 파일이 만들어져요");
+    const h=location.hash.slice(1);if(VIEWS[h])V=h;
+    render();
+  }catch(e){$("v-home").innerHTML=`<p class="lead">불러오지 못했어요</p><div class="box"><p style="margin:0">${esc(e.message)}. <a href="../#connect">연결 설정 확인</a></p></div>`}
+}
+load();
+</script>
+</body>
+</html>

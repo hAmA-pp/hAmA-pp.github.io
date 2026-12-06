@@ -2,7 +2,7 @@
   "id": "/",
   "name": "hAmA",
   "short_name": "hAmA",
-  "description": "hAmA의 작은 도구들: TQQQ 무한매수, 연간 계획, 일정",
+  "description": "hAmA의 작은 도구들: TQQQ 무한매수, 연간 계획, 일정, 테니스 일지",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
@@ -63,6 +63,17 @@
       "name": "일정",
       "short_name": "일정",
       "url": "calendar/",
+      "icons": [
+        {
+          "src": "icon/favicon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "테니스 일지",
+      "short_name": "테니스",
+      "url": "tennis/",
       "icons": [
         {
           "src": "icon/favicon-192.png",
