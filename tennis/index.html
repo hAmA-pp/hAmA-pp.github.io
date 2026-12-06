@@ -327,7 +327,6 @@ function eDetail(e,view){
     ${e.games.length?`<div class="scroll"><table><thead><tr><th class="l">라운드</th><th class="l">코트</th><th>점수</th><th>결과</th></tr></thead><tbody>
       ${e.games.map(x=>`<tr><td class="l">${esc(x.round||"—")}${x.opp?` <span class="note">vs ${esc(x.opp)}</span>`:""}</td><td class="l">${esc(x.surf||"")}</td><td>${esc(x.score||"")}</td><td class="${x.res}">${resL(x.res)}</td></tr>`).join("")}
     </tbody></table></div>`:""}
-    ${!view&&T.finalOf(e)?`<p><span class="k">최종 결과</span>${esc(T.finalOf(e))}</p>`:""}
     ${e.good?`<p><span class="k">잘된 점</span>${esc(e.good)}</p>`:""}
     ${e.bad?`<p><span class="k">아쉬운 점</span>${esc(e.bad)}</p>`:""}
     ${e.cmt?`<p><span class="k">코멘트</span>${esc(e.cmt)}</p>`:""}
