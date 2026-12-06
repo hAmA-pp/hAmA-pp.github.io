@@ -38,14 +38,14 @@
     return out;
   }
   function record(games){var w=0,l=0,d=0;(games||[]).forEach(function(x){if(x.res==="W")w++;else if(x.res==="L")l++;else d++});return {w:w,l:l,d:d}}
-  // 최종 결과 자동: 진 경기가 있으면 그 라운드, 다 이기고 마지막이 결승이면 우승, 아니면 마지막 라운드
+  // 최종 결과 자동: 진 경기(마지막으로 진 경기)의 라운드. 진 경기가 없으면 결승 승리일 때만 우승, 아니면 비움
   function autoFinal(e){
     var gs=e.games||[];if(!gs.length)return "";
     var lost=gs.filter(function(x){return x.res==="L"});
-    var last=gs[gs.length-1];
     if(lost.length)return lost[lost.length-1].round||"";
-    if(/결승/.test(last.round||"")&&!/준결승/.test(last.round||""))return "우승";
-    return last.round||"";
+    var last=gs[gs.length-1];
+    if(/결승/.test(last.round||"")&&!/준결승/.test(last.round||"")&&last.res==="W")return "우승";
+    return "";
   }
   function finalOf(e){return (e.final||"").trim()||autoFinal(e)}
 
