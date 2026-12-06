@@ -149,7 +149,6 @@ td.hm.z{color:var(--faint)}
       <button class="tab" role="tab" data-v="month" aria-selected="false">월별</button>
       <button class="tab" role="tab" data-v="year" aria-selected="false">연간</button>
       <button class="tab" role="tab" data-v="rules" aria-selected="false">분류 규칙</button>
-      <button class="tab" role="tab" data-v="import" aria-selected="false">가져오기</button>
     </div>
     <div class="yearc" id="yearc" hidden>
       <button type="button" id="yPrev" aria-label="이전 해">‹</button>
@@ -164,7 +163,6 @@ td.hm.z{color:var(--faint)}
   <section class="view" id="v-month"></section>
   <section class="view" id="v-year"></section>
   <section class="view" id="v-rules"></section>
-  <section class="view" id="v-import"></section>
 </main>
 <footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
 
@@ -247,7 +245,7 @@ function vHome(){
     </div>
   </div>`;
 }
-function noData(){return `<p class="lead">아직 가져온 일정이 없어요</p><div class="box"><p style="margin:0 0 12px">구글 캘린더에서 내보낸 파일을 올리면 약속 종류별 집계와 바쁜 정도를 볼 수 있어요.</p><button type="button" class="btn pri" data-go="import">캘린더 가져오기</button></div>`}
+function noData(){return `<p class="lead">아직 받아 온 일정이 없어요</p><div class="box"><p style="margin:0">라즈베리파이가 2시간마다 구글 캘린더에서 일정을 자동으로 받아 와요. 처음이라면 잠시 뒤 다시 열어 보세요.</p></div>`}
 
 /* ---------- 월별 ---------- */
 function barChart(ms){
@@ -340,69 +338,11 @@ function readRules(){
   RULES={v:1,kinds:list};
 }
 
-/* ---------- 가져오기 ---------- */
-function vImport(){
-  const range=hasData()?`${fmtDay(EV[0].t)} ~ ${fmtDay(EV[EV.length-1].t)}`:"";
-  return `
-  <p class="lead">구글 캘린더 내보내기 파일을 올리면 일정을 새로 바꿔요</p>
-  <div class="row2">
-  <div class="box"><h3>파일 올리기</h3>
-    <label class="drop" id="drop" for="file"><b>여기에 .zip 또는 .ics 파일을 끌어 놓거나 눌러서 고르세요</b><br><span class="note">구글에서 받은 zip 그대로 올리면 돼요. 여러 개도 됩니다.</span></label>
-    <input type="file" id="file" accept=".zip,.ics" multiple hidden>
-    <div id="preview"></div>
-  </div>
-  <div class="box"><h3>지금 저장된 일정</h3>
-    ${hasData()?`<p style="margin:0">${EV.length.toLocaleString("ko-KR")}건 · ${range}</p><p class="note" style="margin:4px 0 0">캘린더: ${esc((RAW.cals||[]).join(", "))} · ${esc(srcText(RAW))}${RAW.skipped&&RAW.skipped.recurring?` · 반복 일정 ${RAW.skipped.recurring}건 제외(생일 등)`:""}</p>`:`<p class="note" style="margin:0">아직 없어요</p>`}
-    <h3 style="margin:20px 0 8px;font-size:14px">구글 캘린더에서 내보내는 방법</h3>
-    <ol class="steps"><li>PC에서 구글 캘린더 → 오른쪽 위 톱니바퀴 → <b>설정</b></li><li>왼쪽 <b>가져오기/내보내기</b> → <b>내보내기</b></li><li>받은 zip 파일을 왼쪽에 올리기</li></ol>
-    <p class="note" style="margin:8px 0 0">라즈베리파이가 2시간마다 구글 캘린더에서 자동으로 받아 와요. 이 화면은 파이가 꺼졌을 때 쓰는 수동 방법이에요. 새로 올리면 저장된 일정을 통째로 바꿔요. 분류 규칙은 그대로 남아요. 파일은 비공개 저장소 hAmA-data에만 저장돼요.</p>
-  </div></div>`;
-}
-// 일정 출처: 파이 자동 동기화면 '자동 동기화 · 12/6 14:17', 파일이면 '파일 가져옴 · 12/5'
+// 일정 출처: 파이 자동 동기화면 '자동 동기화 · 12/6 14:17'
 const srcText=r=>{if(!r||!r.importedAt)return "";const d=new Date(r.importedAt),md=(d.getMonth()+1)+"/"+d.getDate();return /자동/.test(r.source||"")?"자동 동기화 · "+md+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"):"파일 가져옴 · "+md};
-const fmtDay=t=>{const k=C.kst(t);return `${k.y}.${k.mo}.${k.d}`};
-// zip 풀기 (브라우저 내장 DecompressionStream 사용)
-async function unzip(buf){
-  const dv=new DataView(buf),out=[];let e=-1;
-  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
-  if(e<0)throw new Error("zip 파일을 읽을 수 없어요");
-  let p=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true),td=new TextDecoder();
-  for(let k=0;k<n;k++){
-    if(dv.getUint32(p,true)!==0x02014b50)break;
-    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
-    const name=td.decode(new Uint8Array(buf,p+46,nl));p+=46+nl+xl+cl;
-    if(!/\.ics$/i.test(name))continue;
-    const start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=new Uint8Array(buf,start,csize);
-    let data;
-    if(method===0)data=raw;
-    else if(method===8)data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
-    else continue;
-    out.push({name:name.split("/").pop(),text:td.decode(data)});
-  }
-  return out;
-}
-const calName=(fname,text)=>{const b=fname.replace(/\.ics$/i,"");if(b.includes("_"))return b.split("_")[0];const m=/X-WR-CALNAME:(.+)/.exec(text);return m?m[1].trim():b};
-async function readFiles(files){
-  const pv=$("preview");pv.innerHTML=`<p class="st">읽는 중...</p>`;
-  try{
-    const ics=[];
-    for(const f of files){
-      if(/\.zip$/i.test(f.name))ics.push(...await unzip(await f.arrayBuffer()));
-      else if(/\.ics$/i.test(f.name))ics.push({name:f.name,text:await f.text()});
-    }
-    if(!ics.length)throw new Error(".ics 일정 파일을 찾지 못했어요");
-    let rec=0;const list=ics.map(x=>{const cal=calName(x.name,x.text),r=C.parseICS(x.text,cal);rec+=r.recurring;return {cal,events:r.events}});
-    const P=C.pack(list);P.skipped={recurring:rec};P.source="Google Calendar 내보내기";PENDING=P;
-    const by={};P.events.forEach(r=>{const c=P.cals[r[3]];by[c]=(by[c]||0)+1});
-    pv.innerHTML=`<div class="scroll sec"><table><thead><tr><th class="l">캘린더</th><th>일정</th></tr></thead><tbody>${Object.entries(by).map(([c,n])=>`<tr><td class="l">${esc(c)}</td><td>${n}</td></tr>`).join("")}
-      <tr class="sum"><td class="l">합계</td><td>${P.events.length}</td></tr></tbody></table></div>
-      <p class="note">${P.events.length?fmtDay(P.events[0][0])+" ~ "+fmtDay(P.events[P.events.length-1][0]):""}${rec?` · 반복 일정 ${rec}건은 제외(생일 등)`:""}</p>
-      <div class="bar-row"><button type="button" class="btn pri" id="impSave">이 내용으로 바꾸기</button><span class="st" id="impSt"></span></div>`;
-  }catch(e){PENDING=null;pv.innerHTML=`<p class="st bad">${esc(e.message||"파일을 읽지 못했어요")}</p>`}
-}
 
 /* ---------- 렌더 & 이벤트 ---------- */
-const VIEWS={home:vHome,month:vMonth,year:vYear,rules:vRules,import:vImport};
+const VIEWS={home:vHome,month:vMonth,year:vYear,rules:vRules};
 function render(){
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.v===V)));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+V));
@@ -425,19 +365,11 @@ main.addEventListener("click",async e=>{
   if(t.id==="rSave"){readRules();const st=$("rSt");t.disabled=true;st.className="st";st.textContent="저장 중...";
     try{RUSHA=await ghPut(RU_PATH,RULES,RUSHA,"일정 분류 규칙 저장");render();const s=$("rSt");s.className="st ok";s.textContent="저장했어요"}
     catch(err){st.className="st bad";st.textContent=err.message;t.disabled=false}return}
-  if(t.id==="impSave"&&PENDING){const st=$("impSt");t.disabled=true;st.className="st";st.textContent="저장 중...";
-    try{EVSHA=await ghPut(EV_PATH,PENDING,EVSHA,"일정 가져오기 "+PENDING.events.length+"건");RAW=PENDING;EV=C.unpack(RAW);PENDING=null;render();
-      $("preview").innerHTML=`<p class="st ok">${EV.length}건으로 바꿨어요</p>`}
-    catch(err){st.className="st bad";st.textContent=err.message;t.disabled=false}return}
 });
 // 규칙을 고치면 바로 다시 분류해서 건수·'기타' 목록 갱신 (저장은 따로)
 main.addEventListener("change",e=>{
   if(e.target.closest("#rlist")){readRules();const pos=scrollY;render();scrollTo(0,pos);$("rSt").textContent="바뀐 규칙으로 다시 셌어요. 저장해야 다른 화면·기기에도 반영돼요."}
-  if(e.target.id==="file"&&e.target.files.length)readFiles([...e.target.files]);
 });
-main.addEventListener("dragover",e=>{const d=e.target.closest("#drop");if(d){e.preventDefault();d.classList.add("over")}});
-main.addEventListener("dragleave",e=>{const d=e.target.closest("#drop");if(d)d.classList.remove("over")});
-main.addEventListener("drop",e=>{const d=e.target.closest("#drop");if(d){e.preventDefault();d.classList.remove("over");if(e.dataTransfer.files.length)readFiles([...e.dataTransfer.files])}});
 
 /* ---------- 불러오기 ---------- */
 async function load(){

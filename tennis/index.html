@@ -422,11 +422,10 @@ function serveChart(ss){
   s+=`<line x1="${L}" x2="${W-R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--tx)" stroke-dasharray="4 4" opacity=".5"/><text x="${L+6}" y="${y(avg)-6}" text-anchor="start" font-size="11" fill="var(--mut)">평균 ${Math.round(avg*100)}%</text>`;
   return `<div class="chart cfx">${s}</svg><div class="tip" role="status"></div></div>`;
 }
-function vServe(){
-  const ss=LOG.serves.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),sv=T.serveStats(LOG.serves),kinds=T.groupServe(LOG.serves);
-  return `
-  <p class="lead">${ss.length?`서브 연습 ${ss.length}회 · 전체 성공률 ${pct(sv.in,sv.tot)}${sv.recent!=null&&sv.prev!=null?` · 최근 5회 ${Math.round(sv.recent*100)}% (이전 ${Math.round(sv.prev*100)}%)`:""}`:"서브 연습을 기록하면 성공률 추이를 보여줘요"}</p>
-  <div class="box"><h3>연습 추가</h3>
+const PLUS=`<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7.25 2.75a.75.75 0 0 1 1.5 0v4.5h4.5a.75.75 0 0 1 0 1.5h-4.5v4.5a.75.75 0 0 1-1.5 0v-4.5h-4.5a.75.75 0 0 1 0-1.5h4.5z"/></svg>`;
+let SFORM=false;   // 연습 추가 양식 열림
+function serveForm(){
+  return `<div class="box sec" id="sform"><h3>연습 추가 <span class="note"><span class="req">*</span> 필수</span></h3>
     <form class="fm" id="fServe" novalidate>
       <label>날짜<span class="req">*</span><input type="date" name="d" value="${today()}" required></label>
       <label>시도<span class="req">*</span><input type="number" inputmode="numeric" min="1" name="tot" placeholder="예: 50" required><span class="err" id="svE" hidden></span></label>
@@ -434,14 +433,23 @@ function vServe(){
       <label>서브 종류<select name="kind"><option value="">섞어서</option><option>플랫</option><option>슬라이스</option><option>킥</option><option>세컨드</option></select></label>
       <label class="wide">메모<input name="note" placeholder="예: 토스를 앞으로, 와이드 위주"></label>
     </form>
-    <div class="bar-row"><button type="button" class="btn pri" id="sSave">연습 저장</button></div>
-  </div>
+    <div class="bar-row"><button type="button" class="btn pri" id="sSave">연습 저장</button><button type="button" class="btn" id="sCancel">취소</button></div>
+  </div>`;
+}
+function vServe(){
+  const ss=LOG.serves.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),sv=T.serveStats(LOG.serves),kinds=T.groupServe(LOG.serves);
+  const list=`<div class="box"><h3>연습 기록 <button type="button" class="btn sm pri" data-snew>${PLUS}연습 추가</button></h3>
+    ${ss.length?`<ul class="mlist">${ss.slice().reverse().map(s=>`<li><div class="mrow" style="grid-template-columns:72px minmax(0,1fr) auto auto"><span class="dt">${dLabel(s.d)}</span><span class="tt"><b>${s.in}/${s.tot} · ${pct(s.in,s.tot)}</b><small>${esc([s.kind||"섞어서",s.note].filter(Boolean).join(" · "))}</small></span><span></span><button type="button" class="btn sm danger ${ARM===s.id?"arm":""}" data-sdel="${s.id}">${ARM===s.id?"한 번 더":"삭제"}</button></div></li>`).join("")}</ul>`
+      :`<p class="empty">아직 기록이 없어요. '연습 추가'로 첫 연습을 남겨 보세요.</p>`}</div>`;
+  return `
+  <p class="lead">${ss.length?`서브 연습 ${ss.length}회 · 전체 성공률 ${pct(sv.in,sv.tot)}${sv.recent!=null&&sv.prev!=null?` · 최근 5회 ${Math.round(sv.recent*100)}% (이전 ${Math.round(sv.prev*100)}%)`:""}`:"서브 연습을 기록하면 성공률 추이를 보여줘요"}</p>
+  ${SFORM?serveForm():""}
   ${ss.length?`<div class="box sec"><h3>성공률 추이 <span class="note">최근 ${Math.min(20,ss.length)}회 · 점선은 평균</span></h3>${serveChart(ss)}</div>
   <div class="row2 sec">
     <div class="box"><h3>종류별</h3><div class="scroll"><table><thead><tr><th class="l">종류</th><th>연습</th><th>시도</th><th>성공률</th></tr></thead><tbody>
       ${kinds.map(k=>`<tr><td class="l">${esc(k.k)}</td><td>${k.n}</td><td>${k.tot}</td><td>${pct(k.in,k.tot)}<span class="ib" style="width:${k.tot?Math.round(k.in/k.tot*48):0}px"></span></td></tr>`).join("")}</tbody></table></div></div>
-    <div class="box"><h3>연습 기록</h3><ul class="mlist">${ss.slice().reverse().map(s=>`<li><div class="mrow" style="grid-template-columns:72px minmax(0,1fr) auto auto"><span class="dt">${dLabel(s.d)}</span><span class="tt"><b>${s.in}/${s.tot} · ${pct(s.in,s.tot)}</b><small>${esc([s.kind||"섞어서",s.note].filter(Boolean).join(" · "))}</small></span><span></span><button type="button" class="btn sm danger ${ARM===s.id?"arm":""}" data-sdel="${s.id}">${ARM===s.id?"한 번 더":"삭제"}</button></div></li>`).join("")}</ul></div>
-  </div>`:""}`;
+    ${list}
+  </div>`:`<div class="sec">${list}</div>`}`;
 }
 
 /* ---------- 일정 (캘린더의 테니스) ---------- */
@@ -518,11 +526,13 @@ main.addEventListener("click",e=>{
     if(ev.id){LOG.events=LOG.events.map(x=>x.id===ev.id?ev:x);toast("기록을 수정했어요")}
     else{ev.id=newId();LOG.events.push(ev);const r=T.record(ev.games);toast(`${ev.ev||"경기"} ${r.w}승 ${r.l}패 기록했어요`)}
     OPEN=ev.id;EDIT=null;EDIT_M=null;render();dirty();return}
+  if(b.dataset.snew!==undefined){SFORM=true;render();const f=$("sform");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const i=f.querySelector("[name=tot]");if(i)i.focus({preventScroll:true})},300)}return}
+  if(b.id==="sCancel"){SFORM=false;render();return}
   if(b.id==="sSave"){
     const f=$("fServe"),tot=+f.elements.tot.value,inn=+f.elements.in.value,er=$("svE");
     if(!f.elements.d.value||!(tot>0)||f.elements.in.value===""||inn<0||inn>tot){er.hidden=false;er.textContent=!(tot>0)?"시도 횟수를 1 이상으로 넣어 주세요.":"들어간 수는 0부터 시도 횟수 사이로 넣어 주세요.";(!(tot>0)?f.elements.tot:f.elements.in).focus();return}
     LOG.serves.push({id:newId(),d:f.elements.d.value,tot,in:inn,kind:f.elements.kind.value,note:f.elements.note.value.trim()});
-    render();dirty();toast(`서브 ${inn}/${tot} (${pct(inn,tot)}) 기록했어요`);return}
+    SFORM=false;render();dirty();toast(`서브 ${inn}/${tot} (${pct(inn,tot)}) 기록했어요`);return}
   if(b.dataset.year){SYEAR=+b.dataset.year;render();return}
 });
 // 점수를 고르면 그 줄의 승패를 바로 표시하고, 최종 결과 자동값을 갱신
