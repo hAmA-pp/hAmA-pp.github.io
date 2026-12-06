@@ -308,7 +308,7 @@ function vHome(){
   </div>
   <div class="row2 sec">
     <div class="box"><h3>최근 경기 흐름 <span class="note">최근 대회·경기 4개</span></h3>
-      ${gs.length?`<ul class="mlist">${es.slice(0,4).map(eRow).join("")}</ul>`:`<p class="empty">아직 경기 기록이 없어요.</p><button type="button" class="btn pri" data-new="match">첫 대회 기록하기</button>`}
+      ${gs.length?`<ul class="mlist">${es.slice(0,4).map(e=>eRow(e,true)).join("")}</ul>`:`<p class="empty">아직 경기 기록이 없어요.</p><button type="button" class="btn pri" data-new="match">첫 대회 기록하기</button>`}
     </div>
     <div class="box"><h3>기록 안 된 대회 <span class="note">캘린더에 '대회'가 들어간 최근 일정</span></h3>
       ${miss.length?`<ul class="mlist">${miss.map(e=>{const d=new Date(e.t+9*3600e3).toISOString().slice(0,10);return `<li><div class="mrow" style="grid-template-columns:72px minmax(0,1fr) auto"><span class="dt">${dLabel(d)}</span><span class="tt"><b>${esc(e.n)}</b></span><button type="button" class="btn sm" data-from="${d}" data-ev="${esc(e.n)}">기록하기</button></div></li>`}).join("")}</ul>`:`<p class="empty">최근 대회는 모두 기록했어요</p>`}
@@ -317,21 +317,21 @@ function vHome(){
 }
 
 /* ---------- 경기 기록: 대회 하나 = 경기 여러 개 ---------- */
-function eRow(e){
+function eRow(e,view){  // view: 요약 탭처럼 보기만 할 때 (수정·삭제 없음)
   const open=OPEN===e.id,r=T.record(e.games),fin=T.finalOf(e),sub=[e.kind,e.fmt,e.fmt==="복식"&&e.partner?"파트너 "+e.partner:""].filter(Boolean).join(" · ");
   return `<li><button type="button" class="mrow erow" data-open="${e.id}" aria-expanded="${open}"><span class="dt">${dLabel(e.d)}</span><span class="tt"><b>${esc(e.ev||e.kind||"경기")}</b><small>${esc(sub)}</small></span><span class="sc"><span class="W">${r.w}승</span> <span class="L">${r.l}패</span></span><span class="fin">${fin?`<span class="Label">${esc(fin)}</span>`:""}</span></button>
-  ${open?eDetail(e):""}</li>`;
+  ${open?eDetail(e,view):""}</li>`;
 }
-function eDetail(e){
+function eDetail(e,view){
   return `<div class="mdet">
     ${e.games.length?`<div class="scroll"><table><thead><tr><th class="l">라운드</th><th class="l">코트</th><th>점수</th><th>결과</th></tr></thead><tbody>
       ${e.games.map(x=>`<tr><td class="l">${esc(x.round||"—")}${x.opp?` <span class="note">vs ${esc(x.opp)}</span>`:""}</td><td class="l">${esc(x.surf||"")}</td><td>${esc(x.score||"")}</td><td class="${x.res}">${resL(x.res)}</td></tr>`).join("")}
     </tbody></table></div>`:""}
-    ${T.finalOf(e)?`<p><span class="k">최종 결과</span>${esc(T.finalOf(e))}</p>`:""}
+    ${!view&&T.finalOf(e)?`<p><span class="k">최종 결과</span>${esc(T.finalOf(e))}</p>`:""}
     ${e.good?`<p><span class="k">잘된 점</span>${esc(e.good)}</p>`:""}
     ${e.bad?`<p><span class="k">아쉬운 점</span>${esc(e.bad)}</p>`:""}
     ${e.cmt?`<p><span class="k">코멘트</span>${esc(e.cmt)}</p>`:""}
-    <div class="ops"><button type="button" class="btn sm" data-edit="${e.id}">수정</button><button type="button" class="btn sm danger ${ARM===e.id?"arm":""}" data-del="${e.id}">${ARM===e.id?"한 번 더 누르면 삭제":"삭제"}</button></div>
+    ${view?"":`<div class="ops"><button type="button" class="btn sm" data-edit="${e.id}">수정</button><button type="button" class="btn sm danger ${ARM===e.id?"arm":""}" data-del="${e.id}">${ARM===e.id?"한 번 더 누르면 삭제":"삭제"}</button></div>`}
   </div>`;
 }
 // 다음 라운드 짐작: 예선 1경기 → 예선 2경기, 본선 128강 → 본선 64강, 4강 → 결승
@@ -392,7 +392,7 @@ function vMatch(){
   <div class="bar-row" style="margin-top:0"><button type="button" class="btn pri" data-new="match">대회·경기 추가</button></div>
   ${EDIT==="match"?matchForm(EDIT_M):""}
   <div class="box sec"><h3>기록 목록 <span class="note">눌러서 경기·코멘트 보기</span></h3>
-    ${es.length?`<ul class="mlist">${es.map(eRow).join("")}</ul>`:`<p class="empty">아직 기록이 없어요. '대회·경기 추가'로 첫 대회를 남겨 보세요.</p>`}
+    ${es.length?`<ul class="mlist">${es.map(e=>eRow(e,false)).join("")}</ul>`:`<p class="empty">아직 기록이 없어요. '대회·경기 추가'로 첫 대회를 남겨 보세요.</p>`}
   </div>
   ${gs.length?`
   ${tours.length?`<div class="box sec"><h3>대회 성적 <span class="note">${tours.length}개 대회</span></h3><div class="scroll"><table><thead><tr><th class="l">날짜</th><th class="l">대회</th><th class="l">단복식</th><th>전적</th><th class="l">최종 결과</th></tr></thead><tbody>
