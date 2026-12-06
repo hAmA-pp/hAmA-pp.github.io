@@ -170,6 +170,7 @@ details.json[open] summary{margin-bottom:8px}
       <div class="bar-row"><button type="button" class="btn pri" id="cSave">저장하고 연결 확인</button></div>
     </div>
     <div class="box sec help"><h3>전략은 이렇게 동작합니다</h3>
+      <p>전략 원본은 비공개 저장소 hAmA-data의 <code>autotrade/strategies.json</code>입니다. 이 페이지에서 저장하면 커밋되고(이력 관리), 라즈베리파이가 곧바로 최신을 받아 적용합니다. 저장소에서 직접 고쳐도 5분 안에 반영됩니다. 파일에 오류가 있으면 파이는 이전 전략을 그대로 씁니다.</p>
       <p>켜 둔 전략은 미국 정규장이 열리는 날, 마감 N분 전에 하루 한 번 실행됩니다. 조건이 모두 맞는 규칙마다 주문 하나가 나갑니다. 서머타임과 조기 폐장은 토스 장 운영 정보로 자동 반영됩니다.</p>
       <p>실제 주문은 <b>중계 서버가 실거래 모드(<code>live: true</code>)이고 전략의 실거래 스위치가 켜져 있을 때만</b> 나갑니다. 그 밖에는 모의 실행으로 기록만 남습니다. 1건·하루 매수 한도와 같은 날 중복 주문 방지는 TQQQ 주문과 함께 적용됩니다.</p>
       <p>쓸 수 있는 값: <code>price</code> 현재가, <code>prev</code> 전일 종가, <code>chg</code> 전일 대비 %, <code>avg</code> 평단, <code>qty</code> 보유 수량, <code>pnl</code> 평단 대비 수익률 %, <code>sma(n)</code> n일 이동평균, <code>rsi(n)</code> n일 RSI, <code>high(n)</code>·<code>low(n)</code> 최근 n일 최고·최저 종가. 비교: <code>&lt; &lt;= &gt; &gt;= == !=</code></p>
@@ -203,6 +204,20 @@ async function api(p,body){
   if(!r.ok)throw new Error((j&&j.message)||(r.status===404?"중계 서버가 자동매매를 지원하지 않습니다. server.js를 업데이트하세요.":"중계 서버 오류 ("+r.status+")"));
   return j;
 }
+// ---------- hAmA-data (전략 원본) ----------
+const REPO="hAmA-data",BRANCH="main",PATH="autotrade/strategies.json";
+let GSHA=null;   // hAmA-data 전략 파일 sha (충돌 감지·파이 적용 여부 비교)
+function ghCfg(){const r=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return {}}};const m=r("hama-gh"),t=r("tqqq-gh-cfg"),p=r("hama-plan-gh"),g=/\.github\.io$/.test(location.hostname)?location.hostname.split(".")[0]:"";return {owner:m.owner||t.owner||p.owner||g,token:m.token||t.token||p.token||""}}
+const GHC=ghCfg();
+const gapi=p=>"https://api.github.com/repos/"+encodeURIComponent(GHC.owner)+"/"+REPO+"/contents/"+p;
+const HD=()=>({Accept:"application/vnd.github+json",Authorization:"Bearer "+GHC.token,"X-GitHub-Api-Version":"2022-11-28"});
+async function ghGet(p){
+  if(!GHC.token)throw new Error("GitHub 토큰이 없습니다. 메인 화면의 연결 설정에서 입력하세요.");
+  const r=await fetch(gapi(p)+"?ref="+BRANCH,{cache:"no-store",headers:HD()});if(r.status===404)return null;
+  if(!r.ok)throw new Error(r.status===401?"GitHub 토큰이 만료됐거나 올바르지 않습니다.":r.status===403?"GitHub 저장소 권한이 없습니다.":"GitHub 오류 ("+r.status+")");
+  const j=await r.json(),b=atob(j.content.replace(/\s/g,""));return {data:JSON.parse(new TextDecoder().decode(Uint8Array.from(b,x=>x.charCodeAt(0)))),sha:j.sha}}
+function b64(s){const by=new TextEncoder().encode(s);let b="";for(let i=0;i<by.length;i+=0x8000)b+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(b)}
+const applied=()=>S&&S.sha===GSHA;
 
 // ---------- 규칙을 문장으로 ----------
 const LBL={price:"현재가",prev:"전일 종가",chg:"전일 대비(%)",avg:"평단",qty:"보유 수량",pnl:"수익률(%)",sma:"이동평균",rsi:"RSI",high:"최고 종가",low:"최저 종가"};
@@ -224,7 +239,8 @@ function mode(){
   const on=S.strategies.filter(s=>s.on),live=on.filter(s=>s.live);
   const real=S.live&&live.length;
   el.className="mode "+(real?"live":"sim");
-  el.textContent=`서버 ${S.live?"실거래":"모의 실행"} 모드 · 켜진 전략 ${on.length}개`+(real?` · 실제 주문 나가는 전략 ${live.length}개`:on.length?" · 모두 모의 실행":"");
+  el.textContent=`서버 ${S.live?"실거래":"모의 실행"} 모드 · 켜진 전략 ${on.length}개`+(real?` · 실제 주문 나가는 전략 ${live.length}개`:on.length?" · 모두 모의 실행":"")
+    +(S.pullError?" · ⚠ 파이 적용 안 됨":applied()?" · 파이에 최신 적용됨":" · 파이 적용 대기(5분 안에 자동)");
 }
 
 // ---------- 전략 목록 ----------
@@ -243,6 +259,8 @@ function renderList(){
         <span class="acts"><button type="button" class="btn sm" data-test="${s.id}">지금 시험 실행</button><button type="button" class="btn sm" data-edit="${s.id}">편집</button></span>
       </div></li>`).join("")}</ul>`
     :`<p class="empty">아직 전략이 없습니다. 새로 만들거나, 다른 곳의 전략 JSON을 붙여 넣어 가져오세요.</p>`}
+    ${S.pullError?`<p class="err" style="margin:12px 0 0">파이가 최신 전략을 적용하지 못했습니다: ${esc(S.pullError)}</p>`:""}
+    <p class="note" style="margin:12px 0 0">전략 원본은 hAmA-data의 <code>${PATH}</code>입니다. 바꾸면 커밋하고 파이가 최신을 받아 적용합니다.${S.appliedAt?` 파이 마지막 적용 ${new Date(S.appliedAt).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}.`:""}</p>
     ${S.live?"":`<p class="note" style="margin:12px 0 0">중계 서버가 모의 실행 모드(<code>live: false</code>)라 실거래 스위치를 켜도 주문은 나가지 않습니다.</p>`}
   </div>
   <div id="impBox" class="box sec" hidden><h3>JSON 가져오기</h3>
@@ -254,12 +272,25 @@ function renderList(){
   ${TEST&&!ED?`<div class="box sec" id="testBox"><h3>시험 실행 결과 <span class="note">${esc(TEST.name||"")}</span></h3>${runBody(TEST,true)}</div>`:""}`;
 }
 function uid(){const L=S?S.strategies:[];let id;do{id="s"+Math.random().toString(36).slice(2,6)}while(L.some(s=>s.id===id));return id}
-async function saveAll(list,msg){
-  busy=true;
-  try{const j=await api("/strategies",{strategies:list});S.strategies=j.strategies;if(msg)toast(msg);return true}
-  catch(e){toast("저장하지 못했습니다: "+e.message);return false}
-  finally{busy=false;mode();renderList()}
+// 저장: ① 중계 서버로 검사 → ② hAmA-data에 커밋(sha 충돌 감지) → ③ 파이에 최신 받기 요청. 실패하면 오류 문장을 돌려줌
+async function commit(list,msg){
+  busy=true;$("mode").textContent="저장 중…";
+  try{
+    const c=await api("/strategies/check",{strategies:list}),now=new Date().toISOString();
+    const r=await fetch(gapi(PATH),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},HD()),
+      body:JSON.stringify(Object.assign({message:"자동매매 전략: "+msg,content:b64(JSON.stringify({v:1,savedAt:now,strategies:c.strategies},null,1)),branch:BRANCH},GSHA?{sha:GSHA}:{}))});
+    if(r.status===409||r.status===422)throw new Error("다른 곳에서 전략 파일이 먼저 바뀌었습니다. 새로고침한 뒤 다시 하세요.");
+    if(r.status===401||r.status===403||r.status===404)throw new Error("GitHub 토큰에 hAmA-data 쓰기 권한이 있는지 확인하세요.");
+    if(!r.ok)throw new Error("GitHub 오류("+r.status+")로 저장하지 못했습니다.");
+    GSHA=(await r.json()).content.sha;S.strategies=c.strategies;
+    let note;
+    try{const a=await api("/strategies/reload",{});Object.assign(S,{sha:a.sha,appliedAt:a.appliedAt,pullError:a.pullError});note=applied()?"파이에 적용됨":"파이 적용 실패: "+(a.pullError||"5분 안에 다시 시도")}
+    catch(e){note="파이에 알리지 못함(5분 안에 자동 적용)"}
+    toast(msg+" · "+note);return null;
+  }catch(e){return e.message}
+  finally{busy=false;mode()}
 }
+async function saveAll(list,msg){const e=await commit(list,msg);if(e)toast("저장하지 못했습니다: "+e);renderList();return !e}
 async function test(s){
   TEST={name:s.name,checks:null,pending:true};paint();
   try{TEST=Object.assign(await api("/strategies/test",{strategy:s}),{name:s.name})}
@@ -423,10 +454,10 @@ document.addEventListener("click",async e=>{
   if(b.id==="eSave"){
     const L=S.strategies.filter(s=>s.id!==ED.id),i=S.strategies.findIndex(s=>s.id===ED.id);
     L.splice(i<0?L.length:i,0,Object.assign(strip(ED),{on:ED.on,live:ED.live}));
-    busy=true;b.disabled=true;
-    try{const j=await api("/strategies",{strategies:L});S.strategies=j.strategies;ED=null;TEST=null;toast("저장했습니다.")}
-    catch(err){$("eErr").textContent=err.message;b.disabled=false;$("eErr").focus&&$("eErr").scrollIntoView({block:"nearest"})}
-    finally{busy=false;mode();if(!ED)renderList()}
+    b.disabled=true;
+    const err=await commit(L,(ED.name||ED.id)+" 저장");
+    if(err){$("eErr").textContent=err;b.disabled=false;$("eErr").scrollIntoView({block:"nearest"});return}
+    ED=null;TEST=null;renderList();
     return;
   }
   if(b.id==="eDel"){
@@ -447,7 +478,12 @@ $("cSave").addEventListener("click",()=>{
   load().then(()=>{if(S){toast("연결됐습니다.");showTab("list")}});
 });
 async function load(quiet){
-  try{const j=await api("/strategies");S=j;renderList.err=null}
+  try{
+    const [j,g]=await Promise.all([api("/strategies"),quiet&&S?null:ghGet(PATH)]);
+    if(quiet&&S)Object.assign(S,j,{strategies:S.strategies});   // 시험 실행 뒤: 기록·적용 상태만 새로
+    else{GSHA=g?g.sha:null;S=Object.assign(j,{strategies:g&&Array.isArray(g.data.strategies)?g.data.strategies:[]})}
+    renderList.err=null;
+  }
   catch(e){if(!quiet){S=null;renderList.err=e.message;$("mode").textContent="연결 안 됨: "+e.message}}
   mode();if(!S)$("mode").textContent="연결 안 됨: "+renderList.err;
   if(!quiet||!ED)renderList();renderRuns();
