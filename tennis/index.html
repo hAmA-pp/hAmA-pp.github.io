@@ -388,9 +388,8 @@ function vMatch(){
     ${rows.map(r=>`<tr><td class="l">${esc(r.k)}</td><td>${r.n}</td><td>${r.w}</td><td>${r.l}</td><td>${pct(r.w,r.w+r.l)}<span class="ib" style="width:${r.w+r.l?Math.round(r.w/(r.w+r.l)*48):0}px"></span></td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">기록이 쌓이면 보여요</p>`}</div>`;
   return `
   <p class="lead">${gs.length?`대회·경기 ${es.length}개 · ${st.w}승 ${st.l}패${st.d?" "+st.d+"무":""} · 승률 ${pct(st.w,st.w+st.l)}`:"대회와 경기를 기록하면 승률과 성적을 분석해요"}</p>
-  <div class="bar-row" style="margin-top:0"><button type="button" class="btn pri" data-new="match">대회·경기 추가</button></div>
   ${EDIT==="match"?matchForm(EDIT_M):""}
-  <div class="box sec"><h3>기록 목록 <span class="note">눌러서 경기·코멘트 보기</span></h3>
+  <div class="box sec"><h3>기록 목록 <button type="button" class="btn sm pri" data-new="match"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7.25 2.75a.75.75 0 0 1 1.5 0v4.5h4.5a.75.75 0 0 1 0 1.5h-4.5v4.5a.75.75 0 0 1-1.5 0v-4.5h-4.5a.75.75 0 0 1 0-1.5h4.5z"/></svg>대회·경기 추가</button></h3>
     ${es.length?`<ul class="mlist">${es.map(e=>eRow(e,false)).join("")}</ul>`:`<p class="empty">아직 기록이 없어요. '대회·경기 추가'로 첫 대회를 남겨 보세요.</p>`}
   </div>
   ${gs.length?`
