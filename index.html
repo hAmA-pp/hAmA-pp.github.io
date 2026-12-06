@@ -177,7 +177,7 @@
 
 <script src="common/tqqq-calc.js?v=1"></script>
 <script src="common/cal-calc.js?v=2"></script>
-<script src="common/plan-calc.js?v=3"></script>
+<script src="common/plan-calc.js?v=4"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -395,7 +395,7 @@
   window.addEventListener("resize",function(){clearTimeout(rsz);rsz=setTimeout(function(){var w=$("dPl").clientWidth;if(lastPl&&w!==lastW){lastW=w;plPaint(lastPl)}},150)});
   function loadPl(c){
     if(!c.token){$("dPl").innerHTML=NEED;return}
-    ghGet(c,"hAmA-data","main","plan/data.json").then(plPaint)
+    (function(){var y=new Date().getFullYear();return ghGet(c,"hAmA-data","main","plan/"+y+".json").catch(function(){return ghGet(c,"hAmA-data","main","plan/"+(y-1)+".json")})})().then(plPaint)   // 연도별 파일, 올해 것이 없으면 작년
       .catch(function(e){$("dPl").innerHTML='<p class="wait">불러오지 못했습니다: '+esc(e.message)+'. <a href="#connect">연결 설정 확인</a></p>'});
   }
   // 일정 (hAmA-data/calendar)
