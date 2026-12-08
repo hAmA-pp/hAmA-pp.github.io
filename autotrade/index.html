@@ -179,7 +179,7 @@ details.json[open] summary{margin-bottom:8px}
 
 <header class="page-head"><div class="in">
   <h1>자동매매</h1>
-  <p>중계 서버(라즈베리파이)가 정규장 마감 전에 전략을 실행하고 주문을 냅니다.</p>
+  <p>중계 서버(라즈베리파이)가 전략을 실행하고 주문을 냅니다. 일봉은 마감 전에 하루 한 번, 5분·1분봉은 장중 봉마다.</p>
   <span class="mode" id="mode" role="status">연결 확인 중…</span>
 </div></header>
 
@@ -203,17 +203,18 @@ details.json[open] summary{margin-bottom:8px}
     <div class="box sec help"><h3>사용 순서</h3>
       <ol style="margin:0;padding-left:20px">
         <li><b>만들기</b>: 전략 탭에서 '새 전략'을 누르거나, 다른 곳의 전략 JSON을 'JSON 가져오기'로 붙여 넣습니다.</li>
-        <li><b>백테스트</b>: '백테스트'를 누르면 최근 약 200거래일 일봉으로 전략을 돌려 손익과 매수·매도 지점을 차트로 보여 줍니다. 주문은 나가지 않습니다.</li>
+        <li><b>백테스트</b>: '백테스트'를 누르면 최근 봉(일봉 약 200일, 5분봉 약 2주, 1분봉 약 2~3일)으로 전략을 돌려 손익과 매수·매도 지점을 차트로 보여 줍니다. 주문은 나가지 않습니다.</li>
         <li><b>지금 시험 실행</b>: 오늘 시세로 조건을 계산해 어떤 주문이 나갈지 보여 줍니다(항상 모의).</li>
-        <li><b>켜기</b>: 실거래는 끈 채로 켜 두면, 매일 마감 전에 모의로 실행되고 '실행 기록'과 백테스트 차트(○)에 남습니다.</li>
+        <li><b>켜기</b>: 실거래는 끈 채로 켜 두면, 정해진 때(일봉은 매일 마감 전, 분봉은 장중 봉마다) 모의로 실행되고 '실행 기록'과 백테스트 차트(○)에 남습니다.</li>
         <li><b>실거래</b>: 며칠 지켜본 뒤 실거래 스위치를 두 번 눌러 켜면 실제 주문이 나갑니다.</li>
       </ol>
     </div>
     <div class="box sec help"><h3>전략은 이렇게 동작합니다</h3>
       <p>전략 원본은 비공개 저장소 hAmA-data의 <code>autotrade/strategies.json</code>입니다. 이 페이지에서 저장하면 커밋되고(이력 관리), 라즈베리파이가 곧바로 최신을 받아 적용합니다. 저장소에서 직접 고쳐도 5분 안에 반영됩니다. 파일에 오류가 있으면 파이는 이전 전략을 그대로 씁니다.</p>
-      <p>켜 둔 전략은 미국 정규장이 열리는 날, 마감 N분 전에 하루 한 번 실행됩니다. 조건이 모두 맞는 규칙마다 주문 하나가 나갑니다. 서머타임과 조기 폐장은 토스 장 운영 정보로 자동 반영됩니다.</p>
-      <p>실제 주문은 <b>중계 서버가 실거래 모드(<code>live: true</code>)이고 전략의 실거래 스위치가 켜져 있을 때만</b> 나갑니다. 그 밖에는 모의 실행으로 기록만 남습니다. 1건·하루 매수 한도와 같은 날 중복 주문 방지는 TQQQ 주문과 함께 적용됩니다.</p>
-      <p>쓸 수 있는 값: <code>price</code> 현재가, <code>prev</code> 전일 종가, <code>chg</code> 전일 대비 %, <code>avg</code> 평단, <code>qty</code> 보유 수량, <code>pnl</code> 평단 대비 수익률 %, <code>sma(n)</code> n일 이동평균, <code>rsi(n)</code> n일 RSI, <code>high(n)</code>·<code>low(n)</code> 최근 n일 최고·최저 종가. 비교: <code>&lt; &lt;= &gt; &gt;= == !=</code></p>
+      <p>켜 둔 전략은 미국 정규장이 열리는 날 실행됩니다. <b>일봉</b>은 마감 N분 전에 하루 한 번, <b>5분봉·1분봉</b>은 정규장 동안 봉이 끝날 때마다 실행합니다. 조건이 모두 맞는 규칙마다 주문 하나가 나갑니다. 서머타임과 조기 폐장은 토스 장 운영 정보로 자동 반영됩니다.</p>
+      <p>분봉 전략은 지정가만 쓰고, 다음 봉이 끝날 때까지 체결되지 않으면 자동으로 취소합니다. 같은 방향의 미체결 주문이 남아 있으면 새 주문을 내지 않습니다. 보유 수량·평단·수익률은 계좌 전체가 아니라 <b>그 전략이 낸 주문의 체결만으로</b> 따로 계산합니다(모의 실행은 현재가로 바로 체결될 수 있는 주문만 체결된 것으로 칩니다).</p>
+      <p>실제 주문은 <b>중계 서버가 실거래 모드(<code>live: true</code>)이고 전략의 실거래 스위치가 켜져 있을 때만</b> 나갑니다. 그 밖에는 모의 실행으로 기록만 남습니다. 1건 한도와 중복 주문 방지는 TQQQ 주문과 같고, 하루 매수 한도는 자동매매 전용(<code>autoMaxDailyBuyUsd</code>, 기본 $1,000)으로 따로 셉니다. 취소된 주문은 한도에서 빠집니다.</p>
+      <p>쓸 수 있는 값: <code>price</code> 현재가, <code>prev</code> 전일 종가, <code>chg</code> 전일 대비 %(분봉은 직전 봉 대비), <code>avg</code> 평단, <code>qty</code> 보유 수량, <code>pnl</code> 평단 대비 수익률 %, <code>sma(n)</code> n봉 이동평균, <code>rsi(n)</code> n봉 RSI, <code>high(n)</code>·<code>low(n)</code> 최근 n봉 최고·최저 종가(일봉이면 n일). 봉은 <code>"interval": "1d" | "5m" | "1m"</code>. 비교: <code>&lt; &lt;= &gt; &gt;= == !=</code></p>
       <p>JSON 예:</p>
       <textarea class="code" readonly id="example"></textarea>
     </div>
@@ -263,14 +264,23 @@ const applied=()=>S&&S.sha===GSHA;
 const LBL={price:"현재가",prev:"전일 종가",chg:"전일 대비(%)",avg:"평단",qty:"보유 수량",pnl:"수익률(%)",sma:"이동평균",rsi:"RSI",high:"최고 종가",low:"최저 종가"};
 const NEEDN={sma:20,rsi:14,high:20,low:20};
 const parse=t=>typeof t==="number"?{f:"num",n:t}:(m=>m?{f:m[1],n:m[2]?+m[2]:null}:{f:"price",n:null})(/^([a-z]+)(?:\((\d+)\))?$/.exec(String(t)));
-const opTxt=t=>{const p=parse(t);return p.f==="num"?String(p.n):p.n!=null?p.n+"일 "+LBL[p.f]:LBL[p.f]||t};
+const IVN={"1d":"일봉","5m":"5분봉","1m":"1분봉"};
+const U=s=>s&&s.interval&&s.interval!=="1d"?"봉":"일";   // 기간 단위: 일봉은 n일, 분봉은 n봉
+const lbl=(f,u)=>u==="봉"&&f==="prev"?"직전 봉 종가":u==="봉"&&f==="chg"?"직전 봉 대비(%)":LBL[f];
+const opTxt=(t,u="일")=>{const p=parse(t);return p.f==="num"?String(p.n):p.n!=null?p.n+u+" "+lbl(p.f,u):lbl(p.f,u)||t};
 const qtyTxt=r=>r.qty==="all"?"보유 전량":r.usd!=null?usd(r.usd)+"어치":esc(r.qty)+"주";
-function sentence(r){
-  const c=r.if&&r.if.length?r.if.map(x=>`${esc(opTxt(x[0]))} <span class="op">${esc(x[1])}</span> ${esc(opTxt(x[2]))}`).join(" 그리고 ")+"이면":"매번";
+function sentence(r,u){
+  const c=r.if&&r.if.length?r.if.map(x=>`${esc(opTxt(x[0],u))} <span class="op">${esc(x[1])}</span> ${esc(opTxt(x[2],u))}`).join(" 그리고 ")+"이면":"매번";
   const pct=+r.pct?(r.pct>0?" +":" ")+r.pct+"%":"";
-  return `<p class="sent"><span class="if">${c}</span> → <span class="${r.side==="SELL"?"SELL":"BUY"}">${r.kind==="LOC"?"LOC":"지정가"} ${r.side==="BUY"?"매수":"매도"}</span> ${esc(opTxt(r.price||"price"))}${pct}, ${qtyTxt(r)}</p>`;
+  return `<p class="sent"><span class="if">${c}</span> → <span class="${r.side==="SELL"?"SELL":"BUY"}">${r.kind==="LOC"?"LOC":"지정가"} ${r.side==="BUY"?"매수":"매도"}</span> ${esc(opTxt(r.price||"price",u))}${pct}, ${qtyTxt(r)}</p>`;
 }
-const when=s=>`${esc(s.symbol)} · 마감 ${esc(s.beforeClose)}분 전`;
+const when=s=>`${esc(s.symbol)} · `+(U(s)==="봉"?`${IVN[s.interval]} · 장중 ${s.interval==="1m"?"1분":"5분"}마다`:`마감 ${esc(s.beforeClose)}분 전`);
+// 전략 장부(전략이 낸 주문의 체결로만 계산): 실거래는 id, 모의는 dry:id
+function posTxt(s){
+  const P=S&&S.positions||{};
+  return [["",`실거래`],["dry:","모의"]].map(([k,t])=>{const p=P[k+s.id];if(!p||!(p.qty||p.realized||p.open&&p.open.length))return "";
+    return `<p class="note" style="margin:6px 0 0">${t} 장부: 보유 <b class="num">${p.qty}주</b>${p.qty?` · 평단 ${usd(p.avg)}`:""} · 실현 <b class="num ${cls(p.realized)}">${sgn(p.realized)}</b>${p.open&&p.open.length?` · 미체결 ${p.open.length}건`:""}</p>`}).join("");
+}
 
 // ---------- 상태 줄 ----------
 function mode(){
@@ -292,7 +302,7 @@ function renderList(){
   v.innerHTML=`<div class="box"><h3><span>전략 <span class="Counter">${L.length}</span></span>
     <span style="display:flex;gap:8px"><button type="button" class="btn sm" id="imp">JSON 가져오기</button><button type="button" class="btn sm pri" id="add">새 전략</button></span></h3>
     ${L.length?`<ul class="slist">${L.map(s=>`<li>
-      <div><h4>${esc(s.name)} <span class="Label">${when(s)}</span></h4>${s.rules.map(sentence).join("")}${s.memo?`<p class="note" style="margin:6px 0 0">${esc(s.memo)}</p>`:""}</div>
+      <div><h4>${esc(s.name)} <span class="Label">${when(s)}</span></h4>${s.rules.map(r=>sentence(r,U(s))).join("")}${posTxt(s)}${s.memo?`<p class="note" style="margin:6px 0 0">${esc(s.memo)}</p>`:""}</div>
       <div class="ctl">
         <label class="sw"><input type="checkbox" role="switch" data-on="${s.id}" ${s.on?"checked":""}><i></i>켜기</label>
         <label class="sw live ${ARM===s.id?"arm":""}"><input type="checkbox" role="switch" data-live="${s.id}" ${s.live?"checked":""}><i></i>${ARM===s.id?"한 번 더 누르면 실거래":"실거래"}</label>
@@ -342,22 +352,22 @@ const paint=()=>{renderList();renderRuns()};
 
 // ---------- 백테스트 ----------
 async function backtestRun(s){
-  BT={name:s.name,id:s.id,pending:true};paint();
-  try{BT=Object.assign(await api("/strategies/backtest",{strategy:s}),{name:s.name,id:s.id})}
-  catch(e){BT={name:s.name,id:s.id,error:e.message}}
+  BT={name:s.name,id:s.id,iv:s.interval||"1d",pending:true};paint();
+  try{BT=Object.assign(await api("/strategies/backtest",{strategy:s}),{name:s.name,id:s.id,iv:s.interval||"1d"})}
+  catch(e){BT={name:s.name,id:s.id,iv:s.interval||"1d",error:e.message}}
   paint();
   const b=$("btBox");if(b)b.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
 }
 const sgn=v=>(v>0?"+":v<0?"-":"")+usd(Math.abs(v));
 const cls=v=>v>0?"pos":v<0?"neg":"";
 // 자동 실행 기록 중 이 전략이 낸 주문 (모의·실제)
-function runOrders(id){const o=[];(S?S.runs:[]).filter(r=>r.id===id&&r.how==="auto").forEach(r=>(r.orders||[]).forEach(x=>o.push({d:r.day,side:x.side,price:x.price,qty:x.quantity,live:r.live})));return o}
+function runOrders(id){const o=[];(S?S.runs:[]).filter(r=>r.id===id&&r.how==="auto").forEach(r=>(r.orders||[]).forEach(x=>o.push({d:r.bar||r.day,side:x.side,price:x.price,qty:x.quantity,live:r.live})));return o}
 function btHtml(){
   const j=BT,h=`<div class="box sec" id="btBox"><h3>백테스트 <span class="note">${esc(j.name||"")}</span></h3>`;
-  if(j.pending)return h+`<p class="note">과거 일봉을 받아 계산하는 중…</p></div>`;
+  if(j.pending)return h+`<p class="note">과거 봉을 받아 계산하는 중…</p></div>`;
   if(j.error)return h+`<p class="err">${esc(j.error)}</p></div>`;
   const m=j.summary,T=j.trades,b=T.filter(t=>t.side==="BUY").length;
-  return h+`<p class="note" style="margin:0 0 12px">${esc(j.symbol)} 일봉 ${j.bars.length}개 (${j.bars[0]?j.bars[0].d:""} ~ ${j.bars.length?j.bars[j.bars.length-1].d:""}). 판단 가격은 그날 종가, LOC는 종가로 체결 여부를 판정했습니다. 수수료·세금·매수 한도는 빼고 계산합니다.</p>
+  return h+`<p class="note" style="margin:0 0 12px">${esc(j.symbol)} ${IVN[j.iv]} ${j.bars.length}개 (${j.bars[0]?j.bars[0].d:""} ~ ${j.bars.length?j.bars[j.bars.length-1].d:""}). 판단 가격은 봉의 종가, LOC는 그 종가로, 지정가는 다음 봉의 시가·고가·저가로 체결 여부를 판정했습니다. 수수료·세금·매수 한도는 빼고 계산합니다.</p>
   <div class="kpis">
     <div class="kpi"><span>총손익</span><b class="${cls(m.total)}">${sgn(m.total)}</b><small>최대 투입 ${usd(m.peak)} 대비 ${m.ret>0?"+":""}${m.ret}%</small></div>
     <div class="kpi"><span>실현손익</span><b class="${cls(m.realized)}">${sgn(m.realized)}</b><small>매도 ${usd(m.sold)}</small></div>
@@ -379,7 +389,7 @@ function btChart(j){
   const x=i=>L+i*(W-L-R)/(B.length-1),y=v=>TP+(hi-v)*(H-TP-BM)/(hi-lo);
   const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/4))),step=[1,2,5,10].map(k=>k*st).find(s=>(hi-lo)/s<=5);
   let g="";for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${+v.toFixed(2)}</text>`;
-  let mo="",lastM="";B.forEach((b,i)=>{const m=b.d.slice(0,7);if(m!==lastM){if(lastM&&x(i)>L+20)mo+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${+b.d.slice(5,7)}월</text>`;lastM=m}});
+  let mo="",lastM="";B.forEach((b,i)=>{const dl=j.iv!=="1d",m=b.d.slice(0,dl?10:7);if(m!==lastM){if(lastM&&x(i)>L+20)mo+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${+b.d.slice(5,7)}${dl?"/"+(+b.d.slice(8,10)):"월"}</text>`;lastM=m}});
   const line="M"+B.map((b,i)=>x(i).toFixed(1)+","+y(b.c).toFixed(1)).join("L");
   const tri=(t)=>{const cx=x(ix[t.d]),cy=y(t.price),u=t.side==="BUY";return `<path class="tri ${u?"buy":"sell"}" d="${u?`M${cx-6},${cy+5}L${cx+6},${cy+5}L${cx},${cy-6}Z`:`M${cx-6},${cy-5}L${cx+6},${cy-5}L${cx},${cy+6}Z`}"/>`};
   const desc=`${j.symbol} 종가 ${B[0].d}부터 ${B[B.length-1].d}까지, 매수 체결 ${j.trades.filter(t=>t.side==="BUY").length}회, 매도 체결 ${j.trades.filter(t=>t.side==="SELL").length}회`;
@@ -408,10 +418,10 @@ function runBody(r,full){
   if(r.pending)return `<p class="note">시세를 받아 조건을 계산하는 중…</p>`;
   if(r.error)return `<p class="err">${esc(r.error)}</p>`;
   const s=S&&S.strategies.find(x=>x.id===r.id)||(ED&&ED.id===r.id?ED:null);
-  const head=`<p class="note" style="margin:0">현재가 <b class="num">${usd(r.price)}</b> · 보유 <b class="num">${r.qty}주</b>${r.qty?` · 평단 <b class="num">${usd(r.avg)}</b>`:""}</p>`;
+  const head=`<p class="note" style="margin:0">${r.bar?esc(r.bar)+" 봉 · ":""}현재가 <b class="num">${usd(r.price)}</b> · 전략 보유 <b class="num">${r.qty}주</b>${r.qty?` · 평단 <b class="num">${usd(r.avg)}</b>`:""}</p>`;
   const ck=(r.checks||[]).map(c=>{
     const rule=s&&s.rules[c.rule];
-    return `<div style="margin-top:10px">${rule?sentence(rule):`<b>규칙 ${c.rule+1}</b>`}<ul class="ck">${c.conds.map(x=>`<li><span class="${x.ok?"y":"n"}" aria-label="${x.ok?"맞음":"아님"}">${x.ok?"✓":"✗"}</span> ${esc(opTxt(x.c[0]))} <b>${x.a==null?"데이터 부족":x.a}</b> ${esc(x.c[1])} ${typeof x.c[2]==="number"?"":esc(opTxt(x.c[2]))+" "}<b>${x.b==null?"데이터 부족":x.b}</b></li>`).join("")}
+    return `<div style="margin-top:10px">${rule?sentence(rule,U(s)):`<b>규칙 ${c.rule+1}</b>`}<ul class="ck">${c.conds.map(x=>`<li><span class="${x.ok?"y":"n"}" aria-label="${x.ok?"맞음":"아님"}">${x.ok?"✓":"✗"}</span> ${esc(opTxt(x.c[0],U(s)))} <b>${x.a==null?"데이터 부족":x.a}</b> ${esc(x.c[1])} ${typeof x.c[2]==="number"?"":esc(opTxt(x.c[2],U(s)))+" "}<b>${x.b==null?"데이터 부족":x.b}</b></li>`).join("")}
       ${c.hit?(c.skip?`<li class="err">조건은 맞았지만 주문하지 않음: ${esc(c.skip)}</li>`:""):`<li class="note">조건이 맞지 않아 주문 없음</li>`}</ul></div>`}).join("");
   const res=(r.results||[]).map(x=>{const q=x.request||{};return `<li>${x.ok?(x.dryRun?"모의 ✓":"접수 ✓"):x.already?"건너뜀 ·":"실패 ✗"} ${q.side==="SELL"?"매도":"매수"} ${q.timeInForce==="CLS"?"LOC":"지정가"} ${q.price?usd(q.price):""} × ${q.quantity||""}주${x.ok?"":" — "+esc(x.error)}</li>`}).join("");
   return head+ck+(res?`<div class="res"><b>${r.live?"실제 주문":"모의 주문"}</b><ul class="ck">${res}</ul></div>`:"");
@@ -431,9 +441,9 @@ function renderRuns(){
 // ---------- 편집 ----------
 function opnd(path,t,label){
   const p=parse(t);
-  const opts=`<option value="num"${p.f==="num"?" selected":""}>숫자</option>`+Object.keys(LBL).map(k=>`<option value="${k}"${p.f===k?" selected":""}>${LBL[k]}</option>`).join("");
+  const opts=`<option value="num"${p.f==="num"?" selected":""}>숫자</option>`+Object.keys(LBL).map(k=>`<option value="${k}"${p.f===k?" selected":""}>${lbl(k,U(ED))}</option>`).join("");
   const showN=p.f==="num"||NEEDN[p.f];
-  return `<span class="opnd"><select data-op="${path}" aria-label="${label}">${opts}</select>${showN?`<input type="number" step="any" data-opn="${path}" value="${p.f==="num"?p.n:p.n}" aria-label="${p.f==="num"?label+" 숫자":label+" 기간(일)"}">${p.f!=="num"?'<span class="note">일</span>':""}`:""}</span>`;
+  return `<span class="opnd"><select data-op="${path}" aria-label="${label}">${opts}</select>${showN?`<input type="number" step="any" data-opn="${path}" value="${p.f==="num"?p.n:p.n}" aria-label="${p.f==="num"?label+" 숫자":label+" 기간("+U(ED)+")"}">${p.f!=="num"?`<span class="note">${U(ED)}</span>`:""}`:""}</span>`;
 }
 function seg(path,val,opts,label){return `<span class="seg" role="group" aria-label="${label}">${opts.map(([v,t])=>`<button type="button" data-seg="${path}" data-val="${v}" aria-pressed="${val===v}">${t}</button>`).join("")}</span>`}
 function renderEdit(){
@@ -442,17 +452,18 @@ function renderEdit(){
     <div class="fm">
       <label>이름<input id="eName" value="${esc(s.name)}" maxlength="40"></label>
       <label>종목<select id="eSym">${S.symbols.map(x=>`<option${x===s.symbol?" selected":""}>${esc(x)}</option>`).join("")}</select><span class="hint">종목을 늘리려면 중계 서버 config.json의 symbols에 추가</span></label>
-      <label>실행 시각<input id="eBc" type="number" min="5" max="360" value="${s.beforeClose}"><span class="hint">정규장 마감 몇 분 전 (5~360)</span></label>
+      <label>봉<select id="eIv">${Object.entries(IVN).map(([k,t])=>`<option value="${k}"${k===(s.interval||"1d")?" selected":""}>${t}</option>`).join("")}</select><span class="hint">${U(s)==="봉"?"정규장 동안 봉이 끝날 때마다 실행, 지정가만":"하루 한 번 마감 전에 실행"}</span></label>
+      ${U(s)==="봉"?"":`<label>실행 시각<input id="eBc" type="number" min="5" max="360" value="${s.beforeClose}"><span class="hint">정규장 마감 몇 분 전 (5~360)</span></label>`}
       <label class="wide">메모<textarea id="eMemo" maxlength="500">${esc(s.memo||"")}</textarea></label>
     </div>
-    ${s.rules.map((r,i)=>`<section class="rule" aria-label="규칙 ${i+1}"><header><div>${sentence(r)}</div>${s.rules.length>1?`<button type="button" class="ibtn" data-rdel="${i}" aria-label="규칙 ${i+1} 지우기" title="규칙 지우기">×</button>`:""}</header><div>
+    ${s.rules.map((r,i)=>`<section class="rule" aria-label="규칙 ${i+1}"><header><div>${sentence(r,U(s))}</div>${s.rules.length>1?`<button type="button" class="ibtn" data-rdel="${i}" aria-label="규칙 ${i+1} 지우기" title="규칙 지우기">×</button>`:""}</header><div>
       <span class="k">조건 (모두 맞을 때)</span>
       ${r.if.map((c,j)=>`<div class="crow">${opnd(i+".c"+j+".0",c[0],"조건 "+(j+1)+" 왼쪽 값")}
         <select data-cmp="${i}.${j}" aria-label="조건 ${j+1} 비교">${["<","<=",">",">=","==","!="].map(o=>`<option${o===c[1]?" selected":""}>${esc(o)}</option>`).join("")}</select>
         ${opnd(i+".c"+j+".2",c[2],"조건 "+(j+1)+" 오른쪽 값")}<button type="button" class="ibtn" data-cdel="${i}.${j}" aria-label="조건 ${j+1} 지우기" title="조건 지우기">×</button></div>`).join("")||`<p class="note" style="margin:0 0 6px">조건이 없으면 매번 주문합니다.</p>`}
       <button type="button" class="btn sm" data-cadd="${i}">조건 추가</button>
       <span class="k" style="margin-top:14px">주문</span>
-      <div class="arow">${seg(i+".side",r.side,[["BUY","매수"],["SELL","매도"]],"매수 매도")} ${seg(i+".kind",r.kind,[["LOC","LOC"],["LIMIT","지정가"]],"주문 유형")}</div>
+      <div class="arow">${seg(i+".side",r.side,[["BUY","매수"],["SELL","매도"]],"매수 매도")} ${U(s)==="봉"?'<span class="note">지정가 (다음 봉까지 안 되면 취소)</span>':seg(i+".kind",r.kind,[["LOC","LOC"],["LIMIT","지정가"]],"주문 유형")}</div>
       <div class="arow"><span class="note">가격</span>${opnd(i+".price",r.price,"주문 가격 기준")}<span class="note">에서</span><input type="number" step="0.1" data-pct="${i}" value="${r.pct||0}" style="width:80px" aria-label="가격 가감 %"><span class="note">%</span></div>
       <div class="arow"><span class="note">수량</span>${seg(i+".qt",r.qty==="all"?"all":r.usd!=null?"usd":"qty",[["qty","주"],["usd","달러"]].concat(r.side==="SELL"?[["all","보유 전량"]]:[]),"수량 단위")}
         ${r.qty==="all"?"":`<input type="number" min="1" step="${r.usd!=null?"any":"1"}" data-amt="${i}" value="${r.usd!=null?r.usd:r.qty}" style="width:100px" aria-label="${r.usd!=null?"금액(달러)":"수량(주)"}">`}</div>
@@ -469,8 +480,8 @@ function renderEdit(){
   ${BT?btHtml():""}${TEST?`<div class="box sec" id="testBox"><h3>시험 실행 결과</h3>${runBody(Object.assign({id:s.id},TEST),true)}</div>`:""}`;
 }
 // 서버에 보내는 모양 (켜기·실거래는 목록 스위치로만)
-const strip=s=>({id:s.id,name:s.name,symbol:s.symbol,beforeClose:s.beforeClose,memo:s.memo||"",rules:s.rules});
-function newRule(){return {if:[["rsi(14)","<",30]],side:"BUY",kind:"LOC",price:"price",pct:0,qty:1}}
+const strip=s=>({id:s.id,name:s.name,symbol:s.symbol,interval:s.interval||"1d",beforeClose:s.beforeClose,memo:s.memo||"",rules:s.rules});
+function newRule(){return {if:[["rsi(14)","<",30]],side:"BUY",kind:ED&&U(ED)==="봉"?"LIMIT":"LOC",price:"price",pct:0,qty:1}}
 function readOpnd(path){
   const f=document.querySelector(`[data-op="${path}"]`).value,n=document.querySelector(`[data-opn="${path}"]`);
   if(f==="num")return n&&n.value!==""?+n.value:0;
@@ -487,6 +498,7 @@ function editField(e){
   if(t.id==="eName")ED.name=t.value;
   else if(t.id==="eSym")ED.symbol=t.value;
   else if(t.id==="eBc")ED.beforeClose=+t.value;
+  else if(t.id==="eIv"){ED.interval=t.value;if(t.value!=="1d")ED.rules.forEach(r=>r.kind="LIMIT");return renderEdit()}
   else if(t.id==="eMemo")ED.memo=t.value;
   else if(d.op){if(e.type!=="change")return;
     const f=t.value;setOpnd(d.op,f==="num"?0:NEEDN[f]?f+"("+NEEDN[f]+")":f);renderEdit();const el=document.querySelector(`[data-op="${d.op}"]`);if(el)el.focus();return}
@@ -496,7 +508,7 @@ function editField(e){
   else if(d.amt){const r=ED.rules[+d.amt];if(r.usd!=null)r.usd=+t.value;else r.qty=Math.round(+t.value)}
   else return;
   // 문장 미리보기만 다시 그림 (입력 중 포커스 유지)
-  document.querySelectorAll(".rule").forEach((sec,i)=>{const h=sec.querySelector("header>div");if(h&&ED.rules[i])h.innerHTML=sentence(ED.rules[i])});
+  document.querySelectorAll(".rule").forEach((sec,i)=>{const h=sec.querySelector("header>div");if(h&&ED.rules[i])h.innerHTML=sentence(ED.rules[i],U(ED))});
   const j=$("eJson");if(j&&!j.matches(":focus"))j.value=JSON.stringify(strip(ED),null,2);
 }
 
@@ -521,7 +533,7 @@ document.addEventListener("click",async e=>{
   if(b.classList.contains("tab"))return showTab(d.v);
   if(d.tab)return showTab(d.tab);
   if(b.id==="reload")return load();
-  if(b.id==="add"){ED={id:uid(),name:"새 전략",symbol:S.symbols[0]||"TQQQ",beforeClose:20,memo:"",on:false,live:false,rules:[newRule()]};TEST=null;return renderList()}
+  if(b.id==="add"){ED={id:uid(),name:"새 전략",symbol:S.symbols[0]||"TQQQ",interval:"1d",beforeClose:20,memo:"",on:false,live:false,rules:[newRule()]};TEST=null;return renderList()}
   if(d.edit){ED=JSON.parse(JSON.stringify(S.strategies.find(s=>s.id===d.edit)));TEST=null;BT=null;return renderList()}
   if(d.bt)return backtestRun(S.strategies.find(s=>s.id===d.bt));
   if(d.test)return test(S.strategies.find(s=>s.id===d.test));
