@@ -127,6 +127,37 @@ details.json[open] summary{margin-bottom:8px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--on-ink);padding:10px 16px;border-radius:var(--r);font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .help{font-size:13px;line-height:1.7;color:var(--mut)}
+/* 백테스트 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.kpi{padding:12px 16px;border-left:1px solid var(--line);min-width:0}
+.kpi:first-child{border-left:0}
+.kpi span{display:block;font-size:12px;color:var(--mut)}
+.kpi b{display:block;font-size:20px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi small{font-size:12px;color:var(--mut)}
+.pos{color:var(--up)}.neg{color:var(--dn)}
+.btc{position:relative;margin-top:16px;touch-action:pan-y}
+.btc svg{display:block;width:100%;height:auto;overflow:visible}
+.btc text{font-size:11px;fill:var(--mut);font-variant-numeric:tabular-nums}
+.btc .grid{stroke:var(--line);stroke-width:1}
+.btc .px{fill:none;stroke:var(--faint);stroke-width:2;stroke-linejoin:round}
+.btc .buy{fill:var(--up)}.btc .sell{fill:var(--dn)}
+.btc .tri{stroke:var(--surface);stroke-width:2}
+.btc .ord{fill:none;stroke-width:2}.btc .ord.buy{stroke:var(--up)}.btc .ord.sell{stroke:var(--dn)}
+.btc .xh{stroke:var(--tx);stroke-width:1;stroke-dasharray:3 3;opacity:0}
+.btc.hover .xh{opacity:.5}
+.btc .tip{position:absolute;top:0;left:0;pointer-events:none;background:var(--ink);color:var(--on-ink);font-size:12px;line-height:1.5;padding:6px 10px;border-radius:var(--r);white-space:pre;opacity:0;transform:translate(-50%,-100%);z-index:2}
+.btc.hover .tip{opacity:1}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12px;color:var(--mut)}
+.lgd i{display:inline-block;vertical-align:middle;margin-right:6px}
+.lgd .ln{width:16px;height:2px;background:var(--faint)}
+.lgd .tu{width:0;height:0;border:5px solid transparent;border-bottom:9px solid var(--up);border-top:0}
+.lgd .td{width:0;height:0;border:5px solid transparent;border-top:9px solid var(--dn);border-bottom:0}
+.lgd .oc{width:9px;height:9px;border-radius:50%;border:2px solid var(--mut)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th{font-size:12px;font-weight:600;color:var(--mut);background:var(--subtle)}
+.tbl .l{text-align:left}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.kpi b{font-size:17px}}
 .help code{font-size:12px;background:var(--hover);padding:1px 5px;border-radius:4px;color:var(--tx)}
 @media (prefers-reduced-motion:reduce){.sw i,.sw i::after,.toast{transition:none}}
 @media (max-width:720px){.tabs{top:56px}}
@@ -169,6 +200,15 @@ details.json[open] summary{margin-bottom:8px}
       </div>
       <div class="bar-row"><button type="button" class="btn pri" id="cSave">저장하고 연결 확인</button></div>
     </div>
+    <div class="box sec help"><h3>사용 순서</h3>
+      <ol style="margin:0;padding-left:20px">
+        <li><b>만들기</b>: 전략 탭에서 '새 전략'을 누르거나, 다른 곳의 전략 JSON을 'JSON 가져오기'로 붙여 넣습니다.</li>
+        <li><b>백테스트</b>: '백테스트'를 누르면 최근 약 200거래일 일봉으로 전략을 돌려 손익과 매수·매도 지점을 차트로 보여 줍니다. 주문은 나가지 않습니다.</li>
+        <li><b>지금 시험 실행</b>: 오늘 시세로 조건을 계산해 어떤 주문이 나갈지 보여 줍니다(항상 모의).</li>
+        <li><b>켜기</b>: 실거래는 끈 채로 켜 두면, 매일 마감 전에 모의로 실행되고 '실행 기록'과 백테스트 차트(○)에 남습니다.</li>
+        <li><b>실거래</b>: 며칠 지켜본 뒤 실거래 스위치를 두 번 눌러 켜면 실제 주문이 나갑니다.</li>
+      </ol>
+    </div>
     <div class="box sec help"><h3>전략은 이렇게 동작합니다</h3>
       <p>전략 원본은 비공개 저장소 hAmA-data의 <code>autotrade/strategies.json</code>입니다. 이 페이지에서 저장하면 커밋되고(이력 관리), 라즈베리파이가 곧바로 최신을 받아 적용합니다. 저장소에서 직접 고쳐도 5분 안에 반영됩니다. 파일에 오류가 있으면 파이는 이전 전략을 그대로 씁니다.</p>
       <p>켜 둔 전략은 미국 정규장이 열리는 날, 마감 N분 전에 하루 한 번 실행됩니다. 조건이 모두 맞는 규칙마다 주문 하나가 나갑니다. 서머타임과 조기 폐장은 토스 장 운영 정보로 자동 반영됩니다.</p>
@@ -187,7 +227,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 const usd=x=>"$"+(+x).toLocaleString("en-US",{maximumFractionDigits:2});
 const LT="tqqq-toss-cfg";
 let TS={url:"",key:"",remember:true};try{TS=Object.assign(TS,JSON.parse(localStorage.getItem(LT)||"{}"))}catch(e){}
-let S=null,ED=null,TEST=null,ARM=null,busy=false;   // S 서버 상태, ED 편집 중인 전략, TEST 시험 결과
+let S=null,ED=null,TEST=null,BT=null,ARM=null,busy=false;   // S 서버 상태, ED 편집 중인 전략, TEST 시험 결과, BT 백테스트 결과
 const EXAMPLE={id:"dip",name:"급락하면 사고 10% 오르면 팔기",symbol:"TQQQ",beforeClose:20,memo:"전일 대비 3% 넘게 빠지고 RSI가 낮으면 $500어치 LOC 매수",
   rules:[{if:[["chg","<=",-3],["rsi(14)","<",40]],side:"BUY",kind:"LOC",price:"price",pct:3,usd:500},
          {if:[["pnl",">=",10]],side:"SELL",kind:"LOC",price:"price",pct:0,qty:"all"}]};
@@ -256,7 +296,7 @@ function renderList(){
       <div class="ctl">
         <label class="sw"><input type="checkbox" role="switch" data-on="${s.id}" ${s.on?"checked":""}><i></i>켜기</label>
         <label class="sw live ${ARM===s.id?"arm":""}"><input type="checkbox" role="switch" data-live="${s.id}" ${s.live?"checked":""}><i></i>${ARM===s.id?"한 번 더 누르면 실거래":"실거래"}</label>
-        <span class="acts"><button type="button" class="btn sm" data-test="${s.id}">지금 시험 실행</button><button type="button" class="btn sm" data-edit="${s.id}">편집</button></span>
+        <span class="acts"><button type="button" class="btn sm" data-bt="${s.id}">백테스트</button><button type="button" class="btn sm" data-test="${s.id}">지금 시험 실행</button><button type="button" class="btn sm" data-edit="${s.id}">편집</button></span>
       </div></li>`).join("")}</ul>`
     :`<p class="empty">아직 전략이 없습니다. 새로 만들거나, 다른 곳의 전략 JSON을 붙여 넣어 가져오세요.</p>`}
     ${S.pullError?`<p class="err" style="margin:12px 0 0">파이가 최신 전략을 적용하지 못했습니다: ${esc(S.pullError)}</p>`:""}
@@ -269,7 +309,7 @@ function renderList(){
     <p class="err" id="impErr" role="alert"></p>
     <div class="bar-row" style="margin-top:8px"><button type="button" class="btn pri" id="impGo">가져오기</button><button type="button" class="btn" id="impX">취소</button></div>
   </div>
-  ${TEST&&!ED?`<div class="box sec" id="testBox"><h3>시험 실행 결과 <span class="note">${esc(TEST.name||"")}</span></h3>${runBody(TEST,true)}</div>`:""}`;
+  ${BT&&!ED?btHtml():""}${TEST&&!ED?`<div class="box sec" id="testBox"><h3>시험 실행 결과 <span class="note">${esc(TEST.name||"")}</span></h3>${runBody(TEST,true)}</div>`:""}`;
 }
 function uid(){const L=S?S.strategies:[];let id;do{id="s"+Math.random().toString(36).slice(2,6)}while(L.some(s=>s.id===id));return id}
 // 저장: ① 중계 서버로 검사 → ② hAmA-data에 커밋(sha 충돌 감지) → ③ 파이에 최신 받기 요청. 실패하면 오류 문장을 돌려줌
@@ -299,6 +339,69 @@ async function test(s){
   const b=$("testBox");if(b)b.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
 }
 const paint=()=>{renderList();renderRuns()};
+
+// ---------- 백테스트 ----------
+async function backtestRun(s){
+  BT={name:s.name,id:s.id,pending:true};paint();
+  try{BT=Object.assign(await api("/strategies/backtest",{strategy:s}),{name:s.name,id:s.id})}
+  catch(e){BT={name:s.name,id:s.id,error:e.message}}
+  paint();
+  const b=$("btBox");if(b)b.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+}
+const sgn=v=>(v>0?"+":v<0?"-":"")+usd(Math.abs(v));
+const cls=v=>v>0?"pos":v<0?"neg":"";
+// 자동 실행 기록 중 이 전략이 낸 주문 (모의·실제)
+function runOrders(id){const o=[];(S?S.runs:[]).filter(r=>r.id===id&&r.how==="auto").forEach(r=>(r.orders||[]).forEach(x=>o.push({d:r.day,side:x.side,price:x.price,qty:x.quantity,live:r.live})));return o}
+function btHtml(){
+  const j=BT,h=`<div class="box sec" id="btBox"><h3>백테스트 <span class="note">${esc(j.name||"")}</span></h3>`;
+  if(j.pending)return h+`<p class="note">과거 일봉을 받아 계산하는 중…</p></div>`;
+  if(j.error)return h+`<p class="err">${esc(j.error)}</p></div>`;
+  const m=j.summary,T=j.trades,b=T.filter(t=>t.side==="BUY").length;
+  return h+`<p class="note" style="margin:0 0 12px">${esc(j.symbol)} 일봉 ${j.bars.length}개 (${j.bars[0]?j.bars[0].d:""} ~ ${j.bars.length?j.bars[j.bars.length-1].d:""}). 판단 가격은 그날 종가, LOC는 종가로 체결 여부를 판정했습니다. 수수료·세금·매수 한도는 빼고 계산합니다.</p>
+  <div class="kpis">
+    <div class="kpi"><span>총손익</span><b class="${cls(m.total)}">${sgn(m.total)}</b><small>최대 투입 ${usd(m.peak)} 대비 ${m.ret>0?"+":""}${m.ret}%</small></div>
+    <div class="kpi"><span>실현손익</span><b class="${cls(m.realized)}">${sgn(m.realized)}</b><small>매도 ${usd(m.sold)}</small></div>
+    <div class="kpi"><span>남은 보유</span><b>${m.qty}주</b><small>${m.qty?"평단 "+usd(m.avg)+" · 평가 "+sgn(m.unrealized):"없음"}</small></div>
+    <div class="kpi"><span>체결</span><b>${T.length}회</b><small>매수 ${b} · 매도 ${T.length-b}</small></div>
+  </div>
+  ${btChart(j)}
+  <details style="margin-top:12px"><summary class="note" style="cursor:pointer">체결 내역 표로 보기 (${T.length}건)</summary>
+    ${T.length?`<div style="overflow-x:auto;margin-top:8px"><table class="tbl"><thead><tr><th class="l">날짜</th><th class="l">구분</th><th>가격</th><th>수량</th><th>금액</th><th>규칙</th></tr></thead><tbody>${T.map(t=>`<tr><td class="l">${t.d}</td><td class="l ${t.side==="BUY"?"pos":"neg"}">${t.side==="BUY"?"매수":"매도"}</td><td>${usd(t.price)}</td><td>${t.qty}주</td><td>${usd(t.price*t.qty)}</td><td>${t.rule+1}</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">이 기간에는 체결이 없습니다. 조건을 완화해 보세요.</p>`}
+  </details></div>`;
+}
+function btChart(j){
+  const B=j.bars;if(B.length<2)return "";
+  const box=$("v-list"),W=Math.max(320,Math.min(1200,(box&&box.clientWidth||800)-34)),H=W<500?220:280,L=44,R=10,TP=14,BM=24;
+  const ix={};B.forEach((b,i)=>ix[b.d]=i);
+  const ro=runOrders(j.id).filter(o=>o.d in ix);
+  const ps=B.map(b=>b.c).concat(j.trades.map(t=>t.price),ro.map(o=>o.price));
+  let lo=Math.min(...ps),hi=Math.max(...ps);const pd=(hi-lo)*.06||1;lo-=pd;hi+=pd;
+  const x=i=>L+i*(W-L-R)/(B.length-1),y=v=>TP+(hi-v)*(H-TP-BM)/(hi-lo);
+  const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/4))),step=[1,2,5,10].map(k=>k*st).find(s=>(hi-lo)/s<=5);
+  let g="";for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  let mo="",lastM="";B.forEach((b,i)=>{const m=b.d.slice(0,7);if(m!==lastM){if(lastM&&x(i)>L+20)mo+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${+b.d.slice(5,7)}월</text>`;lastM=m}});
+  const line="M"+B.map((b,i)=>x(i).toFixed(1)+","+y(b.c).toFixed(1)).join("L");
+  const tri=(t)=>{const cx=x(ix[t.d]),cy=y(t.price),u=t.side==="BUY";return `<path class="tri ${u?"buy":"sell"}" d="${u?`M${cx-6},${cy+5}L${cx+6},${cy+5}L${cx},${cy-6}Z`:`M${cx-6},${cy-5}L${cx+6},${cy-5}L${cx},${cy+6}Z`}"/>`};
+  const desc=`${j.symbol} 종가 ${B[0].d}부터 ${B[B.length-1].d}까지, 매수 체결 ${j.trades.filter(t=>t.side==="BUY").length}회, 매도 체결 ${j.trades.filter(t=>t.side==="SELL").length}회`;
+  return `<div class="btc" id="btc" data-w="${W}" data-l="${L}" data-r="${R}"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(desc)}">${g}${mo}<path class="px" d="${line}"/>
+    ${ro.map(o=>`<circle class="ord ${o.side==="BUY"?"buy":"sell"}" cx="${x(ix[o.d])}" cy="${y(o.price)}" r="6"/>`).join("")}${j.trades.map(tri).join("")}
+    <line class="xh" id="btx" x1="0" x2="0" y1="${TP}" y2="${H-BM}"/></svg><div class="tip" id="btt"></div></div>
+  <div class="lgd"><span><i class="ln"></i>종가</span><span><i class="tu"></i>매수 체결</span><span><i class="td"></i>매도 체결</span><span><i class="oc"></i>자동 실행 주문(모의·실제)${ro.length?"":" — 아직 없음"}</span></div>`;
+}
+// 차트 호버: 가장 가까운 날의 종가·체결·주문을 보여 줌 (손가락으로 눌러도 됨)
+function btHover(e){
+  const c=e.target.closest&&e.target.closest("#btc");if(!c||!BT||!BT.bars)return;
+  const r=c.getBoundingClientRect(),W=+c.dataset.w,L=+c.dataset.l,R=+c.dataset.r,B=BT.bars,sc=r.width/W;
+  const i=Math.max(0,Math.min(B.length-1,Math.round(((e.clientX-r.left)/sc-L)/(W-L-R)*(B.length-1)))),b=B[i],px=L+i*(W-L-R)/(B.length-1);
+  const lines=[b.d+"  종가 "+usd(b.c)].concat(BT.trades.filter(t=>t.d===b.d).map(t=>(t.side==="BUY"?"▲ 매수 ":"▼ 매도 ")+t.qty+"주 @ "+usd(t.price)),runOrders(BT.id).filter(o=>o.d===b.d).map(o=>"○ "+(o.live?"실제":"모의")+" 주문 "+(o.side==="BUY"?"매수 ":"매도 ")+o.qty+"주 @ "+usd(o.price)));
+  $("btx").setAttribute("x1",px);$("btx").setAttribute("x2",px);
+  const t=$("btt");t.textContent=lines.join("\n");t.style.left=Math.max(70,Math.min(r.width-70,px*sc))+"px";t.style.top=(e.clientY-r.top-12)+"px";
+  c.classList.add("hover");
+}
+document.addEventListener("pointermove",btHover,{passive:true});
+document.addEventListener("pointerdown",btHover,{passive:true});
+document.addEventListener("pointerleave",()=>{const c=$("btc");if(c)c.classList.remove("hover")});
+document.addEventListener("pointerout",e=>{const c=$("btc");if(c&&e.target.closest&&e.target.closest("#btc")&&!c.contains(e.relatedTarget))c.classList.remove("hover")});
 
 // ---------- 실행 결과 (시험·기록 공용) ----------
 function runBody(r,full){
@@ -360,10 +463,10 @@ function renderEdit(){
       <div class="bar-row" style="margin-top:8px"><button type="button" class="btn sm" id="jApply">이 JSON으로 바꾸기</button><button type="button" class="btn sm" id="jCopy">복사</button></div>
     </details>
     <p class="err" id="eErr" role="alert"></p>
-    <div class="bar-row"><button type="button" class="btn pri" id="eSave">저장</button><button type="button" class="btn" id="eTest">지금 시험 실행</button><button type="button" class="btn" id="eCancel">취소</button>
+    <div class="bar-row"><button type="button" class="btn pri" id="eSave">저장</button><button type="button" class="btn" id="eBt">백테스트</button><button type="button" class="btn" id="eTest">지금 시험 실행</button><button type="button" class="btn" id="eCancel">취소</button>
       ${isNew?"":`<button type="button" class="btn danger ${ARM==="del"?"arm":""}" id="eDel" style="margin-left:auto">${ARM==="del"?"한 번 더 누르면 삭제":"삭제"}</button>`}</div>
   </div>
-  ${TEST?`<div class="box sec" id="testBox"><h3>시험 실행 결과</h3>${runBody(Object.assign({id:s.id},TEST),true)}</div>`:""}`;
+  ${BT?btHtml():""}${TEST?`<div class="box sec" id="testBox"><h3>시험 실행 결과</h3>${runBody(Object.assign({id:s.id},TEST),true)}</div>`:""}`;
 }
 // 서버에 보내는 모양 (켜기·실거래는 목록 스위치로만)
 const strip=s=>({id:s.id,name:s.name,symbol:s.symbol,beforeClose:s.beforeClose,memo:s.memo||"",rules:s.rules});
@@ -419,7 +522,8 @@ document.addEventListener("click",async e=>{
   if(d.tab)return showTab(d.tab);
   if(b.id==="reload")return load();
   if(b.id==="add"){ED={id:uid(),name:"새 전략",symbol:S.symbols[0]||"TQQQ",beforeClose:20,memo:"",on:false,live:false,rules:[newRule()]};TEST=null;return renderList()}
-  if(d.edit){ED=JSON.parse(JSON.stringify(S.strategies.find(s=>s.id===d.edit)));TEST=null;return renderList()}
+  if(d.edit){ED=JSON.parse(JSON.stringify(S.strategies.find(s=>s.id===d.edit)));TEST=null;BT=null;return renderList()}
+  if(d.bt)return backtestRun(S.strategies.find(s=>s.id===d.bt));
   if(d.test)return test(S.strategies.find(s=>s.id===d.test));
   if(b.id==="imp"){$("impBox").hidden=false;$("impTx").focus();return}
   if(b.id==="impX"){$("impBox").hidden=true;return}
@@ -450,7 +554,8 @@ document.addEventListener("click",async e=>{
     catch(err){$("eErr").textContent="JSON을 적용하지 못했습니다: "+err.message}
     return;
   }
-  if(b.id==="eCancel"){ED=null;TEST=null;ARM=null;return renderList()}
+  if(b.id==="eCancel"){ED=null;TEST=null;BT=null;ARM=null;return renderList()}
+  if(b.id==="eBt")return backtestRun(ED);
   if(b.id==="eTest")return test(ED);
   if(b.id==="eSave"){
     const L=S.strategies.filter(s=>s.id!==ED.id),i=S.strategies.findIndex(s=>s.id===ED.id);
