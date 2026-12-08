@@ -224,13 +224,13 @@ const LBL={price:"현재가",prev:"전일 종가",chg:"전일 대비(%)",avg:"�
 const NEEDN={sma:20,rsi:14,high:20,low:20};
 const parse=t=>typeof t==="number"?{f:"num",n:t}:(m=>m?{f:m[1],n:m[2]?+m[2]:null}:{f:"price",n:null})(/^([a-z]+)(?:\((\d+)\))?$/.exec(String(t)));
 const opTxt=t=>{const p=parse(t);return p.f==="num"?String(p.n):p.n!=null?p.n+"일 "+LBL[p.f]:LBL[p.f]||t};
-const qtyTxt=r=>r.qty==="all"?"보유 전량":r.usd!=null?usd(r.usd)+"어치":r.qty+"주";
+const qtyTxt=r=>r.qty==="all"?"보유 전량":r.usd!=null?usd(r.usd)+"어치":esc(r.qty)+"주";
 function sentence(r){
   const c=r.if&&r.if.length?r.if.map(x=>`${esc(opTxt(x[0]))} <span class="op">${esc(x[1])}</span> ${esc(opTxt(x[2]))}`).join(" 그리고 ")+"이면":"매번";
   const pct=+r.pct?(r.pct>0?" +":" ")+r.pct+"%":"";
-  return `<p class="sent"><span class="if">${c}</span> → <span class="${r.side}">${r.kind==="LOC"?"LOC":"지정가"} ${r.side==="BUY"?"매수":"매도"}</span> ${esc(opTxt(r.price||"price"))}${pct}, ${qtyTxt(r)}</p>`;
+  return `<p class="sent"><span class="if">${c}</span> → <span class="${r.side==="SELL"?"SELL":"BUY"}">${r.kind==="LOC"?"LOC":"지정가"} ${r.side==="BUY"?"매수":"매도"}</span> ${esc(opTxt(r.price||"price"))}${pct}, ${qtyTxt(r)}</p>`;
 }
-const when=s=>`${esc(s.symbol)} · 마감 ${s.beforeClose}분 전`;
+const when=s=>`${esc(s.symbol)} · 마감 ${esc(s.beforeClose)}분 전`;
 
 // ---------- 상태 줄 ----------
 function mode(){
@@ -445,7 +445,8 @@ document.addEventListener("click",async e=>{
   if(b.id==="radd"){ED.rules.push(newRule());return renderEdit()}
   if(b.id==="jCopy"){try{await navigator.clipboard.writeText($("eJson").value);toast("JSON을 복사했습니다.")}catch(err){$("eJson").select()}return}
   if(b.id==="jApply"){
-    try{const x=JSON.parse($("eJson").value);if(!Array.isArray(x.rules))throw new Error("rules 배열이 없습니다.");ED=Object.assign({},x,{id:ED.id,on:ED.on,live:ED.live});ED.rules.forEach(r=>{r.if=r.if||[];r.price=r.price||"price";r.kind=r.kind||"LOC"});renderEdit();toast("JSON을 적용했습니다. 저장해야 반영됩니다.")}
+    // 붙여 넣은 JSON은 그대로 그리지 않고 서버 검사를 거친 값만 씀(남의 전략에 HTML이 섞여 있어도 실행되지 않게)
+    try{const x=JSON.parse($("eJson").value);ED=(await api("/strategies/check",{strategies:[Object.assign({},x,{id:ED.id,on:ED.on,live:ED.live})]})).strategies[0];renderEdit();toast("JSON을 적용했습니다. 저장해야 반영됩니다.")}
     catch(err){$("eErr").textContent="JSON을 적용하지 못했습니다: "+err.message}
     return;
   }

@@ -484,7 +484,7 @@ function showTab(v,top){
   window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
   setSync(!ghReady()?"GitHub 연결 설정을 먼저 입력하세요.":E.length?"이 기기의 임시 저장본을 표시 중입니다. 최신 이력은 GitHub에서 불러오세요.":"연결 설정이 되어 있습니다. 불러오기 또는 저장을 누르세요.");
 })();
-// ---------- 토스 자동 주문 (중계 서버 toss-relay 경유) ----------
+// ---------- 토스 자동 주문 (중계 서버 hama-relay 경유) ----------
 const LT="tqqq-toss-cfg",SYM="TQQQ";
 let TS={url:"",key:"",remember:true},tsArm=null,tsBusy=false;
 try{TS=Object.assign(TS,JSON.parse(localStorage.getItem(LT)||"{}"))}catch(e){}
@@ -497,7 +497,7 @@ async function tsFetch(p,opt){
     r=await fetch(TS.url.trim().replace(/\/+$/,"")+p,{method:opt.method||"GET",cache:"no-store",
       headers:Object.assign({"X-Relay-Key":TS.key},opt.body?{"Content-Type":"application/json"}:{}),
       body:opt.body?JSON.stringify(opt.body):undefined});
-  }catch(e){throw new Error("중계 서버에 연결할 수 없습니다. 라즈베리파이가 켜져 있는지(systemctl status toss-relay), 중계 서버 주소가 맞는지 확인하세요.")}
+  }catch(e){throw new Error("중계 서버에 연결할 수 없습니다. 라즈베리파이가 켜져 있는지(systemctl status hama-relay), 중계 서버 주소가 맞는지 확인하세요.")}
   let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error((j&&j.message)||("중계 서버 오류 ("+r.status+")"));
   return j;
