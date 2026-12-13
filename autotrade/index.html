@@ -207,7 +207,7 @@ details.json[open] summary{margin-bottom:8px}
       <p>켜 둔 전략은 미국 정규장이 열리는 날 실행됩니다. <b>일봉</b>은 마감 N분 전에 하루 한 번, <b>5분봉·1분봉</b>은 정규장 동안 봉이 끝날 때마다 실행합니다. 조건이 모두 맞는 규칙마다 주문 하나가 나갑니다. 서머타임과 조기 폐장은 토스 장 운영 정보로 자동 반영됩니다.</p>
       <p>분봉 전략은 주문이 없는 확인을 '실행 기록'에 전략마다 하루 한 줄("n번 확인 · 주문 없음")로 묶어 남기고, 펼치면 마지막 조건 값을 볼 수 있습니다. 계산에는 정규장(9:30~16:00) 봉만 씁니다. 지정가만 쓰고, 다음 봉이 끝날 때까지 체결되지 않으면 자동으로 취소합니다. 같은 방향의 미체결 주문이 남아 있으면 새 주문을 내지 않습니다. 보유 수량·평단·수익률은 계좌 전체가 아니라 <b>그 전략이 낸 주문의 체결만으로</b> 따로 계산합니다(모의 실행은 실제 주문 없이, 분봉은 다음 봉의 시가·고가·저가로, 일봉은 현재가로 바로 체결될 수 있는지로 체결을 판정합니다).</p>
       <p>실제 주문은 <b>중계 서버가 실거래 모드(<code>live: true</code>)이고 전략의 실거래 스위치가 켜져 있을 때만</b> 나갑니다. 그 밖에는 모의 실행으로 기록만 남습니다. 1건 한도와 중복 주문 방지는 TQQQ 주문과 같고, 하루 매수 한도는 자동매매 전용(<code>autoMaxDailyBuyUsd</code>, 기본 $1,000)으로 따로 셉니다. 취소된 주문은 한도에서 빠집니다.</p>
-      <p>쓸 수 있는 값: <code>price</code> 현재가, <code>prev</code> 전일 종가, <code>chg</code> 전일 대비 %(분봉은 직전 봉 대비), <code>avg</code> 평단, <code>qty</code> 보유 수량, <code>pnl</code> 평단 대비 수익률 %, <code>sma(n)</code> n봉 이동평균, <code>rsi(n)</code> n봉 RSI, <code>high(n)</code>·<code>low(n)</code> 최근 n봉 최고·최저 종가(일봉이면 n일). 봉은 <code>"interval": "1d" | "5m" | "1m"</code>. 비교: <code>&lt; &lt;= &gt; &gt;= == !=</code></p>
+      <p>쓸 수 있는 값: <code>price</code> 현재가, <code>prev</code> 전일 종가, <code>chg</code> 전일 대비 %(분봉은 직전 봉 대비), <code>avg</code> 평단, <code>qty</code> 보유 수량, <code>pnl</code> 평단 대비 수익률 %, <code>sma(n)</code> n봉 이동평균, <code>rsi(n)</code> n봉 RSI, <code>high(n)</code>·<code>low(n)</code> 최근 n봉 최고·최저 종가(일봉이면 n일), <code>vol</code> 판단 봉 거래량, <code>vma(n)</code> n봉 평균 거래량, <code>vwap</code> 당일 VWAP, <code>span1</code>·<code>span2</code> 일목균형표 선행스팬1·2(9·26·52), <code>poc(n)</code> 최근 n봉 매물대(거래량이 가장 많은 가격), <code>time</code> 봉 시작 시각(뉴욕, 15:50이면 <code>1550</code>, 분봉 전용). 지정가의 기준 가격에도 이 값들을 쓸 수 있습니다(예: <code>"price": "vwap"</code>). 봉은 <code>"interval": "1d" | "5m" | "1m"</code>. 비교: <code>&lt; &lt;= &gt; &gt;= == !=</code></p>
       <p>JSON 예:</p>
       <textarea class="code" readonly id="example"></textarea>
     </div>
@@ -255,9 +255,9 @@ function b64(s){const by=new TextEncoder().encode(s);let b="";for(let i=0;i<by.l
 const applied=()=>S&&S.sha===GSHA;
 
 // ---------- 규칙을 문장으로 ----------
-const LBL={price:"현재가",prev:"전일 종가",chg:"전일 대비(%)",avg:"평단",qty:"보유 수량",pnl:"수익률(%)",sma:"이동평균",rsi:"RSI",high:"최고 종가",low:"최저 종가"};
-const NEEDN={sma:20,rsi:14,high:20,low:20};
-const parse=t=>typeof t==="number"?{f:"num",n:t}:(m=>m?{f:m[1],n:m[2]?+m[2]:null}:{f:"price",n:null})(/^([a-z]+)(?:\((\d+)\))?$/.exec(String(t)));
+const LBL={price:"현재가",prev:"전일 종가",chg:"전일 대비(%)",avg:"평단",qty:"보유 수량",pnl:"수익률(%)",sma:"이동평균",rsi:"RSI",high:"최고 종가",low:"최저 종가",vol:"거래량",vma:"평균 거래량",vwap:"VWAP",span1:"선행스팬1",span2:"선행스팬2",poc:"매물대(POC)",time:"봉 시각(HHMM)"};
+const NEEDN={sma:20,rsi:14,high:20,low:20,vma:20,poc:78};
+const parse=t=>typeof t==="number"?{f:"num",n:t}:(m=>m?{f:m[1],n:m[2]?+m[2]:null}:{f:"price",n:null})(/^([a-z]+\d?)(?:\((\d+)\))?$/.exec(String(t)));
 const IVN={"1d":"일봉","5m":"5분봉","1m":"1분봉"};
 const U=s=>s&&s.interval&&s.interval!=="1d"?"봉":"일";   // 기간 단위: 일봉은 n일, 분봉은 n봉
 const lbl=(f,u)=>u==="봉"&&f==="prev"?"직전 봉 종가":u==="봉"&&f==="chg"?"직전 봉 대비(%)":LBL[f];
@@ -345,10 +345,12 @@ async function test(s){
 const paint=()=>{renderList();renderRuns()};
 
 // ---------- 백테스트 ----------
-async function backtestRun(s){
-  BT={name:s.name,id:s.id,iv:s.interval||"1d",pending:true};paint();
-  try{BT=Object.assign(await api("/strategies/backtest",{strategy:s}),{name:s.name,id:s.id,iv:s.interval||"1d"})}
-  catch(e){BT={name:s.name,id:s.id,iv:s.interval||"1d",error:e.message}}
+const BTD={"1d":[120,250,500,0],"5m":[5,20,60,120,0],"1m":[2,5,20,0]},BTD0={"1d":250,"5m":20,"1m":5};   // 백테스트 기간(거래일, 0 = 저장된 전부)
+async function backtestRun(s,days){
+  const iv=s.interval||"1d",base={name:s.name,id:s.id,iv,s,days:days==null?BTD0[iv]:days};
+  BT=Object.assign({pending:true},base);paint();
+  try{BT=Object.assign(await api("/strategies/backtest",{strategy:s,days:base.days}),base)}
+  catch(e){BT=Object.assign({error:e.message},base)}
   paint();
   const b=$("btBox");if(b)b.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
 }
@@ -356,9 +358,16 @@ const sgn=v=>(v>0?"+":v<0?"-":"")+usd(Math.abs(v));
 const cls=v=>v>0?"pos":v<0?"neg":"";
 // 자동 실행 기록 중 이 전략이 낸 주문 (모의·실제)
 function runOrders(id){const o=[];(S?S.runs:[]).filter(r=>r.id===id&&r.how==="auto").forEach(r=>(r.orders||[]).forEach(x=>o.push({d:r.bar||r.day,side:x.side,price:x.price,qty:x.quantity,live:r.live})));return o}
+// 기간 선택 + 저장된 캔들 범위 + 과거 데이터 더 받기 (토스는 자주 부르면 막으므로 캔들은 중계 서버에 저장해 두고 씀)
+function btBar(j){
+  const st=j.store,u=j.iv==="1d"?"일봉":"1분봉";
+  return `<div class="bar-row" style="margin:0 0 12px"><label class="note">기간 <select id="btDays" aria-label="백테스트 기간">${BTD[j.iv].map(d=>`<option value="${d}"${d===j.days?" selected":""}>${d?"최근 "+d+"거래일":"저장된 전부"}</option>`).join("")}</select></label>
+    <button type="button" class="btn sm" id="btMore"${j.pending||BT.fetching?" disabled":""}>${BT.fetching?"받는 중…":"과거 "+u+" 더 받기"}</button>
+    <span class="note">${BT.fetchMsg?esc(BT.fetchMsg)+" · ":""}${st?(st.n?`저장된 ${u} ${st.n.toLocaleString()}개 (${esc(st.from)} ~ ${esc(st.to)})`:"저장된 데이터 없음"):""}</span></div>`;
+}
 function btHtml(){
-  const j=BT,h=`<div class="box sec" id="btBox"><h3>백테스트 <span class="note">${esc(j.name||"")}</span></h3>`;
-  if(j.pending)return h+`<p class="note">과거 봉을 받아 계산하는 중…</p></div>`;
+  const j=BT,h=`<div class="box sec" id="btBox"><h3>백테스트 <span class="note">${esc(j.name||"")}</span></h3>${btBar(j)}`;
+  if(j.pending)return h+`<p class="note">저장된 봉으로 계산하는 중…</p></div>`;
   if(j.error)return h+`<p class="err">${esc(j.error)}</p></div>`;
   const m=j.summary,T=j.trades,b=T.filter(t=>t.side==="BUY").length;
   return h+`<p class="note" style="margin:0 0 12px">${esc(j.symbol)} ${IVN[j.iv]} ${j.bars.length}개 (${j.bars[0]?j.bars[0].d:""} ~ ${j.bars.length?j.bars[j.bars.length-1].d:""}). 판단 가격은 봉의 종가, LOC는 그 종가로, 지정가는 다음 봉의 시가·고가·저가로 체결 여부를 판정했습니다. 수수료·세금·매수 한도는 빼고 계산합니다.</p>
@@ -510,6 +519,7 @@ function editField(e){
 document.addEventListener("input",editField);
 document.addEventListener("change",async e=>{
   const t=e.target,d=t.dataset;
+  if(t.id==="btDays"&&BT&&BT.s)return backtestRun(BT.s,+t.value);
   if(!d.on&&!d.live)return ED?editField(e):undefined;
   if(busy){t.checked=!t.checked;return}
   const L=S.strategies.map(s=>Object.assign({},s));
@@ -562,6 +572,12 @@ document.addEventListener("click",async e=>{
   }
   if(b.id==="eCancel"){ED=null;TEST=null;BT=null;ARM=null;return renderList()}
   if(b.id==="eBt")return backtestRun(ED);
+  if(b.id==="btMore"&&BT&&!BT.fetching){
+    BT.fetching=true;BT.fetchMsg="";paint();
+    try{const r=await api("/candles/fetch",{symbol:BT.s.symbol,interval:BT.iv==="1d"?"1d":"1m",pages:50});BT.fetchMsg=r.note||"과거 데이터를 더 받았습니다";BT.store=r}
+    catch(e){BT.fetchMsg=e.message}
+    const msg=BT.fetchMsg;BT.fetching=false;await backtestRun(BT.s,BT.days);if(BT)BT.fetchMsg=msg;return paint();
+  }
   if(b.id==="eTest")return test(ED);
   if(b.id==="eSave"){
     const L=S.strategies.filter(s=>s.id!==ED.id),i=S.strategies.findIndex(s=>s.id===ED.id);
