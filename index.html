@@ -71,7 +71,7 @@
 /* 연결 설정 (GitHub 토큰) */
 .modal{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:16px;background:rgba(1,4,9,.5)}
 .modal.on{display:grid}
-.panel{width:min(440px,100%);background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(1,4,9,.25);overflow:hidden}
+.panel{width:min(440px,100%);background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(1,4,9,.25);max-height:100%;overflow:auto}
 .panel .ttl{margin:0;padding:16px;font-size:14px;font-weight:600;border-bottom:1px solid var(--line)}
 .panel .bd{padding:16px}
 .panel .lede{margin:0 0 16px;font-size:13px;color:var(--mut)}
@@ -84,6 +84,11 @@
 .panel button.pri{background:var(--pri);border-color:rgba(31,35,40,.15);color:var(--on-pri)}
 .panel button.pri:hover{background:var(--pri-h)}
 .panel button.warn{color:var(--up)}
+.panel fieldset{border:0;margin:0 0 16px;padding:0}
+.panel legend{padding:0;font-size:14px;font-weight:600}
+.panel .hint{margin:2px 0 10px;font-size:12px;color:var(--mut)}
+.panel fieldset:first-of-type{padding-bottom:4px;border-bottom:1px solid var(--line)}
+.panel label{font-weight:500}
 .panel .msg{min-height:20px;margin:12px 0 0;font-size:13px}
 .panel .msg.bad{color:var(--up)}
 .panel .note{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:var(--mut)}
@@ -121,18 +126,22 @@
 
 <div class="modal" id="conn" role="dialog" aria-modal="true" aria-labelledby="connT" aria-hidden="true">
   <form class="panel" id="connForm" autocomplete="off">
-    <p class="ttl" id="connT">GitHub 연결</p>
+    <p class="ttl" id="connT">연결 설정</p>
     <div class="bd">
-    <p class="lede">TQQQ와 연간 계획이 비공개 데이터를 읽고 쓰는 데 씁니다.</p>
-    <label>GitHub 사용자명<input id="cOwner" autocapitalize="none" spellcheck="false" required></label>
-    <label>액세스 토큰<input id="cToken" type="password" spellcheck="false"></label>
+    <p class="lede">모든 페이지가 함께 씁니다. 이 기기 브라우저에만 저장됩니다.</p>
+    <fieldset><legend>GitHub</legend><p class="hint">비공개 데이터(hAmA-data)를 읽고 쓸 때</p>
+    <label>사용자명<input id="cOwner" autocapitalize="none" spellcheck="false"></label>
+    <label>액세스 토큰<input id="cToken" type="password" spellcheck="false"></label></fieldset>
+    <fieldset><legend>중계 서버</legend><p class="hint">TQQQ 토스 주문과 자동매매가 라즈베리파이로 보낼 때</p>
+    <label>주소<input id="cUrl" type="url" placeholder="https://….ts.net" autocapitalize="none" spellcheck="false"></label>
+    <label>중계 키<input id="cKey" type="password" spellcheck="false"></label></fieldset>
     <div class="row">
       <button class="pri" type="submit" id="cSave">저장하고 확인</button>
       <button type="button" id="cClear">이 기기에서 지우기</button>
       <button type="button" id="cClose">닫기</button>
     </div>
     <p class="msg" id="cMsg" role="status"></p>
-    <p class="note">비공개 저장소 <b>hAmA-data</b>의 Contents 읽기·쓰기 권한이 있는 토큰을 넣으세요. 접근이 확인되면 저장합니다.<br>토큰은 이 기기 브라우저에만 저장되고, TQQQ와 연간 계획 페이지가 함께 씁니다.</p>
+    <p class="note">GitHub 토큰은 비공개 저장소 <b>hAmA-data</b>의 Contents 읽기·쓰기 권한이 있어야 합니다.<br>중계 서버 주소는 파이에서 <code>tailscale funnel status</code>, 중계 키는 config.json의 relayKey입니다.<br>입력한 묶음만 접속을 확인한 뒤 저장합니다. 비워 둔 칸은 저장된 값을 그대로 씁니다.</p>
     </div>
   </form>
 </div>
@@ -229,7 +238,7 @@
   }catch(e){$("mkt").hidden=true}
 
   // 연결 설정 (GitHub 토큰): hama-gh에 저장하고 TQQQ·연간 계획 설정에도 반영
-  var DATA_REPO="hAmA-data",KEY="hama-gh",TQ="tqqq-gh-cfg",PL="hama-plan-gh";
+  var DATA_REPO="hAmA-data",KEY="hama-gh",TQ="tqqq-gh-cfg",PL="hama-plan-gh",RL="tqqq-toss-cfg"; // RL: 중계 서버(TQQQ·자동매매 공용)
   var conn=$("conn"),cMsg=$("cMsg"),cOwner=$("cOwner"),cToken=$("cToken"),cClear=$("cClear"),armClear=false,lastFocus=null;
   function rd(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return {}}}
   function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
@@ -251,9 +260,10 @@
   function openConn(){
     if(conn.classList.contains("on"))return;
     var c=cfg();lastFocus=document.activeElement;armClear=false;cClear.textContent="이 기기에서 지우기";cClear.classList.remove("warn");
-    cOwner.value=c.owner;cToken.value="";
+    cOwner.value=c.owner;cToken.value="";var rl=rd(RL);$("cUrl").value=rl.url||"";$("cKey").value="";
+    $("cKey").placeholder=rl.key?"저장된 키 사용 중, 바꾸려면 새로 입력":"";
     cToken.placeholder=c.token?"저장된 토큰 사용 중, 바꾸려면 새로 입력":"github_pat_…";
-    say(c.token?"이 기기에 토큰이 저장돼 있어요.":"아직 토큰이 없어요.","");
+    say((c.token?"GitHub 토큰 저장됨":"GitHub 토큰 없음")+", "+(rl.url&&rl.key?"중계 서버 저장됨":"중계 서버 없음")+".","");
     conn.classList.add("on");conn.setAttribute("aria-hidden","false");
     (c.owner?cToken:cOwner).focus();
   }
@@ -271,36 +281,56 @@
   $("cClose").addEventListener("click",closeConn);
   conn.addEventListener("click",function(e){if(e.target===conn)closeConn()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&conn.classList.contains("on"))closeConn()});
-  $("connForm").addEventListener("submit",function(e){
-    e.preventDefault();
-    var owner=cOwner.value.trim(),token=cToken.value.trim()||cfg().token,btnS=$("cSave");
-    if(!owner||!token){say("사용자명과 토큰을 입력하세요.","bad");return}
-    btnS.disabled=true;say("hAmA-data 접근 확인 중...","");
-    fetch("https://api.github.com/repos/"+encodeURIComponent(owner)+"/"+DATA_REPO,{cache:"no-store",
+  function ghCheck(owner,token){
+    return fetch("https://api.github.com/repos/"+encodeURIComponent(owner)+"/"+DATA_REPO,{cache:"no-store",
       headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"}})
     .then(function(r){
-      if(r.status===401)throw new Error("토큰이 올바르지 않거나 만료됐어요. 저장하지 않았어요.");
-      if(r.status===403||r.status===404)throw new Error("hAmA-data 저장소에 접근할 수 없어요. 토큰의 저장소 권한을 확인하세요. 저장하지 않았어요.");
-      if(!r.ok)throw new Error("GitHub 오류 ("+r.status+"). 저장하지 않았어요.");
+      if(r.status===401)throw new Error("토큰이 올바르지 않거나 만료됐어요");
+      if(r.status===403||r.status===404)throw new Error("hAmA-data 저장소에 접근할 수 없어요. 토큰의 저장소 권한을 확인하세요");
+      if(!r.ok)throw new Error("GitHub 오류 ("+r.status+")");
       wr(KEY,{owner:owner,token:token});
-      var t=rd(TQ);                                   // TQQQ: 토큰 갱신, 처음이면 hAmA-data로 설정
-      if(!t.repo){t.repo=DATA_REPO;t.branch=t.branch||"main";t.path="tqqq/history.json"}
-      if(!t.owner)t.owner=owner;
-      if(t.remember!==false){t.token=token;if(t.remember===undefined)t.remember=true}
-      wr(TQ,t);
-      try{localStorage.removeItem(PL)}catch(x){}      // 연간 계획은 hama-gh를 먼저 읽음
-      cToken.value="";cToken.placeholder="저장된 토큰 사용 중, 바꾸려면 새로 입력";
-      say("연결됐어요. TQQQ와 연간 계획에서 이 토큰을 써요.","ok");paintKey();loadDash();
-    })
-    .catch(function(err){say(err.message||"네트워크 오류로 확인하지 못했어요.","bad")})
-    .then(function(){btnS.disabled=false});
+      var t=rd(TQ);if(t.token){t.token="";wr(TQ,t)}    // 예전 TQQQ 전용 토큰은 정리(공용 hama-gh만 씀)
+      try{localStorage.removeItem(PL)}catch(x){}
+      return "GitHub 연결됨";
+    },function(){throw new Error("GitHub에 접속하지 못했어요")});
+  }
+  function relayCheck(url,key){
+    url=url.replace(/\/+$/,"");
+    return fetch(url+"/status",{cache:"no-store",headers:{"X-Relay-Key":key}})
+    .then(function(r){
+      if(r.status===401||r.status===403)throw new Error("중계 키가 맞지 않아요");
+      if(!r.ok)throw new Error("중계 서버 오류 ("+r.status+")");
+      return r.json();
+    },function(){throw new Error("중계 서버에 접속하지 못했어요. 주소와 파이 전원을 확인하세요")})
+    .then(function(j){var o=rd(RL);o.url=url;o.key=key;delete o.remember;wr(RL,o);return "중계 서버 연결됨 ("+(j.live?"실거래 모드":"모의 실행 모드")+")"});
+  }
+  $("connForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var c=cfg(),rl=rd(RL),owner=cOwner.value.trim(),token=cToken.value.trim()||c.token,
+        url=$("cUrl").value.trim(),key=$("cKey").value.trim()||rl.key||"",btnS=$("cSave"),jobs=[];
+    if(!owner&&!cToken.value.trim()&&!url&&!$("cKey").value.trim()){say("GitHub 사용자명·토큰 또는 중계 서버 주소·키를 입력하세요.","bad");return}
+    // 바뀌지 않은 묶음도 다시 확인해 결과를 보여 줌
+    if(owner&&token)jobs.push(ghCheck(owner,token).catch(function(err){return "✕ "+err.message+". 저장하지 않았어요"}));
+    else if(owner||cToken.value.trim())jobs.push(Promise.resolve("✕ GitHub는 사용자명과 토큰이 모두 필요해요"));
+    if(url&&key)jobs.push(relayCheck(url,key).catch(function(err){return "✕ "+err.message+". 저장하지 않았어요"}));
+    else if(url||$("cKey").value.trim())jobs.push(Promise.resolve("✕ 중계 서버는 주소와 키가 모두 필요해요"));
+    btnS.disabled=true;say("접속 확인 중...","");
+    Promise.all(jobs).then(function(m){
+      var bad=m.some(function(x){return x.charAt(0)==="✕"});
+      cToken.value="";$("cKey").value="";
+      cToken.placeholder=cfg().token?"저장된 토큰 사용 중, 바꾸려면 새로 입력":"github_pat_…";
+      $("cKey").placeholder=rd(RL).key?"저장된 키 사용 중, 바꾸려면 새로 입력":"";
+      say(m.join(" · "),bad?"bad":"ok");paintKey();loadDash();
+    }).then(function(){btnS.disabled=false});
   });
   cClear.addEventListener("click",function(){
-    if(!armClear){armClear=true;cClear.textContent="한 번 더 누르면 지워져요";cClear.classList.add("warn");return}
+    if(!armClear){armClear=true;cClear.textContent="한 번 더 누르면 모두 지워져요";cClear.classList.add("warn");return}
     try{localStorage.removeItem(KEY);localStorage.removeItem(PL)}catch(e){}
     var t=rd(TQ);if(t.token){t.token="";wr(TQ,t)}
+    var o=rd(RL);if(o.key||o.url){o.key="";o.url="";wr(RL,o)}
     armClear=false;cClear.textContent="이 기기에서 지우기";cClear.classList.remove("warn");
-    say("이 기기에서 토큰을 지웠어요.","ok");paintKey();loadDash();
+    cOwner.value="";$("cUrl").value="";
+    say("이 기기에서 GitHub 토큰과 중계 서버 설정을 지웠어요.","ok");paintKey();loadDash();
   });
   /* ---------- 대시보드: hAmA-data에서 TQQQ·연간 계획 요약 ---------- */
   var usd=function(n){return (n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};

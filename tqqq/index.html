@@ -258,26 +258,9 @@ td button{width:100%}
 
 <section class="card" id="s-conn">
 <h2>연결 설정</h2>
-<details id="ghcfg"><summary>GitHub (이력 저장)</summary>
-<div class="grid" style="margin-top:12px">
-<label>소유자 (사용자명)<input type="text" id="ghOwner" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-<label>저장소 이름<input type="text" id="ghRepo" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-<label>브랜치<input type="text" id="ghBranch" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-<label>파일 경로<input type="text" id="ghPath" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-<label>액세스 토큰<input type="password" id="ghToken" autocomplete="off"></label>
-<label class="chk"><input type="checkbox" id="ghRem"> 이 기기에 토큰 저장</label>
-</div>
-<p class="note">이력은 위 저장소의 지정한 파일(JSON)에 커밋으로 저장됩니다. 공개 저장소에 저장하면 이력이 누구에게나 보이므로, 이력 전용 비공개(private) 저장소를 따로 만드는 것을 권장합니다. 토큰은 GitHub의 Settings → Developer settings → Fine-grained tokens에서 그 저장소 하나만 선택하고 Contents 권한을 Read and write로 발급하세요. 토큰은 이 기기 브라우저에만 저장되고 저장소에는 올라가지 않습니다. 공용 기기에서는 “이 기기에 토큰 저장”을 끄세요.</p>
-</details>
-<details id="tscfg"><summary>토스 자동 주문</summary>
-<div class="grid" style="margin-top:12px">
-<label>중계 서버 주소<input type="text" id="tsUrl" placeholder="https://….ts.net" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-<label>중계 키<input type="password" id="tsKey" autocomplete="off"></label>
-<label class="chk"><input type="checkbox" id="tsRem"> 이 기기에 키 저장</label>
-</div>
-<div class="row"><button id="tsCheck">연결 확인</button><button id="tsSync">토스 체결 불러오기</button></div>
-<p class="note">주문은 라즈베리파이의 중계 서버를 거쳐 나갑니다.<br>· 주소: 파이에서 <code>tailscale funnel status</code><br>· 중계 키: config.json의 relayKey<br>· 사이트를 열면 토스 체결 중 기록에 없는 것만 자동으로 추가·저장합니다.</p>
-</details>
+<p class="note" style="margin:0">GitHub 토큰과 중계 서버는 모든 페이지가 함께 쓰는 <a href="../#connect">연결 설정</a>에서 정합니다. 이력은 hAmA-data의 <code>tqqq/history.json</code>에 저장됩니다.</p>
+<div class="row"><button id="tsCheck">토스 연결 확인</button><button id="tsSync">토스 체결 불러오기</button></div>
+<p class="note">사이트를 열면 토스 체결 중 기록에 없는 것만 자동으로 추가·저장합니다.</p>
 <p class="note" id="tstat2" style="margin:10px 0 0"></p>
 </section>
 
@@ -312,9 +295,8 @@ const today=()=>new Date().toLocaleDateString("sv-SE");
 const SIDE={buy:"매수",reserve:"예비금 매수",sell:"매도"};
 function load(){ids.forEach(i=>$(i).value=S[i]);$("m01").checked=!!S.m01;$("re").checked=!!S.re}
 const LC="tqqq-gh-cfg";
-let GH={owner:"",repo:"hAmA-data",branch:"main",path:"tqqq/history.json",token:"",remember:true};
+const GH={owner:"",repo:"hAmA-data",branch:"main",path:"tqqq/history.json",token:""};
 let lastSha=null,dirty=false,force=false,armLoad=false,busy=false,lastMsg="",lastBad=false;
-try{GH=Object.assign(GH,JSON.parse(localStorage.getItem(LC)||"{}"))}catch(e){}
 function paint(t,bad){document.querySelectorAll(".gst").forEach(el=>{el.textContent=t;el.style.color=bad?"var(--buy)":""})}
 function setSync(t,bad){lastMsg=t;lastBad=!!bad;paint(t,bad)}
 function updStatus(){dirty?paint("저장되지 않은 변경이 있습니다. GitHub에 저장하세요.",false):paint(lastMsg,lastBad)}
@@ -338,7 +320,7 @@ function errMsg(r){
 }
 function b64enc(s){const by=new TextEncoder().encode(s);let b="";by.forEach(c=>b+=String.fromCharCode(c));return btoa(b)}
 function b64dec(s){const b=atob(s.replace(/\s/g,""));const by=new Uint8Array(b.length);for(let i=0;i<b.length;i++)by[i]=b.charCodeAt(i);return new TextDecoder().decode(by)}
-function needCfg(){setSync("먼저 GitHub 연결 설정(소유자, 저장소, 토큰)을 입력하세요.",true);showTab("cfg");$("ghcfg").open=true}
+function needCfg(){setSync("먼저 연결 설정에서 GitHub 토큰을 넣으세요.",true);showTab("cfg")}
 async function ghLoad(){
   if(busy)return;
   if(!ghReady()){needCfg();return}
@@ -472,25 +454,20 @@ function showTab(v,top){
   try{localStorage.removeItem("tqqq-fold")}catch(e){}
 })();
 (function initGH(){
-  try{const m=JSON.parse(localStorage.getItem("hama-gh")||"{}")||{};if(!GH.token&&m.token)GH.token=m.token;if(!GH.owner&&m.owner)GH.owner=m.owner}catch(e){} // 메인 '연결 설정'
+  try{const r=k=>JSON.parse(localStorage.getItem(k)||"{}")||{},m=r("hama-gh"),o=r(LC);GH.owner=m.owner||o.owner||"";GH.token=m.token||o.token||""}catch(e){} // 메인 '연결 설정'(공용)
   if(!GH.owner&&/\.github\.io$/.test(location.hostname))GH.owner=location.hostname.split(".")[0];
-  $("ghOwner").value=GH.owner;$("ghRepo").value=GH.repo;$("ghBranch").value=GH.branch;$("ghPath").value=GH.path;$("ghToken").value=GH.token;$("ghRem").checked=GH.remember!==false;
-  const map={ghOwner:"owner",ghRepo:"repo",ghBranch:"branch",ghPath:"path",ghToken:"token"};
-  function persist(){const c=Object.assign({},GH);if(!GH.remember)c.token="";try{localStorage.setItem(LC,JSON.stringify(c))}catch(e){}}
-  Object.keys(map).forEach(id=>$(id).addEventListener("input",()=>{GH[map[id]]=$(id).value.trim();lastSha=null;force=false;persist()}));
-  $("ghRem").addEventListener("change",()=>{GH.remember=$("ghRem").checked;persist()});
   document.querySelectorAll(".ghsave").forEach(b=>b.addEventListener("click",ghSave));
   document.querySelectorAll(".ghload").forEach(b=>b.addEventListener("click",ghLoad));
   window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
-  setSync(!ghReady()?"GitHub 연결 설정을 먼저 입력하세요.":E.length?"이 기기의 임시 저장본을 표시 중입니다. 최신 이력은 GitHub에서 불러오세요.":"연결 설정이 되어 있습니다. 불러오기 또는 저장을 누르세요.");
+  setSync(!ghReady()?"연결 설정에서 GitHub 토큰을 먼저 넣으세요.":E.length?"이 기기의 임시 저장본을 표시 중입니다. 최신 이력은 GitHub에서 불러오세요.":"연결 설정이 되어 있습니다. 불러오기 또는 저장을 누르세요.");
 })();
 // ---------- 토스 자동 주문 (중계 서버 hama-relay 경유) ----------
 const LT="tqqq-toss-cfg",SYM="TQQQ";
-let TS={url:"",key:"",remember:true},tsArm=null,tsBusy=false;
+let TS={url:"",key:""},tsArm=null,tsBusy=false; // 메인 '연결 설정'이 저장(자동매매와 공용)
 try{TS=Object.assign(TS,JSON.parse(localStorage.getItem(LT)||"{}"))}catch(e){}
 function tsReady(){return !!(TS.url&&TS.key)}
 function tsStat(t,bad){["tstat","tstat2"].forEach(id=>{const el=$(id);el.textContent=t;el.style.color=bad?"var(--buy)":""})}
-function tsNeedCfg(){tsStat("먼저 토스 자동 주문 연결 설정(중계 서버 주소, 중계 키)을 입력하세요.",true);showTab("cfg");$("tscfg").open=true;$("tstat2").textContent=$("tstat").textContent}
+function tsNeedCfg(){tsStat("먼저 연결 설정에서 중계 서버 주소와 키를 넣으세요.",true);showTab("cfg")}
 async function tsFetch(p,opt){
   opt=opt||{};let r;
   try{
@@ -591,11 +568,6 @@ async function tsSync(auto){
   finally{tsBusy=false}
 }
 (function initToss(){
-  $("tsUrl").value=TS.url;$("tsKey").value=TS.key;$("tsRem").checked=TS.remember!==false;
-  function persist(){const c=Object.assign({},TS);if(!TS.remember)c.key="";try{localStorage.setItem(LT,JSON.stringify(c))}catch(e){}}
-  $("tsUrl").addEventListener("input",()=>{TS.url=$("tsUrl").value.trim();persist()});
-  $("tsKey").addEventListener("input",()=>{TS.key=$("tsKey").value.trim();persist()});
-  $("tsRem").addEventListener("change",()=>{TS.remember=$("tsRem").checked;persist()});
   $("tsCheck").addEventListener("click",tsCheck);
   $("tsSync").addEventListener("click",()=>tsSync(false));
   $("tsSend").addEventListener("click",()=>tsSend(todayTs(),tsOut));

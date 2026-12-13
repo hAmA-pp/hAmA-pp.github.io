@@ -39,7 +39,7 @@ main{max-width:1280px;margin:0 auto;padding:24px 24px 48px}
 .empty{padding:20px 0;text-align:center;color:var(--mut);font-size:13px}
 .num{font-variant-numeric:tabular-nums}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:5px 16px;min-height:32px;line-height:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--subtle);color:var(--tx);font-size:14px;font-weight:500}
-.btn:hover{background:var(--hover)}
+.btn:hover{background:var(--hover);text-decoration:none}
 .btn.pri{background:var(--pri);border-color:rgba(31,35,40,.15);color:var(--on-pri)}
 .btn.pri:hover{background:var(--pri-h)}
 .btn.sm{padding:3px 12px;min-height:28px;font-size:12px}
@@ -186,21 +186,14 @@ details.json[open] summary{margin-bottom:8px}
 <nav class="tabs" aria-label="자동매매 메뉴"><div class="in"><div class="tablist" role="tablist">
   <button class="tab" role="tab" data-v="list" aria-selected="true">전략</button>
   <button class="tab" role="tab" data-v="runs" aria-selected="false">실행 기록</button>
-  <button class="tab" role="tab" data-v="cfg" aria-selected="false">연결 설정</button>
+  <button class="tab" role="tab" data-v="cfg" aria-selected="false">도움말</button>
 </div></div></nav>
 
 <main>
   <section class="view on" id="v-list"></section>
   <section class="view" id="v-runs"></section>
   <section class="view" id="v-cfg">
-    <div class="box"><h3>중계 서버 연결</h3>
-      <div class="fm">
-        <label class="wide">중계 서버 주소<input id="cUrl" type="url" autocomplete="off" placeholder="https://….ts.net"></label>
-        <label class="wide">중계 키<input id="cKey" type="password" autocomplete="off"><span class="hint">TQQQ 무한매수 페이지의 토스 연결 설정과 같은 값을 씁니다(이 기기에만 저장).</span></label>
-      </div>
-      <div class="bar-row"><button type="button" class="btn pri" id="cSave">저장하고 연결 확인</button></div>
-    </div>
-    <div class="box sec help"><h3>사용 순서</h3>
+    <div class="box help"><h3>사용 순서</h3>
       <ol style="margin:0;padding-left:20px">
         <li><b>만들기</b>: 전략 탭에서 '새 전략'을 누르거나, 다른 곳의 전략 JSON을 'JSON 가져오기'로 붙여 넣습니다.</li>
         <li><b>백테스트</b>: '백테스트'를 누르면 최근 봉(일봉 약 200일, 5분봉 약 4거래일, 1분봉 약 2거래일, 정규장만)으로 전략을 돌려 손익과 매수·매도 지점을 차트로 보여 줍니다. 주문은 나가지 않습니다.</li>
@@ -227,7 +220,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const usd=x=>"$"+(+x).toLocaleString("en-US",{maximumFractionDigits:2});
 const LT="tqqq-toss-cfg";
-let TS={url:"",key:"",remember:true};try{TS=Object.assign(TS,JSON.parse(localStorage.getItem(LT)||"{}"))}catch(e){}
+let TS={url:"",key:""}; // 메인 '연결 설정'이 저장(TQQQ와 공용)
+try{TS=Object.assign(TS,JSON.parse(localStorage.getItem(LT)||"{}"))}catch(e){}
 let S=null,ED=null,TEST=null,BT=null,ARM=null,busy=false;   // S 서버 상태, ED 편집 중인 전략, TEST 시험 결과, BT 백테스트 결과
 const EXAMPLE={id:"dip",name:"급락하면 사고 10% 오르면 팔기",symbol:"TQQQ",beforeClose:20,memo:"전일 대비 3% 넘게 빠지고 RSI가 낮으면 $500어치 LOC 매수",
   rules:[{if:[["chg","<=",-3],["rsi(14)","<",40]],side:"BUY",kind:"LOC",price:"price",pct:3,usd:500},
@@ -236,7 +230,7 @@ $("example").value=JSON.stringify(EXAMPLE,null,2);
 
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),3000)}
 async function api(p,body){
-  if(!TS.url||!TS.key)throw new Error("연결 설정에 중계 서버 주소와 키를 입력하세요.");
+  if(!TS.url||!TS.key)throw new Error("연결 설정에서 중계 서버 주소와 키를 넣으세요.");
   let r;
   try{r=await fetch(TS.url.trim().replace(/\/+$/,"")+p,{method:body?"POST":"GET",cache:"no-store",
     headers:Object.assign({"X-Relay-Key":TS.key},body?{"Content-Type":"application/json"}:{}),body:body?JSON.stringify(body):undefined})}
@@ -297,7 +291,7 @@ function mode(){
 function renderList(){
   const v=$("v-list");
   if(ED)return renderEdit();
-  if(!S){v.innerHTML=`<div class="box"><p class="empty" id="lerr">${esc(renderList.err||"불러오는 중…")}</p>${renderList.err?'<div class="bar-row" style="justify-content:center"><button type="button" class="btn" data-tab="cfg">연결 설정 열기</button></div>':""}</div>`;return}
+  if(!S){v.innerHTML=`<div class="box"><p class="empty" id="lerr">${esc(renderList.err||"불러오는 중…")}</p>${renderList.err?'<div class="bar-row" style="justify-content:center"><a class="btn" href="../#connect">연결 설정 열기</a></div>':""}</div>`;return}
   const L=S.strategies;
   v.innerHTML=`<div class="box"><h3><span>전략 <span class="Counter">${L.length}</span></span>
     <span style="display:flex;gap:8px"><button type="button" class="btn sm" id="imp">JSON 가져오기</button><button type="button" class="btn sm pri" id="add">새 전략</button></span></h3>
@@ -588,13 +582,6 @@ function showTab(v){
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
 }
 
-// ---------- 연결 ----------
-$("cUrl").value=TS.url||"";$("cKey").value=TS.key||"";
-$("cSave").addEventListener("click",()=>{
-  TS.url=$("cUrl").value.trim();TS.key=$("cKey").value.trim();
-  try{localStorage.setItem(LT,JSON.stringify(TS))}catch(e){}
-  load().then(()=>{if(S){toast("연결됐습니다.");showTab("list")}});
-});
 async function load(quiet){
   try{
     const [j,g]=await Promise.all([api("/strategies"),quiet&&S?null:ghGet(PATH)]);
@@ -605,7 +592,6 @@ async function load(quiet){
   catch(e){if(!quiet){S=null;renderList.err=e.message;$("mode").textContent="연결 안 됨: "+e.message}}
   mode();if(!S)$("mode").textContent="연결 안 됨: "+renderList.err;
   if(!quiet||!ED)renderList();renderRuns();
-  if(!S&&(!TS.url||!TS.key))showTab("cfg");
 }
 load();
 </script>
