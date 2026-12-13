@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../common/base.css?v=7">
-<link rel="stylesheet" href="../common/nav.css?v=11">
+<link rel="stylesheet" href="../common/nav.css?v=12">
 <style>
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
@@ -248,7 +248,7 @@ details.tbl table{margin-top:8px}
 </style>
 </head>
 <body>
-<script src="../common/nav.js?v=11"></script>
+<script src="../common/nav.js?v=12"></script>
 
 <header class="page-head band"><div class="in">
   <h1>연간 계획</h1>
@@ -755,24 +755,12 @@ function ghCfg(){
 const apiUrl=p=>"https://api.github.com/repos/"+encodeURIComponent(GHC.owner)+"/"+REPO+"/contents/"+p;
 const ghHd=()=>({Accept:"application/vnd.github+json",Authorization:"Bearer "+GHC.token,"X-GitHub-Api-Version":"2022-11-28"});
 function gate(msg){
-  const c=ghCfg();
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-home"));
   $("v-home").innerHTML=`<h2>PRIVATE</h2><p class="lead">비공개 저장소 연결이 필요해요</p>
   <div class="box" style="max-width:520px">
     <p class="note" style="margin-top:0">${esc(msg)}</p>
-    <form id="ghForm" style="display:grid;gap:10px">
-      <input class="memo" id="gOwner" placeholder="GitHub 사용자명" value="${esc(c.owner)}" autocapitalize="none" spellcheck="false" required>
-      <input class="memo" id="gToken" type="password" placeholder="액세스 토큰 (${REPO} 저장소 Contents 읽기 권한)" autocomplete="off" required>
-      <button class="btn pri" type="submit">불러오기</button>
-    </form>
-    <p class="note" style="margin:14px 0 0">메인 페이지 오른쪽 위 열쇠 아이콘(<a href="../#connect">연결 설정</a>)에서 저장하면 TQQQ와 연간 계획이 같이 써요.</p>
+    <a class="btn pri" href="../#connect">연결 설정 열기</a>
   </div>`;
-  $("ghForm").addEventListener("submit",e=>{
-    e.preventDefault();
-    const n={owner:$("gOwner").value.trim(),token:$("gToken").value.trim()};
-    try{localStorage.setItem("hama-gh",JSON.stringify(n))}catch(x){}
-    load(n);
-  });
 }
 function paintYears(){
   $("years").innerHTML=YEARS.map(y=>`<button type="button" class="ychip" data-year="${y}" aria-pressed="${y===YEAR&&!CREATE}">${y}</button>`).join("")

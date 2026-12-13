@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../common/base.css?v=7">
-<link rel="stylesheet" href="../common/nav.css?v=11">
+<link rel="stylesheet" href="../common/nav.css?v=12">
 <style>
 body{font-variant-numeric:tabular-nums}
 code{font-size:12px;padding:2px 5px;background:var(--hover);border-radius:var(--r)}
@@ -148,7 +148,7 @@ td button{width:100%}
 </style>
 </head>
 <body>
-<script src="../common/nav.js?v=11"></script>
+<script src="../common/nav.js?v=12"></script>
 
 <header class="page-head"><div class="in">
   <h1>TQQQ 무한매수</h1>
@@ -167,7 +167,7 @@ td button{width:100%}
 <div class="view on" id="v-order" role="tabpanel">
 <div class="card" id="gh">
 <h2>주문 전송 · 이력 저장</h2>
-<div class="row" style="margin-top:0"><button class="pri" id="tsSend">토스로 오늘 주문 전송</button><button class="ghsave">저장</button><button class="ghload">불러오기</button></div>
+<div class="row" style="margin-top:0"><button class="pri" id="tsSend">토스로 오늘 주문 전송</button><button class="ghsave">저장</button><button class="ghload">불러오기</button><button id="tsCheck">토스 연결 확인</button><button id="tsSync">토스 체결 불러오기</button></div>
 <p class="note" id="tsRes" style="white-space:pre-line;margin:10px 0 0"></p>
 <p class="note gst" id="sync" style="margin:6px 0 0"></p>
 <p class="note" id="tstat" style="margin:6px 0 0"></p>
@@ -256,14 +256,6 @@ td button{width:100%}
 <p class="note">총 투자 총액은 처음 시작할 때의 금액입니다. 체결 기록을 입력하면 이후의 잔금, 평단, 수량, 예비금 잔액은 자동 계산됩니다.</p>
 </section>
 
-<section class="card" id="s-conn">
-<h2>연결 설정</h2>
-<p class="note" style="margin:0">GitHub 토큰과 중계 서버는 모든 페이지가 함께 쓰는 <a href="../#connect">연결 설정</a>에서 정합니다. 이력은 hAmA-data의 <code>tqqq/history.json</code>에 저장됩니다.</p>
-<div class="row"><button id="tsCheck">토스 연결 확인</button><button id="tsSync">토스 체결 불러오기</button></div>
-<p class="note">사이트를 열면 토스 체결 중 기록에 없는 것만 자동으로 추가·저장합니다.</p>
-<p class="note" id="tstat2" style="margin:10px 0 0"></p>
-</section>
-
 <section class="card">
 <h2>계산 공식과 확인할 점</h2>
 <p class="note">1회 매수금 = 잔금 ÷ (분할 수 − T)<br>
@@ -320,7 +312,7 @@ function errMsg(r){
 }
 function b64enc(s){const by=new TextEncoder().encode(s);let b="";by.forEach(c=>b+=String.fromCharCode(c));return btoa(b)}
 function b64dec(s){const b=atob(s.replace(/\s/g,""));const by=new Uint8Array(b.length);for(let i=0;i<b.length;i++)by[i]=b.charCodeAt(i);return new TextDecoder().decode(by)}
-function needCfg(){setSync("먼저 연결 설정에서 GitHub 토큰을 넣으세요.",true);showTab("cfg")}
+function needCfg(){setSync("먼저 오른쪽 위 열쇠 아이콘(연결 설정)에서 GitHub 토큰을 넣으세요.",true)}
 async function ghLoad(){
   if(busy)return;
   if(!ghReady()){needCfg();return}
@@ -459,15 +451,15 @@ function showTab(v,top){
   document.querySelectorAll(".ghsave").forEach(b=>b.addEventListener("click",ghSave));
   document.querySelectorAll(".ghload").forEach(b=>b.addEventListener("click",ghLoad));
   window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
-  setSync(!ghReady()?"연결 설정에서 GitHub 토큰을 먼저 넣으세요.":E.length?"이 기기의 임시 저장본을 표시 중입니다. 최신 이력은 GitHub에서 불러오세요.":"연결 설정이 되어 있습니다. 불러오기 또는 저장을 누르세요.");
+  setSync(!ghReady()?"오른쪽 위 열쇠 아이콘(연결 설정)에서 GitHub 토큰을 먼저 넣으세요.":E.length?"이 기기의 임시 저장본을 표시 중입니다. 최신 이력은 GitHub에서 불러오세요.":"연결 설정이 되어 있습니다. 불러오기 또는 저장을 누르세요.");
 })();
 // ---------- 토스 자동 주문 (중계 서버 hama-relay 경유) ----------
 const LT="tqqq-toss-cfg",SYM="TQQQ";
 let TS={url:"",key:""},tsArm=null,tsBusy=false; // 메인 '연결 설정'이 저장(자동매매와 공용)
 try{TS=Object.assign(TS,JSON.parse(localStorage.getItem(LT)||"{}"))}catch(e){}
 function tsReady(){return !!(TS.url&&TS.key)}
-function tsStat(t,bad){["tstat","tstat2"].forEach(id=>{const el=$(id);el.textContent=t;el.style.color=bad?"var(--buy)":""})}
-function tsNeedCfg(){tsStat("먼저 연결 설정에서 중계 서버 주소와 키를 넣으세요.",true);showTab("cfg")}
+function tsStat(t,bad){const el=$("tstat");el.textContent=t;el.style.color=bad?"var(--buy)":""}
+function tsNeedCfg(){tsStat("먼저 오른쪽 위 열쇠 아이콘(연결 설정)에서 중계 서버 주소와 키를 넣으세요.",true)}
 async function tsFetch(p,opt){
   opt=opt||{};let r;
   try{

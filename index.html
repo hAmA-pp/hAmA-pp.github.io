@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="common/base.css?v=7">
-<link rel="stylesheet" href="common/nav.css?v=11">
+<link rel="stylesheet" href="common/nav.css?v=12">
 <style>
 /* 대시보드: 왼쪽 열(오늘·소개) + 오른쪽 넓은 열(도구 요약). 모바일은 한 열 */
 .dash{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:296px minmax(0,1fr);grid-template-areas:"today main" "about main";grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}
@@ -74,7 +74,6 @@
 .panel{width:min(440px,100%);background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(1,4,9,.25);max-height:100%;overflow:auto}
 .panel .ttl{margin:0;padding:16px;font-size:14px;font-weight:600;border-bottom:1px solid var(--line)}
 .panel .bd{padding:16px}
-.panel .lede{margin:0 0 16px;font-size:13px;color:var(--mut)}
 .panel label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}
 .panel input{display:block;width:100%;margin-top:6px;padding:5px 12px;min-height:32px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--tx);font:inherit;font-size:16px;font-weight:400}
 .panel input:focus{outline:none;border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
@@ -85,13 +84,12 @@
 .panel button.pri:hover{background:var(--pri-h)}
 .panel button.warn{color:var(--up)}
 .panel fieldset{border:0;margin:0 0 16px;padding:0}
-.panel legend{padding:0;font-size:14px;font-weight:600}
-.panel .hint{margin:2px 0 10px;font-size:12px;color:var(--mut)}
+.panel legend{padding:0;margin-bottom:10px;font-size:14px;font-weight:600}
+.panel .hint{margin:-8px 0 10px;font-size:12px;color:var(--mut)}
 .panel fieldset:first-of-type{padding-bottom:4px;border-bottom:1px solid var(--line)}
 .panel label{font-weight:500}
 .panel .msg{min-height:20px;margin:12px 0 0;font-size:13px}
 .panel .msg.bad{color:var(--up)}
-.panel .note{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:var(--mut)}
 
 @media (max-width:900px){
   .dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"today" "main" "about";padding:16px}
@@ -122,17 +120,16 @@
 </style>
 </head>
 <body>
-<script src="common/nav.js?v=11"></script>
+<script src="common/nav.js?v=12"></script>
 
 <div class="modal" id="conn" role="dialog" aria-modal="true" aria-labelledby="connT" aria-hidden="true">
   <form class="panel" id="connForm" autocomplete="off">
     <p class="ttl" id="connT">연결 설정</p>
     <div class="bd">
-    <p class="lede">모든 페이지가 함께 씁니다. 이 기기 브라우저에만 저장됩니다.</p>
     <fieldset><legend>GitHub</legend><p class="hint">비공개 데이터(hAmA-data)를 읽고 쓸 때</p>
     <label>사용자명<input id="cOwner" autocapitalize="none" spellcheck="false"></label>
     <label>액세스 토큰<input id="cToken" type="password" spellcheck="false"></label></fieldset>
-    <fieldset><legend>중계 서버</legend><p class="hint">TQQQ 토스 주문과 자동매매가 라즈베리파이로 보낼 때</p>
+    <fieldset><legend>중계 서버</legend>
     <label>주소<input id="cUrl" type="url" placeholder="https://….ts.net" autocapitalize="none" spellcheck="false"></label>
     <label>중계 키<input id="cKey" type="password" spellcheck="false"></label></fieldset>
     <div class="row">
@@ -141,8 +138,7 @@
       <button type="button" id="cClose">닫기</button>
     </div>
     <p class="msg" id="cMsg" role="status"></p>
-    <p class="note">GitHub 토큰은 비공개 저장소 <b>hAmA-data</b>의 Contents 읽기·쓰기 권한이 있어야 합니다.<br>중계 서버 주소는 파이에서 <code>tailscale funnel status</code>, 중계 키는 config.json의 relayKey입니다.<br>입력한 묶음만 접속을 확인한 뒤 저장합니다. 비워 둔 칸은 저장된 값을 그대로 씁니다.</p>
-    </div>
+        </div>
   </form>
 </div>
 
@@ -263,7 +259,7 @@
     cOwner.value=c.owner;cToken.value="";var rl=rd(RL);$("cUrl").value=rl.url||"";$("cKey").value="";
     $("cKey").placeholder=rl.key?"저장된 키 사용 중, 바꾸려면 새로 입력":"";
     cToken.placeholder=c.token?"저장된 토큰 사용 중, 바꾸려면 새로 입력":"github_pat_…";
-    say((c.token?"GitHub 토큰 저장됨":"GitHub 토큰 없음")+", "+(rl.url&&rl.key?"중계 서버 저장됨":"중계 서버 없음")+".","");
+    say("","");
     conn.classList.add("on");conn.setAttribute("aria-hidden","false");
     (c.owner?cToken:cOwner).focus();
   }

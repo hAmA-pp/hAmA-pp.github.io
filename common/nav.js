@@ -19,6 +19,11 @@
     tennis:ic('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/>'),
     autotrade:ic('<path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M5 3v5h5M19 21v-5h-5"/>'),
     key:ic('<circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6 20 3M16.5 6.5l3 3M14 9l2.5 2.5"/>')};
+  // 서랍 메뉴 페이지 목록: [키, 이름, 설명]. 순서는 이 기기에 저장(hama-menu-order)
+  var PAGES=[["home","대시보드","TQQQ·연간 계획·일정 요약"],["tqqq","TQQQ 무한매수","오늘 주문, 토스 자동 주문, 체결 이력"],["plan","연간 계획","목표, 월간점검, 가계부, 리포트"],
+    ["calendar","일정","약속 종류별 집계, 바쁜 정도"],["tennis","테니스 일지","경기 기록, 서브 연습, 테니스 일정"],["autotrade","자동매매","전략 규칙, 자동 주문, 실행 기록"]];
+  try{var ord=JSON.parse(localStorage.getItem("hama-menu-order")||"[]");PAGES.sort(function(x,y){var i=ord.indexOf(x[0]),j=ord.indexOf(y[0]);return (i<0?99:i)-(j<0?99:j)})}catch(e){}
+  var svgUp='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',svgDn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   var logo='<img class="hm-mark" src="'+root+'icon/favicon.svg?v=4" alt="" width="32" height="32">';
   me.insertAdjacentHTML("beforebegin",
     '<header class="hm-top" id="top">'+
@@ -37,16 +42,13 @@
       '<div class="hm-head"><a class="hm-home" href="'+root+'">'+logo+'</a>'+
         '<button class="hm-icon" id="hmClose" type="button" aria-label="메뉴 닫기">'+svgX+'</button></div>'+
       '<div class="hm-list">'+
-        '<a'+(cur?"":' class="on" aria-current="page"')+' href="'+root+'">'+IC.home+'<b>대시보드</b><small>TQQQ·연간 계획·일정 요약</small></a>'+
-        '<a'+don("tqqq")+' href="'+root+'tqqq/">'+IC.tqqq+'<b>TQQQ 무한매수</b><small>오늘 주문, 토스 자동 주문, 체결 이력</small></a>'+
-        '<a'+don("plan")+' href="'+root+'plan/">'+IC.plan+'<b>연간 계획</b><small>목표, 월간점검, 가계부, 리포트</small></a>'+
-        '<a'+don("calendar")+' href="'+root+'calendar/">'+IC.calendar+'<b>일정</b><small>약속 종류별 집계, 바쁜 정도</small></a>'+
-        '<a'+don("tennis")+' href="'+root+'tennis/">'+IC.tennis+'<b>테니스 일지</b><small>경기 기록, 서브 연습, 테니스 일정</small></a>'+
-        '<a'+don("autotrade")+' href="'+root+'autotrade/">'+IC.autotrade+'<b>자동매매</b><small>전략 규칙, 자동 주문, 실행 기록</small></a>'+
+        PAGES.map(function(p){var on=cur===p[0]||(!cur&&p[0]==="home");
+          return '<div class="hm-it" data-k="'+p[0]+'"><a'+(on?' class="on" aria-current="page"':'')+' href="'+root+(p[0]==="home"?"":p[0]+"/")+'">'+IC[p[0]]+'<b>'+p[1]+'</b><small>'+p[2]+'</small></a>'+
+            '<span class="hm-mv"><button type="button" data-mv="-1" aria-label="'+p[1]+' 위로">'+svgUp+'</button><button type="button" data-mv="1" aria-label="'+p[1]+' 아래로">'+svgDn+'</button></span></div>'}).join("")+
         '<hr>'+
         '<a href="'+root+'#connect">'+IC.key+'<b>연결 설정</b><small>GitHub 토큰, 이 기기에만 저장</small></a>'+
       '</div>'+
-      '<p class="hm-foot">© '+new Date().getFullYear()+' hAmA</p>'+
+      '<p class="hm-foot"><span>© '+new Date().getFullYear()+' hAmA</span><button type="button" id="hmEdit" aria-pressed="false">메뉴 순서 바꾸기</button></p>'+
     '</aside>');
 
   var html=document.documentElement,body=document.body;
@@ -65,15 +67,28 @@
   // 햄버거 메뉴
   var drawer=$("hmDrawer"),btn=$("hmMenu");
   // 메뉴 항목 순서 번호(--i): nav.css가 이걸로 차례로 나타나는 지연 시간을 계산
-  [].forEach.call(drawer.querySelectorAll(".hm-list>*"),function(e,i){e.style.setProperty("--i",i)});
+  function idx(){[].forEach.call(drawer.querySelectorAll(".hm-list>*"),function(e,i){e.style.setProperty("--i",i)})}
+  idx();
+  // 메뉴 순서 바꾸기: 편집 중에는 항목 옆 ↑↓ 버튼으로 옮기고, 링크 이동은 막음
+  var edit=$("hmEdit");
+  edit.addEventListener("click",function(){var on=!drawer.classList.contains("hm-editing");drawer.classList.toggle("hm-editing",on);edit.setAttribute("aria-pressed",String(on));edit.textContent=on?"완료":"메뉴 순서 바꾸기"});
+  drawer.addEventListener("click",function(e){
+    var mv=e.target.closest("[data-mv]");
+    if(!mv){if(drawer.classList.contains("hm-editing")&&e.target.closest(".hm-it a"))e.preventDefault();return}
+    var it=mv.closest(".hm-it"),to=mv.dataset.mv<0?it.previousElementSibling:it.nextElementSibling;
+    if(!to||!to.classList.contains("hm-it"))return;
+    it.parentNode.insertBefore(it,mv.dataset.mv<0?to:to.nextSibling);mv.focus();idx();
+    try{localStorage.setItem("hama-menu-order",JSON.stringify([].map.call(drawer.querySelectorAll(".hm-it"),function(x){return x.dataset.k})))}catch(x){}
+  });
   function menu(open){
+    if(!open&&drawer.classList.contains("hm-editing"))edit.click();
     body.classList.toggle("hm-menu",open);btn.setAttribute("aria-expanded",String(open));drawer.setAttribute("aria-hidden",String(!open));
     if(open)$("hmClose").focus();
   }
   btn.addEventListener("click",function(){menu(true)});
   $("hmClose").addEventListener("click",function(){menu(false);btn.focus()});
   $("hmDim").addEventListener("click",function(){menu(false)});
-  drawer.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){menu(false)})}); // 같은 페이지 안 링크(#about 등)
+  drawer.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){if(!drawer.classList.contains("hm-editing"))menu(false)})}); // 같은 페이지 안 링크(#about 등)
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&body.classList.contains("hm-menu"))menu(false)});
 
   // 연결 상태 점: 초록=연결 정상, 주황=토큰 문제, 없음=토큰 없음·확인 못 함

@@ -50,6 +50,20 @@ body.hm-menu #hmClose svg{transform:rotate(90deg)}
 .hm-drawer .hm-list a.on b,.hm-drawer .hm-list a.on .ic{color:var(--ac)}
 .hm-drawer .hm-list a.on small{color:var(--tx);opacity:.7}
 .hm-drawer .hm-list hr{border:0;border-top:1px solid var(--line);margin:8px 0}
-.hm-drawer .hm-foot{margin-top:auto;font-size:12px;color:var(--mut)}
+.hm-drawer .hm-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}
+/* 메뉴 순서 바꾸기 */
+.hm-drawer .hm-it{display:flex;align-items:center;gap:4px}
+.hm-drawer .hm-it>a{flex:1;min-width:0}
+.hm-drawer .hm-mv{display:none;gap:4px}
+.hm-drawer.hm-editing .hm-mv{display:flex}
+.hm-drawer.hm-editing .hm-it>a{cursor:default}
+.hm-drawer.hm-editing .hm-it>a:not(.on):hover{background:none}
+.hm-drawer .hm-mv button{width:32px;height:32px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--subtle);color:var(--tx);cursor:pointer}
+.hm-drawer .hm-mv button:hover{background:var(--hover)}
+.hm-drawer .hm-mv svg{width:16px;height:16px}
+.hm-drawer .hm-it:first-child [data-mv="-1"],.hm-drawer .hm-it:nth-last-child(3) [data-mv="1"]{visibility:hidden}
+#hmEdit{font:inherit;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--mut);cursor:pointer}
+#hmEdit:hover{color:var(--tx);background:var(--hover)}
+#hmEdit[aria-pressed="true"]{color:var(--on-pri);background:var(--pri);border-color:transparent}
 
 @media (max-width:720px){.hm-top{height:56px}}
