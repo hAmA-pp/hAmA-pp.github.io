@@ -157,17 +157,30 @@ details.json[open] summary{margin-bottom:8px}
 #v-hist,#v-list{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#v-hist,#v-list){--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}}
 :root[data-theme="dark"] :is(#v-hist,#v-list){--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}
-.hchk{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 16px}
-.hchk label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
-.hchk input{width:16px;height:16px;margin:0;flex:none}
 .swc{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
 .btc .eqz{stroke:var(--mut);stroke-width:1}
 .btc .eq{fill:none;stroke-width:2;stroke-linejoin:round}
 .btc .tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 .lgd .sq{width:12px;height:3px;border-radius:2px}
-.hdate{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
-.hdate input{width:auto}
-.hdate[hidden]{display:none}
+/* 전략 적용 폼: 왼쪽 라벨 · 오른쪽 입력, 아래 요약 + 실행 */
+.af{display:grid;grid-template-columns:88px minmax(0,1fr);gap:18px 16px;align-items:start}
+.af-l{font-size:14px;font-weight:600;padding-top:6px;display:flex;gap:6px;align-items:center}
+.af select{width:100%;max-width:440px}
+.range{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.range input{width:auto}
+.range+.seg{margin-top:8px}
+.af-t{margin:6px 0 0;font-size:14px}
+.pick{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r);max-width:560px;overflow:hidden}
+.pick li+li{border-top:1px solid var(--line)}
+.pick label{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px;cursor:pointer}
+.pick label:hover{background:var(--hover)}
+.pick input{width:16px;height:16px;margin:0;flex:none}
+.pick .nm{flex:1;min-width:0}
+.pick .off .nm,.pick .off .swc{opacity:.5}
+.lnk{margin-top:6px;padding:4px 0;color:var(--ac);font-size:13px}
+.lnk:hover{text-decoration:underline}
+.af-foot{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:18px -16px -16px;padding:12px 16px;border-top:1px solid var(--line);background:var(--subtle);border-radius:0 0 var(--r) var(--r)}
+@media (max-width:600px){.af{grid-template-columns:1fr;gap:6px}.af-l{padding-top:12px}.af-foot .btn{width:100%;justify-content:center}}
 .memo{margin:0;font-size:14px;line-height:1.6}
 details.more{margin-top:6px}
 details.more>summary{display:inline-flex;align-items:center;min-height:32px;cursor:pointer;color:var(--ac);font-size:13px}
@@ -554,11 +567,21 @@ async function hLoad(){
   renderHist();
 }
 // 고른 실제 데이터의 끝에서 1분봉은 30일, 일봉은 1년 전까지
-function hRange(){
-  const x=HS&&HS.stores.find(z=>"real-"+z.interval===HDT.src&&z.n);if(!x)return;
-  HDT.to=x.to.slice(0,10);
-  const f=new Date(Date.parse(HDT.to)-(x.interval==="1d"?365:30)*864e5).toISOString().slice(0,10),mn=x.from.slice(0,10);
-  HDT.from=f<mn?mn:f;
+function hRange(){const r=hPreRange(HDT.src==="real-1d"?"1y":"1m");if(r)[HDT.from,HDT.to]=r}
+// 기간 빠른 선택: 고른 실제 데이터의 끝에서 거꾸로
+const HPRE=[["1m","1개월"],["3m","3개월"],["1y","1년"],["all","전체"]];
+function hPreRange(k){
+  const x=HS&&HS.stores.find(z=>"real-"+z.interval===HDT.src&&z.n);if(!x)return null;
+  const to=x.to.slice(0,10),mn=x.from.slice(0,10);if(k==="all")return [mn,to];
+  const f=new Date(Date.parse(to)-{"1m":30,"3m":91,"1y":365}[k]*864e5).toISOString().slice(0,10);
+  return [f<mn?mn:f,to];
+}
+const hPreset=k=>{const r=hPreRange(k);return !!r&&r[0]===HDT.from&&r[1]===HDT.to};
+const fitSrc=s=>HDT.src==="real-1d"?(s.interval||"1d")==="1d":(s.interval||"1d")!=="1d";   // 일봉 데이터는 일봉 전략, 나머지는 분봉 전략
+function hSumTxt(){
+  const n=S.strategies.filter(s=>HSEL.has(s.id)).length,o=srcList().find(z=>z.k===HDT.src),nm=o?o.t.replace(/ \(.*\)$/,""):"";
+  const per=HDT.src.startsWith("real")?((HPRE.find(([k])=>hPreset(k))||[,""])[1]||(HDT.from||"처음")+" ~ "+(HDT.to||"끝")):"5거래일";
+  return `전략 ${n}개 · ${nm} · ${per}`;
 }
 async function hRun(){
   const L=S.strategies.filter(s=>HSEL.has(s.id));
@@ -586,10 +609,19 @@ function renderHist(){
       ${dm.map(x=>`<tr><td class="l">더미 ${esc(x.label)}</td><td class="l">${IVL[x.interval]}</td><td class="l">${esc(x.from)} ~ ${esc(x.to)}</td><td>${x.n.toLocaleString()}</td><td class="l">${gbtn("dummy|"+x.data,"더미 "+x.label)}</td></tr>`).join("")}
     </tbody></table></div>${hView()}`}</div>
   <div class="box sec"><h3>전략 적용</h3>
-    <div class="hdate" style="margin-bottom:10px"><label class="note">불러올 데이터 <select id="hSrc">${SL.map(o=>`<option value="${o.k}"${o.k===HDT.src?" selected":""}>${esc(o.t)}</option>`).join("")}</select></label></div>
-    <div class="hdate"${real?"":" hidden"}><label class="note">시작 <input type="date" id="hFrom" value="${esc(HDT.from)}" min="${mn}" max="${mx}"></label><label class="note">끝 <input type="date" id="hTo" value="${esc(HDT.to)}" min="${mn}" max="${mx}"></label><span class="note">비워 두면 저장된 전부</span></div>
-    ${S.strategies.length?`<ul class="hchk">${S.strategies.map(s=>`<li><label><input type="checkbox" data-hs="${esc(s.id)}"${HSEL.has(s.id)?" checked":""}><i class="swc" style="background:var(--s${slot(s.id)})"></i><span>${esc(s.name)}</span><span class="Label">${IVN[s.interval||"1d"]}</span></label></li>`).join("")}</ul>`:`<p class="empty">저장된 전략이 없습니다. 전략 탭에서 만들어 저장하세요.</p>`}
-    <div class="bar-row"><button type="button" class="btn pri" id="hGo"${HR&&HR.pending?" disabled":""}>${HR&&HR.pending?"계산하는 중…":"전략 적용"}</button><span class="note">고른 전략을 같은 데이터로 백테스트해 비교합니다 (최대 8개)</span></div></div>
+    <div class="af">
+      <label class="af-l" for="hSrc">데이터</label>
+      <div><select id="hSrc">${SL.map(o=>`<option value="${o.k}"${o.k===HDT.src?" selected":""}>${esc(o.t)}</option>`).join("")}</select></div>
+      <span class="af-l">기간</span>
+      <div>${real?`<div class="range"><input type="date" id="hFrom" aria-label="시작일" value="${esc(HDT.from)}" min="${mn}" max="${mx}"><span class="note">~</span><input type="date" id="hTo" aria-label="끝일" value="${esc(HDT.to)}" min="${mn}" max="${mx}"></div>
+        <div class="seg" role="group" aria-label="기간 빠르게 고르기">${HPRE.map(([k,t])=>`<button type="button" data-hp="${k}" aria-pressed="${hPreset(k)}">${t}</button>`).join("")}</div>`
+        :`<p class="af-t">2026-01-05 ~ 2026-01-09 <span class="note">· 더미 5거래일 (고정)</span></p>`}</div>
+      <span class="af-l">전략 <span class="Counter">${S.strategies.length}</span></span>
+      <div>${S.strategies.length?`<ul class="pick">${S.strategies.map(s=>{const ok=fitSrc(s);return `<li class="${ok?"":"off"}"><label><input type="checkbox" data-hs="${esc(s.id)}"${HSEL.has(s.id)?" checked":""}><i class="swc" style="background:var(--s${slot(s.id)})"></i><span class="nm">${esc(s.name)}</span>${ok?"":`<span class="note">이 데이터에 안 맞음</span>`}<span class="Label">${IVN[s.interval||"1d"]}</span></label></li>`}).join("")}</ul>
+        <button type="button" class="lnk" id="hAll">${S.strategies.every(s=>HSEL.has(s.id))?"모두 해제":"모두 선택"}</button>`:`<p class="af-t note">저장된 전략이 없습니다. 전략 탭에서 만들어 저장하세요.</p>`}</div>
+    </div>
+    <div class="af-foot"><span class="note" id="hSum">${esc(hSumTxt())}</span><button type="button" class="btn pri" id="hGo"${HR&&HR.pending?" disabled":""}>${HR&&HR.pending?"계산하는 중…":"전략 적용"}</button></div>
+  </div>
   ${HR&&!HR.pending?hResult(HR):""}`;
 }
 async function hViewLoad(key){
@@ -769,9 +801,9 @@ document.addEventListener("input",editField);
 document.addEventListener("change",async e=>{
   const t=e.target,d=t.dataset;
   if(t.id==="btDays"&&BT&&BT.s)return backtestRun(BT.s,+t.value);
-  if(d.hs){t.checked?HSEL.add(d.hs):HSEL.delete(d.hs);return}
+  if(d.hs){t.checked?HSEL.add(d.hs):HSEL.delete(d.hs);$("hSum").textContent=hSumTxt();$("hAll").textContent=S.strategies.every(s=>HSEL.has(s.id))?"모두 해제":"모두 선택";return}
   if(t.id==="hSrc"){HDT.src=t.value;hRange();return renderHist()}
-  if(t.id==="hFrom"||t.id==="hTo"){HDT[t.id==="hFrom"?"from":"to"]=t.value;return}
+  if(t.id==="hFrom"||t.id==="hTo"){HDT[t.id==="hFrom"?"from":"to"]=t.value;$("hSum").textContent=hSumTxt();document.querySelectorAll("[data-hp]").forEach(x=>x.setAttribute("aria-pressed",hPreset(x.dataset.hp)));return}
   if(!d.on&&!d.live)return ED?editField(e):undefined;
   if(busy){t.checked=!t.checked;return}
   const L=S.strategies.map(s=>Object.assign({},s));
@@ -805,6 +837,8 @@ document.addEventListener("click",async e=>{
   if(b.id==="hRe")return hLoad();
   if(b.id==="hGo")return hRun();
   if(d.hv)return hViewLoad(d.hv);
+  if(d.hp){const r=hPreRange(d.hp);if(r)[HDT.from,HDT.to]=r;return renderHist()}
+  if(b.id==="hAll"){const all=S.strategies.every(s=>HSEL.has(s.id));S.strategies.forEach(s=>all?HSEL.delete(s.id):HSEL.add(s.id));return renderHist()}
   if(d.hm&&!(HF[d.hm]||{}).busy){
     const [sym,iv]=d.hm.split("|");HF[d.hm]={busy:true};renderHist();
     try{const r=await api("/candles/fetch",{symbol:sym,interval:iv,pages:iv==="1d"?5:50});HF[d.hm]={msg:r.note||"더 받았습니다 (지금 "+r.n.toLocaleString()+"개)"}}
