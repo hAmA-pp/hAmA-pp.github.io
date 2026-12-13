@@ -557,7 +557,7 @@ const IVL={"1m":"1분봉","1d":"일봉"};
 function srcList(){
   const st=HS?HS.stores:[],d=HS&&HS.dummies||[];
   return st.map(x=>({k:"real-"+x.interval,t:x.symbol+" "+IVL[x.interval]+(x.n?" ("+x.from.slice(0,10)+" ~ "+x.to.slice(0,10)+")":" (없음)"),x}))
-    .concat(d.map(x=>({k:x.data,t:"더미 "+x.label+" (1분봉 5일)"})),d.length?[{k:"all",t:"더미 3가지 모두"}]:[]);
+    .concat(d.map(x=>({k:x.data,t:"더미 "+x.label+" (1분봉 5일)"})));
 }
 // shortcut: 전략이 8개를 넘으면 9번째부터 색이 되풀이됨. 그때는 비교를 8개로 막고 있으니 고른 순서로 색을 주도록 바꾼다
 const slot=id=>{const i=Math.max(0,S.strategies.findIndex(s=>s.id===id));return i%8+1};
