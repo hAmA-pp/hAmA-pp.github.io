@@ -157,6 +157,15 @@ details.json[open] summary{margin-bottom:8px}
 #v-hist,#v-list{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#v-hist,#v-list){--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}}
 :root[data-theme="dark"] :is(#v-hist,#v-list){--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}
+/* 수익 탭: 일별 실현손익 막대(이익 빨강·손실 파랑) + 누적 선(본문색), 달러 한 축 */
+.btc .pb.up{fill:var(--up)}.btc .pb.dn{fill:var(--dn)}
+.btc .cum{fill:none;stroke:var(--tx);stroke-width:2;stroke-linejoin:round}
+.btc .cdot{fill:var(--tx);stroke:var(--surface);stroke-width:2}
+.btc .hit{fill:transparent}
+.btc .pb.on{opacity:.75}
+.lgd .bu{width:10px;height:10px;border-radius:2px;background:linear-gradient(90deg,var(--up) 50%,var(--dn) 50%)}
+.lgd .lt{width:16px;height:2px;background:var(--tx)}
+.ptool{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
 .swc{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
 .btc .eqz{stroke:var(--mut);stroke-width:1}
 .btc .eq{fill:none;stroke-width:2;stroke-linejoin:round}
@@ -232,6 +241,7 @@ details.more[open]>summary{margin-bottom:6px}
 
 <nav class="tabs" aria-label="자동매매 메뉴"><div class="in"><div class="tablist" role="tablist">
   <button class="tab" role="tab" data-v="list" aria-selected="true">전략</button>
+  <button class="tab" role="tab" data-v="pnl" aria-selected="false">수익</button>
   <button class="tab" role="tab" data-v="runs" aria-selected="false">실행 기록</button>
   <button class="tab" role="tab" data-v="hist" aria-selected="false">과거 데이터</button>
   <button class="tab" role="tab" data-v="cfg" aria-selected="false">도움말</button>
@@ -239,6 +249,7 @@ details.more[open]>summary{margin-bottom:6px}
 
 <main>
   <section class="view on" id="v-list"></section>
+  <section class="view" id="v-pnl"></section>
   <section class="view" id="v-runs"></section>
   <section class="view" id="v-hist"></section>
   <section class="view" id="v-cfg">
@@ -697,6 +708,87 @@ document.addEventListener("pointermove",hHover,{passive:true});
 document.addEventListener("pointerdown",hHover,{passive:true});
 document.addEventListener("pointerout",e=>{const c=e.target.closest&&e.target.closest(".hcc");if(c&&!c.contains(e.relatedTarget))c.classList.remove("hover")});
 
+// ---------- 수익 (체결 기록으로 날짜별·전략별 손익) ----------
+let PN=null,PNG=null;const PM={live:null,per:"month"};   // PN /pnl 응답, PNG 차트 좌표(호버용), PM 보기(실거래/모의, 기간)
+const PER=[["month","이번 달"],["d30","최근 30일"],["year","올해"],["all","전체"]];
+async function pLoad(){
+  PN={pending:true};renderPnl();
+  try{PN=await api("/pnl");if(PM.live==null)PM.live=PN.fills.some(f=>!f.k.startsWith("dry:"))}
+  catch(e){PN={err:e.message}}
+  renderPnl();
+}
+function pFrom(){
+  const t=new Date().toLocaleDateString("sv-SE",{timeZone:"America/New_York"});
+  return PM.per==="month"?t.slice(0,8)+"01":PM.per==="year"?t.slice(0,5)+"01-01":PM.per==="d30"?new Date(Date.parse(t)-29*864e5).toISOString().slice(0,10):"";
+}
+function renderPnl(){
+  const v=$("v-pnl");
+  if(!PN||PN.pending){v.innerHTML=`<div class="box"><p class="empty">불러오는 중…</p></div>`;return}
+  if(PN.err){v.innerHTML=`<div class="box"><p class="err">${esc(PN.err)}</p><button type="button" class="btn sm" id="pRe">다시 시도</button></div>`;return}
+  const real=!!PM.live,mine=k=>real?!k.startsWith("dry:"):k.startsWith("dry:"),idOf=k=>k.replace(/^dry:/,""),from=pFrom();
+  const SI={};PN.strategies.forEach(x=>SI[x.id]=x);const nm=id=>(SI[id]||{}).name||id;
+  const F=PN.fills.filter(f=>mine(f.k)&&f.d>=from);
+  // 날짜별
+  const D={};F.forEach(f=>{const x=D[f.d]||(D[f.d]={d:f.d,pl:0,buy:0,sell:0,n:0,w:0,l:0});x.n++;x[f.s==="BUY"?"buy":"sell"]+=f.q*f.px;if(f.s==="SELL"){x.pl+=f.pl;if(f.pl>0)x.w++;else if(f.pl<0)x.l++}});
+  const days=Object.values(D).sort((a,b)=>a.d<b.d?-1:1);let cum=0,peak=0,mdd=0;
+  days.forEach(x=>{x.pl=+x.pl.toFixed(2);cum+=x.pl;x.cum=+cum.toFixed(2);peak=Math.max(peak,cum);mdd=Math.max(mdd,peak-cum)});
+  const W=days.reduce((a,x)=>a+x.w,0),Lo=days.reduce((a,x)=>a+x.l,0);
+  // 전략별 (실현은 기간 안, 보유·평가는 지금)
+  const keys=[...new Set(Object.keys(PN.positions).filter(mine).concat(F.map(f=>f.k)))];
+  const ST=keys.map(k=>{const id=idOf(k),p=PN.positions[k]||{qty:0,avg:0},fs=F.filter(f=>f.k===k),sl=fs.filter(f=>f.s==="SELL"),px=PN.prices[(SI[id]||{}).symbol];
+    return {id,name:nm(id),budget:(SI[id]||{}).budget,pl:+sl.reduce((a,f)=>a+f.pl,0).toFixed(2),n:fs.length,w:sl.filter(f=>f.pl>0).length,ns:sl.length,qty:p.qty,avg:p.avg,un:p.qty&&px?+((px-p.avg)*p.qty).toFixed(2):null}});
+  const bud=ST.reduce((a,x)=>a+(x.budget||0),0),un=ST.reduce((a,x)=>a+(x.un||0),0),held=ST.some(x=>x.qty);
+  const rp=(pl,b)=>{if(!b)return "—";const r=+(pl/b*100).toFixed(2);return (r>0?"+":"")+r.toFixed(2)+"%"};
+  const seg2=(attr,cur,opts,label)=>`<span class="seg" role="group" aria-label="${label}">${opts.map(([k,t])=>`<button type="button" data-${attr}="${k}" aria-pressed="${cur===k}">${t}</button>`).join("")}</span>`;
+  v.innerHTML=`<div class="box"><h3>수익 관리<button type="button" class="btn sm" id="pRe">새로 고침</button></h3>
+    <div class="ptool">${seg2("pm",real?"1":"0",[["1","실거래"],["0","모의"]],"실거래 또는 모의")}${seg2("pp",PM.per,PER,"기간")}</div>
+    <div class="kpis">
+      <div class="kpi"><span>실현손익</span><b class="${cls(cum)}">${sgn(cum)}</b><small>${bud?"투자금 "+usd(bud)+" 대비 "+rp(cum,bud):"투자금을 정하면 수익률이 나옵니다"}</small></div>
+      <div class="kpi"><span>지금 보유 평가손익</span><b class="${held?cls(un):""}">${held?sgn(un):"—"}</b><small>${held?"현재가 기준, 팔기 전 손익":"들고 있는 주식 없음"}</small></div>
+      <div class="kpi"><span>승률</span><b>${W+Lo?Math.round(W/(W+Lo)*100)+"%":"—"}</b><small>이익 ${W}번 · 손실 ${Lo}번 (매도 기준)</small></div>
+      <div class="kpi"><span>최대 낙폭</span><b class="${mdd?"neg":""}">${mdd?"-"+usd(mdd):"$0"}</b><small>체결 ${F.length}건 · 거래한 날 ${days.length}일</small></div>
+    </div>
+    ${days.length?pChart(days):`<p class="empty" style="margin-top:16px">${PN.fills.some(f=>mine(f.k))?"이 기간에는 체결이 없습니다. 기간을 넓혀 보세요.":real?"아직 실거래 체결이 없습니다. '모의'를 눌러 모의 실행 결과를 보세요.":"아직 체결 기록이 없습니다. 이 기능을 넣은 뒤의 체결부터 쌓입니다. 전략을 켜 두면 모의 체결도 여기에 남습니다."}</p>`}
+  </div>
+  ${days.length?`<div class="box sec"><h3>날짜별 <span class="note">뉴욕 날짜, 최근 순</span></h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th class="l">날짜</th><th>실현손익</th><th>누적</th>${bud?"<th>수익률</th>":""}<th>매수 금액</th><th>매도 금액</th><th>체결</th><th>이익 / 손실</th></tr></thead><tbody>
+    ${days.slice().reverse().map(x=>`<tr><td class="l">${x.d}</td><td class="${cls(x.pl)}">${sgn(x.pl)}</td><td class="${cls(x.cum)}">${sgn(x.cum)}</td>${bud?`<td class="${cls(x.pl)}">${rp(x.pl,bud)}</td>`:""}<td>${usd(x.buy)}</td><td>${usd(x.sell)}</td><td>${x.n}건</td><td>${x.w} / ${x.l}</td></tr>`).join("")}
+  </tbody></table></div></div>`:""}
+  ${ST.length?`<div class="box sec"><h3>전략별</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th class="l">전략</th><th>투자금</th><th>실현손익</th><th>수익률</th><th>체결</th><th>승률</th><th>지금 보유</th><th>평가손익</th></tr></thead><tbody>
+    ${ST.map(x=>`<tr><td class="l">${esc(x.name)}</td><td>${x.budget?usd(x.budget):"—"}</td><td class="${cls(x.pl)}">${sgn(x.pl)}</td><td class="${cls(x.pl)}">${rp(x.pl,x.budget)}</td><td>${x.n}건</td><td>${x.ns?Math.round(x.w/x.ns*100)+"%":"—"}</td><td>${x.qty?x.qty+"주 · 평단 "+usd(x.avg):"—"}</td><td class="${cls(x.un)}">${x.un==null?"—":sgn(x.un)}</td></tr>`).join("")}
+  </tbody></table></div>
+  <p class="note" style="margin:8px 0 0">실현손익은 판 주식의 (판 가격 − 평단) × 수량을 고른 기간 안에서 더한 값이고, 수익률은 투자금 대비입니다. 보유와 평가손익은 기간과 상관없이 지금 기준입니다. 수수료·세금은 빠져 있습니다.</p></div>`:""}`;
+}
+// 일별 실현손익 막대 + 누적 선 (같은 달러 축). x는 거래한 날 순서
+function pChart(days){
+  const box=$("v-pnl"),W=Math.max(320,Math.min(1200,(box&&box.clientWidth||800)-34)),H=W<500?220:260,L=60,R=12,TP=14,BM=24;
+  let lo=0,hi=0;days.forEach(x=>{lo=Math.min(lo,x.pl,x.cum);hi=Math.max(hi,x.pl,x.cum)});
+  const pd=(hi-lo)*.08||1;lo-=pd;hi+=pd;
+  const n=days.length,cw=(W-L-R)/n,bw=Math.max(3,Math.min(28,cw*.6)),cx=i=>L+cw*(i+.5),y=v=>TP+(hi-v)*(H-TP-BM)/(hi-lo),y0=y(0);
+  const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/4))),step=[1,2,5,10].map(k=>k*st).find(s=>(hi-lo)/s<=5);
+  let g="";for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line class="${Math.abs(v)<step/2?"eqz":"grid"}" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v<0?"-":""}$${Math.abs(+v.toFixed(2)).toLocaleString("en-US")}</text>`;
+  const every=Math.ceil(n/(W<500?4:8));let xl="";days.forEach((x,i)=>{if(i%every==0)xl+=`<text x="${cx(i)}" y="${H-6}" text-anchor="middle">${+x.d.slice(5,7)}/${+x.d.slice(8,10)}</text>`});
+  // 막대 끝(0에서 먼 쪽)만 둥글게
+  const bar=(x,i)=>{if(!x.pl)return "";const a=cx(i)-bw/2,t=y(x.pl),r=Math.min(3,bw/2,Math.abs(t-y0)),up=x.pl>0,e=up?t+r:t-r;
+    return `<path class="pb ${up?"up":"dn"}" data-i="${i}" d="M${a},${y0}V${e}Q${a},${t} ${a+r},${t}H${a+bw-r}Q${a+bw},${t} ${a+bw},${e}V${y0}Z"/>`};
+  const line=`<path class="cum" d="M${days.map((x,i)=>cx(i).toFixed(1)+","+y(x.cum).toFixed(1)).join("L")}"/>`+(n<=40?days.map((x,i)=>`<circle class="cdot" cx="${cx(i)}" cy="${y(x.cum)}" r="4"/>`).join(""):"");
+  PNG={W,L,R,n,cw,days};
+  const last=days[n-1],desc=`일별 실현손익과 누적 손익, ${days[0].d}부터 ${last.d}까지 ${n}일, 누적 ${sgn(last.cum)}`;
+  return `<div class="btc pcc" style="margin-top:16px"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(desc)}">${g}${xl}${days.map(bar).join("")}${line}
+    <line class="xh" x1="0" x2="0" y1="${TP}" y2="${H-BM}"/></svg><div class="tip"></div></div>
+  <div class="lgd"><span><i class="bu"></i>그날 실현손익 (이익 빨강 · 손실 파랑)</span><span><i class="lt"></i>누적 손익</span></div>`;
+}
+function pHover(e){
+  const c=e.target.closest&&e.target.closest(".pcc"),G=PNG;if(!c||!G)return;
+  const r=c.getBoundingClientRect(),sc=r.width/G.W,i=Math.max(0,Math.min(G.n-1,Math.floor(((e.clientX-r.left)/sc-G.L)/G.cw))),x=G.days[i],px=G.L+G.cw*(i+.5);
+  const xh=c.querySelector(".xh");xh.setAttribute("x1",px);xh.setAttribute("x2",px);
+  c.querySelectorAll(".pb").forEach(p=>p.classList.toggle("on",+p.dataset.i===i));
+  const t=c.querySelector(".tip");t.textContent=`${x.d}\n그날 실현 ${sgn(x.pl)}\n누적 ${sgn(x.cum)}\n체결 ${x.n}건 · 이익 ${x.w} / 손실 ${x.l}`;
+  t.style.left=Math.max(90,Math.min(r.width-90,px*sc))+"px";t.style.top=(e.clientY-r.top-12)+"px";c.classList.add("hover");
+}
+document.addEventListener("pointermove",pHover,{passive:true});
+document.addEventListener("pointerdown",pHover,{passive:true});
+document.addEventListener("pointerout",e=>{const c=e.target.closest&&e.target.closest(".pcc");if(c&&!c.contains(e.relatedTarget)){c.classList.remove("hover");c.querySelectorAll(".pb.on").forEach(p=>p.classList.remove("on"))}});
+
 // ---------- 실행 결과 (시험·기록 공용) ----------
 function runBody(r,full){
   if(r.pending)return `<p class="note">시세를 받아 조건을 계산하는 중…</p>`;
@@ -836,6 +928,9 @@ document.addEventListener("click",async e=>{
     if(!ok){renderList();$("impBox").hidden=false;$("impTx").value=JSON.stringify(x,null,2);$("impErr").textContent="가져오지 못했습니다. 아래 알림의 오류를 확인하세요."}
     return;
   }
+  if(b.id==="pRe")return pLoad();
+  if(d.pm){PM.live=d.pm==="1";return renderPnl()}
+  if(d.pp){PM.per=d.pp;return renderPnl()}
   if(b.id==="hRe")return hLoad();
   if(b.id==="hGo")return hRun();
   if(d.hv)return hViewLoad(d.hv);
@@ -892,6 +987,7 @@ document.addEventListener("click",async e=>{
 });
 function showTab(v){
   if(v==="hist"&&!HS)hLoad();
+  if(v==="pnl"&&!PN)pLoad();
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.v===v)));
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
 }
