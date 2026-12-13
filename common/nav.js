@@ -64,6 +64,8 @@
 
   // 햄버거 메뉴
   var drawer=$("hmDrawer"),btn=$("hmMenu");
+  // 메뉴 항목 순서 번호(--i): nav.css가 이걸로 차례로 나타나는 지연 시간을 계산
+  [].forEach.call(drawer.querySelectorAll(".hm-list>*"),function(e,i){e.style.setProperty("--i",i)});
   function menu(open){
     body.classList.toggle("hm-menu",open);btn.setAttribute("aria-expanded",String(open));drawer.setAttribute("aria-hidden",String(!open));
     if(open)$("hmClose").focus();

@@ -36,14 +36,7 @@ body.hm-menu .hm-drawer{opacity:1;transform:none;visibility:visible;transition:t
 .hm-drawer .hm-head,.hm-drawer .hm-list>*{opacity:0;transform:translateX(-12px);transition:opacity 120ms ease,transform 120ms ease}
 body.hm-menu .hm-drawer .hm-head,body.hm-menu .hm-drawer .hm-list>*{opacity:1;transform:none;transition:opacity var(--d2) ease,transform var(--d3) var(--ease)}
 body.hm-menu .hm-drawer .hm-head{transition-delay:40ms}
-body.hm-menu .hm-list>:nth-child(1){transition-delay:80ms}
-body.hm-menu .hm-list>:nth-child(2){transition-delay:120ms}
-body.hm-menu .hm-list>:nth-child(3){transition-delay:160ms}
-body.hm-menu .hm-list>:nth-child(4){transition-delay:200ms}
-body.hm-menu .hm-list>:nth-child(5){transition-delay:240ms}
-body.hm-menu .hm-list>:nth-child(6){transition-delay:280ms}
-body.hm-menu .hm-list>:nth-child(7){transition-delay:320ms}
-body.hm-menu .hm-list>:nth-child(8){transition-delay:320ms}
+body.hm-menu .hm-drawer .hm-list>*{transition-delay:calc(80ms + var(--i,0) * 40ms)}
 #hmClose svg{transition:transform var(--d3) var(--ease)}
 body.hm-menu #hmClose svg{transform:rotate(90deg)}
 .hm-drawer .hm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
