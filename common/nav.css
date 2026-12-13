@@ -41,6 +41,9 @@ body.hm-menu .hm-list>:nth-child(2){transition-delay:120ms}
 body.hm-menu .hm-list>:nth-child(3){transition-delay:160ms}
 body.hm-menu .hm-list>:nth-child(4){transition-delay:200ms}
 body.hm-menu .hm-list>:nth-child(5){transition-delay:240ms}
+body.hm-menu .hm-list>:nth-child(6){transition-delay:280ms}
+body.hm-menu .hm-list>:nth-child(7){transition-delay:320ms}
+body.hm-menu .hm-list>:nth-child(8){transition-delay:320ms}
 #hmClose svg{transition:transform var(--d3) var(--ease)}
 body.hm-menu #hmClose svg{transform:rotate(90deg)}
 .hm-drawer .hm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
