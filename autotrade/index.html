@@ -154,9 +154,9 @@ details.json[open] summary{margin-bottom:8px}
 .lgd .td{width:0;height:0;border:5px solid transparent;border-top:9px solid var(--dn);border-bottom:0}
 .lgd .oc{width:9px;height:9px;border-radius:50%;border:2px solid var(--mut)}
 /* 과거 데이터 탭: 전략 색은 전략 목록 순서로 고정 (dataviz 기본 팔레트, 라이트·다크 각각 검증) */
-#v-hist{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #v-hist{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}}
-:root[data-theme="dark"] #v-hist{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}
+#v-hist,#v-list{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#v-hist,#v-list){--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}}
+:root[data-theme="dark"] :is(#v-hist,#v-list){--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}
 .hchk{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 16px}
 .hchk label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
 .hchk input{width:16px;height:16px;margin:0;flex:none}
@@ -167,6 +167,20 @@ details.json[open] summary{margin-bottom:8px}
 .lgd .sq{width:12px;height:3px;border-radius:2px}
 .hdate{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
 .hdate input{width:auto}
+.memo{margin:0;font-size:14px;line-height:1.6}
+details.more{margin-top:6px}
+details.more>summary{display:inline-flex;align-items:center;min-height:32px;cursor:pointer;color:var(--ac);font-size:13px}
+details.more>summary:hover{text-decoration:underline}
+details.more[open]>summary{margin-bottom:6px}
+.exc .up{fill:var(--up)}.exc .dn{fill:var(--dn)}
+.exc .w{stroke-width:1}.exc .w.up{stroke:var(--up)}.exc .w.dn{stroke:var(--dn)}
+.exc .vb{fill:var(--faint)}.exc .vb.on{fill:var(--ac)}
+.exc .exsig{fill:var(--ac);opacity:.14}
+.exc .exsigt{fill:var(--tx);font-size:12px;font-weight:600}
+.exc .il{fill:none;stroke-width:1.5;stroke-linejoin:round}
+.exc .cl{opacity:.16}
+.lgd .cu{width:8px;height:12px;border-radius:1px;background:var(--up)}.lgd .cd{width:8px;height:12px;border-radius:1px;background:var(--dn)}
+.lgd .band{width:12px;height:12px;border-radius:2px;background:var(--ac);opacity:.35}
 .tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .tbl th,.tbl td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .tbl th{font-size:12px;font-weight:600;color:var(--mut);background:var(--subtle)}
@@ -312,7 +326,8 @@ function renderList(){
   v.innerHTML=`<div class="box"><h3><span>전략 <span class="Counter">${L.length}</span></span>
     <span style="display:flex;gap:8px"><button type="button" class="btn sm" id="imp">JSON 가져오기</button><button type="button" class="btn sm pri" id="add">새 전략</button></span></h3>
     ${L.length?`<ul class="slist">${L.map(s=>`<li>
-      <div><h4>${esc(s.name)} <span class="Label">${when(s)}</span></h4>${s.rules.map(r=>sentence(r,U(s))).join("")}${posTxt(s)}${s.memo?`<p class="note" style="margin:6px 0 0">${esc(s.memo)}</p>`:""}</div>
+      <div><h4>${esc(s.name)} <span class="Label">${when(s)}</span></h4>${s.memo?`<p class="memo">${esc(s.memo)}</p>`:""}${posTxt(s)}
+        <details class="more" data-ex="${esc(s.id)}"${OPEN.has(s.id)?" open":""}><summary>규칙과 예시 차트 보기</summary>${s.rules.map(r=>sentence(r,U(s))).join("")}${OPEN.has(s.id)?exHtml(s):""}</details></div>
       <div class="ctl">
         <label class="sw"><input type="checkbox" role="switch" data-on="${s.id}" ${s.on?"checked":""}><i></i>켜기</label>
         <label class="sw live ${ARM===s.id?"arm":""}"><input type="checkbox" role="switch" data-live="${s.id}" ${s.live?"checked":""}><i></i>${ARM===s.id?"한 번 더 누르면 실거래":"실거래"}</label>
@@ -431,6 +446,87 @@ document.addEventListener("pointermove",btHover,{passive:true});
 document.addEventListener("pointerdown",btHover,{passive:true});
 document.addEventListener("pointerleave",()=>{const c=$("btc");if(c)c.classList.remove("hover")});
 document.addEventListener("pointerout",e=>{const c=$("btc");if(c&&e.target.closest&&e.target.closest("#btc")&&!c.contains(e.relatedTarget))c.classList.remove("hover")});
+
+// ---------- 전략 설명 예시 차트 ----------
+// 펼치면 중계 서버가 저장된 봉에서 이 전략이 마지막으로 산 때를 찾아 앞뒤 봉·지표·조건 값을 준다(토스는 안 부름)
+const OPEN=new Set(),EX={},EXG={};
+const exKey=s=>s.id+JSON.stringify([s.symbol,s.interval,s.rules]);
+async function exLoad(s){
+  const k=exKey(s);if(EX[k])return;
+  EX[k]={pending:true};renderList();
+  try{EX[k]=await api("/strategies/example",{strategy:strip(s)})}catch(e){EX[k]={error:e.message}}
+  renderList();
+}
+document.addEventListener("toggle",e=>{
+  const d=e.target.dataset;if(!d||!d.ex||!S)return;
+  const s=S.strategies.find(x=>x.id===d.ex);if(!s)return;
+  if(e.target.open){if(!OPEN.has(s.id)){OPEN.add(s.id);renderList()}exLoad(s)}else OPEN.delete(s.id);
+},true);
+function exHtml(s){
+  const j=EX[exKey(s)];
+  if(!j||j.pending)return `<p class="note">예시를 찾는 중…</p>`;
+  if(j.error)return `<p class="note">${esc(j.error)}</p>`;
+  const u=U(s),ck=j.checks;
+  const head=j.signal!=null?`<p class="note" style="margin:10px 0 0"><b>이럴 때 산다</b> · 저장된 데이터에서 이 전략이 마지막으로 산 때입니다(${esc(j.bars[j.signal].d)}). 파란 띠가 매수 조건이 모두 맞은 봉입니다.</p>`
+    :`<p class="note" style="margin:10px 0 0">저장된 최근 데이터에서는 이 전략이 산 적이 없어 최근 봉과 지표만 보여 줍니다.</p>`;
+  const list=ck?`<p class="note" style="margin:10px 0 0">그 봉에서 맞은 매수 조건 (규칙 ${j.rule+1})</p><ul class="ck">${ck.conds.map(x=>`<li><span class="${x.ok?"y":"n"}" aria-label="${x.ok?"맞음":"아님"}">${x.ok?"✓":"✗"}</span> ${esc(opTxt(x.c[0],u))} <b>${x.a==null?"—":x.a}</b> ${esc(x.c[1])} ${typeof x.c[2]==="number"?"":esc(opTxt(x.c[2],u))+" "}<b>${x.b==null?"—":x.b}</b></li>`).join("")}</ul>`:"";
+  return head+exChart(s,j)+list;
+}
+function exColor(t,ops){
+  const f=parse(t).f;
+  if(f==="sma"){const sm=ops.filter(x=>parse(x).f==="sma").sort((a,b)=>parse(a).n-parse(b).n);return ["var(--s4)","var(--s5)","var(--s1)"][Math.min(2,sm.indexOf(t))]}
+  return {vwap:"var(--s2)",span1:"var(--s3)",span2:"var(--s6)",poc:"var(--s7)",rsi:"var(--s7)",vma:"var(--tx)",high:"var(--mut)",low:"var(--mut)"}[f];
+}
+// 봉(위) + 거래량(가운데) + RSI(아래, 쓸 때만). 패널마다 축 하나
+function exChart(s,j){
+  const B=j.bars,n=B.length,ops=Object.keys(j.series),u=U(s),daily=(s.interval||"1d")==="1d";if(n<2)return "";
+  const PX=ops.filter(t=>!/^(rsi|vma)/.test(t)),RS=ops.filter(t=>/^rsi/.test(t)),VM=ops.filter(t=>/^vma/.test(t));
+  const box=$("v-list"),W=Math.max(300,Math.min(1100,(box&&box.clientWidth||800)-60)),L=48,R=10,H1=W<500?180:230,GAP=12,H2=56,H3=RS.length?72:0,TP=20,BM=20;
+  const H=TP+H1+GAP+H2+(H3?GAP+H3:0)+BM,bw=(W-L-R)/n,x=i=>L+(i+.5)*bw;
+  let lo=Infinity,hi=-Infinity;B.forEach(b=>{lo=Math.min(lo,b.l);hi=Math.max(hi,b.h)});
+  PX.forEach(t=>j.series[t].forEach(v=>{if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));
+  const pd=(hi-lo)*.06||1;lo-=pd;hi+=pd;
+  const y=v=>TP+(hi-v)*H1/(hi-lo),y2t=TP+H1+GAP,vmax=Math.max(1,...B.map(b=>b.v),...VM.flatMap(t=>j.series[t].filter(v=>v!=null))),y2=v=>y2t+H2-v/vmax*H2,y3t=y2t+H2+GAP,y3=v=>y3t+(100-v)*H3/100;
+  const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/4))),step=[1,2,5,10].map(k=>k*st).find(q=>(hi-lo)/q<=5);
+  let g="";for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${+v.toFixed(2)}</text>`;
+  g+=`<text x="${L-6}" y="${y2t+10}" text-anchor="end">거래량</text>`;
+  if(H3)g+=[30,70].map(v=>`<line class="grid" stroke-dasharray="3 3" x1="${L}" x2="${W-R}" y1="${y3(v)}" y2="${y3(v)}"/><text x="${L-6}" y="${y3(v)+4}" text-anchor="end">${v}</text>`).join("")+`<text x="${L-6}" y="${y3t+8}" text-anchor="end">RSI</text>`;
+  const sg=j.signal,kind=j.rule>=0&&s.rules[j.rule].kind==="LOC"?"이 봉에서 조건 충족 → 매수":"이 봉에서 조건 충족 → 다음 봉에 매수";
+  const band=sg==null?"":`<rect class="exsig" x="${L+sg*bw}" y="${TP-16}" width="${Math.max(bw,3)}" height="${H-TP+16-BM}"/><text class="exsigt" x="${x(sg)}" y="${TP-5}" text-anchor="${sg>n*.7?"end":sg<n*.3?"start":"middle"}">${kind}</text>`;
+  const path=(arr,yf)=>{let d="",pen=false;arr.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?"L":"M")+x(i).toFixed(1)+","+yf(v).toFixed(1);pen=true});return d};
+  let cloud="";
+  if(j.series.span1&&j.series.span2){const a=j.series.span1,b=j.series.span2,idx=a.map((_,i)=>i).filter(i=>a[i]!=null&&b[i]!=null);
+    if(idx.length>1)cloud=`<path class="cl" style="fill:var(--s3)" d="M${idx.map(i=>x(i).toFixed(1)+","+y(a[i]).toFixed(1)).join("L")}L${idx.slice().reverse().map(i=>x(i).toFixed(1)+","+y(b[i]).toFixed(1)).join("L")}Z"/>`}
+  const cw=Math.max(1,bw*.6);let cd="",vb="";
+  B.forEach((b,i)=>{const c=b.c>=b.o?"up":"dn";
+    cd+=`<line class="w ${c}" x1="${x(i)}" x2="${x(i)}" y1="${y(b.h)}" y2="${y(b.l)}"/><rect class="${c}" x="${x(i)-cw/2}" y="${y(Math.max(b.o,b.c))}" width="${cw}" height="${Math.max(1,Math.abs(y(b.o)-y(b.c)))}"/>`;
+    vb+=`<rect class="vb${i===sg?" on":""}" x="${x(i)-cw/2}" y="${y2(b.v)}" width="${cw}" height="${Math.max(0,y2t+H2-y2(b.v))}"/>`});
+  const lines=PX.map(t=>`<path class="il" style="stroke:${exColor(t,ops)}"${/^(high|low|poc)/.test(t)?' stroke-dasharray="4 3"':""} d="${path(j.series[t],y)}"/>`).join("")
+    +VM.map(t=>`<path class="il" style="stroke:${exColor(t,ops)}" d="${path(j.series[t],y2)}"/>`).join("")
+    +RS.map(t=>`<path class="il" style="stroke:${exColor(t,ops)}" d="${path(j.series[t],y3)}"/>`).join("");
+  const tri=t=>{const cx=x(t.i),b=t.side==="BUY",cy=b?y(B[t.i].l)+10:y(B[t.i].h)-10;return `<path class="tri ${b?"buy":"sell"}" d="${b?`M${cx-6},${cy+5}L${cx+6},${cy+5}L${cx},${cy-6}Z`:`M${cx-6},${cy-5}L${cx+6},${cy-5}L${cx},${cy+6}Z`}"/>`};
+  const every=Math.ceil(n/(W<500?4:7));let xl="",lastD="";
+  B.forEach((b,i)=>{if(i%every)return;const dd=b.d.slice(0,10),md=+b.d.slice(5,7)+"/"+(+b.d.slice(8,10));xl+=`<text x="${x(i)}" y="${H-5}" text-anchor="middle">${daily?md:(dd!==lastD?md+" ":"")+b.d.slice(11)}</text>`;lastD=dd});
+  EXG[s.id]={W,L,bw,n,B,j,ops,u};
+  const desc=`${s.name} 예시 차트: ${B[0].d}부터 ${B[n-1].d}까지 ${n}개 봉${sg!=null?", "+B[sg].d+" 봉에서 매수 조건 충족":""}`;
+  const lg=`<span><i class="cu"></i>양봉</span><span><i class="cd"></i>음봉</span>`+ops.map(t=>`<span><i class="sq" style="background:${exColor(t,ops)}"></i>${esc(opTxt(t,u))}</span>`).join("")
+    +(cloud?`<span><i class="band" style="background:var(--s3)"></i>구름(선행스팬1·2 사이)</span>`:"")+(sg!=null?`<span><i class="band"></i>조건이 맞은 봉</span>`:"")+`<span><i class="tu"></i>매수 체결</span><span><i class="td"></i>매도 체결</span>`;
+  return `<div class="btc exc" data-exid="${esc(s.id)}"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(desc)}">${g}${xl}${band}${cloud}${vb}${cd}${lines}${(j.trades||[]).map(tri).join("")}
+    <line class="xh" x1="0" x2="0" y1="${TP}" y2="${H-BM}"/></svg><div class="tip"></div></div><div class="lgd">${lg}</div>`;
+}
+// 호버: 그 봉의 시가·고가·저가·종가·거래량과 지표 값 (손가락으로 눌러도 됨)
+function exHover(e){
+  const c=e.target.closest&&e.target.closest(".exc");if(!c)return;
+  const G=EXG[c.dataset.exid];if(!G)return;
+  const r=c.getBoundingClientRect(),sc=r.width/G.W,i=Math.max(0,Math.min(G.n-1,Math.floor(((e.clientX-r.left)/sc-G.L)/G.bw))),b=G.B[i],px=G.L+(i+.5)*G.bw;
+  const f2=v=>+(+v).toFixed(2),rows=[b.d,`시 ${f2(b.o)}  고 ${f2(b.h)}  저 ${f2(b.l)}  종 ${f2(b.c)}`,"거래량 "+Math.round(b.v).toLocaleString()].concat(G.ops.map(t=>opTxt(t,G.u)+" "+(G.j.series[t][i]==null?"—":G.j.series[t][i])));
+  const xh=c.querySelector(".xh");xh.setAttribute("x1",px);xh.setAttribute("x2",px);
+  const t=c.querySelector(".tip");t.textContent=rows.join("\n");t.style.left=Math.max(90,Math.min(r.width-90,px*sc))+"px";t.style.top=(e.clientY-r.top-12)+"px";
+  c.classList.add("hover");
+}
+document.addEventListener("pointermove",exHover,{passive:true});
+document.addEventListener("pointerdown",exHover,{passive:true});
+document.addEventListener("pointerout",e=>{const c=e.target.closest&&e.target.closest(".exc");if(c&&!c.contains(e.relatedTarget))c.classList.remove("hover")});
 
 // ---------- 과거 데이터 (저장된 캔들 + 여러 전략 비교) ----------
 let HS=null,HF={},HR=null,HSEL=null,HC=null;const HDT={from:"",to:""};   // HS 저장 범위, HF 받기 상태, HR 비교 결과, HSEL 고른 전략, HC 차트 좌표(호버용)
