@@ -114,6 +114,11 @@ legend{padding:0 0 4px;font-size:14px;font-weight:600}
 .grow input,.grow select{margin-top:2px}
 .ibtn{width:32px;height:32px;border:1px solid var(--line);border-radius:var(--r);background:var(--subtle);color:var(--mut);display:grid;place-items:center;font-size:15px}
 .ibtn:hover{background:var(--hover);color:var(--up)}
+/* 줄 추가 +: 구역 오른쪽 위, 아래 줄의 ×와 같은 세로줄 */
+fieldset:has(>.add){position:relative}
+.ibtn.add{position:absolute;top:0;right:0;font-size:18px;color:var(--tx)}
+.ibtn.add:hover{color:var(--ok)}
+.add+.hint{padding-right:52px}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:5px 16px;min-height:32px;line-height:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--subtle);color:var(--tx);font-size:14px;font-weight:500}
 .btn:hover{background:var(--hover)}
 .btn.pri{background:var(--pri);border-color:rgba(31,35,40,.15);color:var(--on-pri)}
@@ -166,6 +171,7 @@ details.tbl .scroll{max-height:260px;margin-top:4px}
   .grow label:first-child{grid-column:1/4}
   .grow .ibtn{grid-column:4;grid-row:1}
   .ibtn{width:44px;height:44px}
+  .ibtn.add{right:9px}
   .btn,.btn.sm{min-height:44px}
   .seg button{min-height:40px}
 }
@@ -341,8 +347,8 @@ const lRow=l=>{const ns=LOG.ex.map(e=>e.n);if(l.n&&!ns.includes(l.n))ns.push(l.n
 function dayForm(){const x=DF.data;return `<div class="box" id="dayBox"><h3>${DF.orig?"운동 기록 수정":"운동 기록하기"}</h3>
   <form class="fm" id="dayForm" novalidate>
     <label>날짜<span class="req">*</span><input type="date" name="d" value="${esc(x.d)}" max="${today()}"></label>
-    <fieldset class="wide"><legend>유산소</legend><span class="hint">거리나 시간 중 하나는 꼭 넣어 주세요. 안 한 운동은 비워 두면 돼요</span><div class="rows">${x.cardio.map(cRow).join("")}</div><button type="button" class="btn sm" data-add="cardio">유산소 줄 추가</button></fieldset>
-    <fieldset class="wide"><legend>무산소</legend><span class="hint">무게가 다르면 줄을 나눠 적어요. 맨몸 운동은 무게를 비워 두세요. 종목은 아래 '내 운동 종목'에서 정해요</span><div class="rows">${x.lift.map(lRow).join("")}</div><button type="button" class="btn sm" data-add="lift">무산소 줄 추가</button></fieldset>
+    <fieldset class="wide"><legend>유산소</legend><button type="button" class="ibtn add" data-add="cardio" aria-label="유산소 추가" title="유산소 추가">+</button><span class="hint">거리나 시간 중 하나는 꼭 넣어 주세요. 안 한 운동은 비워 두면 돼요</span><div class="rows">${x.cardio.map(cRow).join("")}</div></fieldset>
+    <fieldset class="wide"><legend>무산소</legend><button type="button" class="ibtn add" data-add="lift" aria-label="무산소 추가" title="무산소 추가">+</button><span class="hint">무게가 다르면 줄을 나눠 적어요. 맨몸 운동은 무게를 비워 두세요. 종목은 아래 '내 운동 종목'에서 정해요</span><div class="rows">${x.lift.map(lRow).join("")}</div></fieldset>
     <label class="wide">메모<textarea name="note">${esc(x.note||"")}</textarea></label>
     <div class="wide"><span class="err" id="dayErr" role="alert"></span><div class="bar-row"><button class="btn pri">저장</button><button type="button" class="btn" data-cancel>취소</button></div></div>
   </form></div>`}
