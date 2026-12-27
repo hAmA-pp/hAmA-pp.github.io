@@ -93,6 +93,18 @@ td .btn+.btn{margin-left:8px}
 .mdet p{margin:8px 0;white-space:pre-wrap}
 .ops{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 
+/* 루틴 체크 */
+.rts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.rt{border:1px solid var(--line);border-radius:var(--r);padding:12px;min-width:0}
+.rt h4{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 4px;font-size:14px;font-weight:600}
+.rt .ck{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 8px;border-radius:var(--r);cursor:pointer}
+.rt .ck:hover{background:var(--subtle)}
+.rt .ck input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--pri);cursor:pointer}
+.rt .ck b{display:block;font-weight:600}
+.rt .ck small{display:block;font-size:12px;color:var(--mut)}
+.rtd{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;color:var(--mut);width:fit-content}
+.rtd input{min-height:32px;padding:3px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--tx)}
+
 /* 입력 양식 */
 .fm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 16px}
 .fm label{display:block;font-size:14px;font-weight:600;min-width:0}
@@ -165,6 +177,7 @@ details.tbl .scroll{max-height:260px;margin-top:4px}
   .mdet{padding-left:4px}
   .fm{grid-template-columns:1fr 1fr}
   .fm input,.fm select,.fm textarea{min-height:44px;font-size:16px}
+  .rtd input{min-height:44px;font-size:16px}
   .filter select{min-height:44px;font-size:16px}
   .grow{display:flex;flex-wrap:wrap;padding:8px;border:1px solid var(--line);border-radius:var(--r)}
   .grow label{order:1;flex:1 1 28%}
@@ -204,7 +217,7 @@ details.tbl .scroll{max-height:260px;margin-top:4px}
 <footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../common/health-calc.js?v=1"></script>
+<script src="../common/health-calc.js?v=2"></script>
 <script>
 /* =========================================================
    헬스: hAmA-data/health/log.json (운동·종목·인바디·목표)
@@ -218,6 +231,7 @@ const today=()=>new Date().toLocaleDateString("sv-SE");
 const CARDIO=["러닝머신","야외 달리기","걷기","자전거","계단","로잉머신","기타"],PARTS=["가슴","등","어깨","팔","하체","코어","전신"];
 let LOG=H.normalize({ex:[{n:"벤치프레스",part:"가슴"},{n:"랫풀다운",part:"등"},{n:"숄더프레스",part:"어깨"},{n:"스쿼트",part:"하체"},{n:"데드리프트",part:"하체"}]});  // 파일이 없을 때만 쓰는 시작 종목
 let SHA=null,GHC=null,READY=false,V="home",OPEN=null,ARM=null,LIM=30,WKS=12,MET="min",EXN="";
+let RF=null,RD=null;   // 루틴 양식 {orig:루틴 id|null, data}, 체크할 날짜(null이면 오늘)
 let DF=null,BF=null;   // 열린 양식 {orig:수정 중인 날짜|null, data}
 
 /* ---------- GitHub ---------- */
@@ -248,7 +262,9 @@ async function saveNow(){
 }
 window.addEventListener("beforeunload",e=>{if(pending||saving){e.preventDefault();e.returnValue=""}});
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),3000)}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function commit(msg){render();dirty();toast(broken?"저장이 멈춰 있어요. 새로고침한 뒤 다시 입력하세요.":msg)}
+function commitQuiet(){render();dirty();if(broken)toast("저장이 멈춰 있어요. 새로고침한 뒤 다시 입력하세요.")}
 
 /* ---------- 공통 ---------- */
 const dLabel=d=>{const x=new Date(d+"T00:00:00");return (x.getFullYear()!==new Date().getFullYear()?String(x.getFullYear()).slice(2)+"/":"")+(x.getMonth()+1)+"/"+x.getDate()+"("+WD[x.getDay()]+")"};
@@ -340,23 +356,56 @@ function vHome(){
 const inp=(name,label,v,extra)=>`<label>${label}<input type="number" inputmode="decimal" step="any" min="0" name="${name}" value="${v==null||v!==v?"":v}" ${extra||""}></label>`;
 const rmBtn=t=>`<button type="button" class="ibtn" data-rm aria-label="${t}" title="${t}">×</button>`;
 const addBtn=(k,t)=>`<button type="button" class="ibtn add" data-add="${k}" aria-label="${t}" title="${t}">+</button>`;
-const cRow=c=>`<div class="grow" data-t="cardio"><label>종류<select name="kind">${opts(CARDIO,c.kind)}</select></label>${inp("km","거리 (km)",c.km)}${inp("inc","경사 (%)",c.inc)}${inp("min","시간 (분)",c.min)}${rmBtn("이 유산소 지우기")}${addBtn("cardio","유산소 추가")}</div>`;
+const cRow=c=>`<div class="grow" data-t="cardio" data-r="${esc(c.r||"")}"><label>종류<select name="kind">${opts(CARDIO,c.kind)}</select></label>${inp("km","거리 (km)",c.km)}${inp("inc","경사 (%)",c.inc)}${inp("min","시간 (분)",c.min)}${rmBtn("이 유산소 지우기")}${addBtn("cardio","유산소 추가")}</div>`;
 const lRow=l=>{const ns=LOG.ex.map(e=>e.n);if(l.n&&!ns.includes(l.n))ns.push(l.n);
-  return `<div class="grow" data-t="lift"><label>종목<select name="n"><option value="">고르기</option>${opts(ns,l.n)}</select></label>${inp("kg","무게 (kg)",l.kg)}${inp("reps","횟수",l.reps)}${inp("sets","세트",l.sets)}${rmBtn("이 무산소 지우기")}${addBtn("lift","무산소 추가")}</div>`};
+  return `<div class="grow" data-t="lift" data-r="${esc(l.r||"")}"><label>종목<select name="n"><option value="">고르기</option>${opts(ns,l.n)}</select></label>${inp("kg","무게 (kg)",l.kg)}${inp("reps","횟수",l.reps)}${inp("sets","세트",l.sets)}${rmBtn("이 무산소 지우기")}${addBtn("lift","무산소 추가")}</div>`};
+const rowSets=x=>`<fieldset class="wide"><legend>유산소</legend><span class="hint">거리나 시간 중 하나는 꼭 넣어 주세요. 안 한 운동은 비워 두면 돼요</span><div class="rows">${(x.cardio.length?x.cardio:[{}]).map(cRow).join("")}</div></fieldset>
+    <fieldset class="wide"><legend>무산소</legend><span class="hint">무게가 다르면 줄을 나눠 적어요. 맨몸 운동은 무게를 비워 두세요. 종목은 아래 '내 운동 종목'에서 정해요</span><div class="rows">${(x.lift.length?x.lift:[{}]).map(lRow).join("")}</div></fieldset>`;
+function rtForm(){const x=RF.data;return `<div class="box" id="rtBox"><h3>${RF.orig?"루틴 수정":"루틴 만들기"}</h3>
+  <form class="fm" id="rtForm" novalidate>
+    <label>루틴 이름<span class="req">*</span><input name="name" maxlength="30" autocomplete="off" value="${esc(x.name)}" placeholder="예: 가슴 날"></label>
+    ${rowSets(x)}
+    <div class="wide"><span class="err" id="rtErr" role="alert"></span><div class="bar-row"><button class="btn pri">루틴 저장</button><button type="button" class="btn" data-cancel>취소</button></div></div>
+  </form></div>`}
+const cText=c=>[c.km&&u(c.km,"km"),c.inc&&"경사 "+u(c.inc,"%"),c.min&&u(c.min,"분")].filter(Boolean).join(", ");
+const lText=l=>`${l.kg?u(l.kg,"kg"):"맨몸"}, ${fmt(l.reps)}회 ${fmt(l.sets)}세트`;
+const items=r=>r.cardio.map(i=>["cardio",i]).concat(r.lift.map(i=>["lift",i]));
+const rtDay=()=>RD||today();
+function rtBox(){
+  return `<div class="box ${RF?"sec":""}"><h3>루틴 체크 ${RF?"":`<button type="button" class="btn sm" data-newrt>루틴 만들기</button>`}</h3>
+  ${LOG.rt.length?`<label class="rtd">체크할 날짜<input type="date" id="rtDate" value="${rtDay()}" max="${today()}"></label>
+  <div class="rts">${LOG.rt.map(r=>{const it=items(r),n=it.filter(([,i])=>H.hasItem(LOG.days,rtDay(),i.r)).length;
+    return `<section class="rt"><h4><span>${esc(r.name)} <span class="${n===it.length?"Label done":"Label"}">${n===it.length?"완료":n+"/"+it.length}</span></span>${n<it.length?`<button type="button" class="btn sm" data-ckall="${r.id}" aria-label="${esc(r.name)} 모두 체크">모두 체크</button>`:""}</h4>
+    ${it.map(([t,i])=>`<label class="ck"><input type="checkbox" data-ck="${i.r}" ${H.hasItem(LOG.days,rtDay(),i.r)?"checked":""}><span><b>${esc(t==="lift"?i.n:i.kind)}</b><small>${t==="lift"?lText(i):cText(i)}</small></span></label>`).join("")}
+    <div class="ops"><button type="button" class="btn sm" data-rtedit="${r.id}">수정</button>${delBtn("rt:"+r.id,"삭제")}</div></section>`}).join("")}</div>
+  <span class="hint" style="margin-top:12px">체크하면 그날 기록에 바로 들어가고, 해제하면 빠져요. 그날만 무게나 횟수가 달랐다면 날짜별 기록에서 수정하세요</span>`
+  :`<p class="empty">자주 하는 운동을 루틴으로 만들어 두면 체크만으로 기록할 수 있어요</p>`}</div>`;
+}
+// 체크·해제. 그날 기록을 수정하는 양식이 열려 있으면 저장할 때 서로 덮어쓰므로 막음
+function check(list,on){
+  keep();
+  if(DF&&DF.orig===rtDay()){render();toast("수정 중인 그날 기록을 먼저 저장하거나 취소해 주세요.");return}
+  list.forEach(([t,i])=>{LOG.days=H.checkItem(LOG.days,rtDay(),t,i,on)});commitQuiet();
+}
+function openRt(r){
+  if(RF&&!r)return show("rtForm");
+  keep();RF={orig:r?r.id:null,data:r?JSON.parse(JSON.stringify(r)):{name:"",cardio:[],lift:[]}};render();$("rtBox").scrollIntoView({block:"nearest"});$("rtForm").elements.name.focus({preventScroll:true});
+}
 function dayForm(){const x=DF.data;return `<div class="box" id="dayBox"><h3>${DF.orig?"운동 기록 수정":"운동 기록하기"}</h3>
   <form class="fm" id="dayForm" novalidate>
     <label>날짜<span class="req">*</span><input type="date" name="d" value="${esc(x.d)}" max="${today()}"></label>
-    <fieldset class="wide"><legend>유산소</legend><span class="hint">거리나 시간 중 하나는 꼭 넣어 주세요. 안 한 운동은 비워 두면 돼요</span><div class="rows">${(x.cardio.length?x.cardio:[{}]).map(cRow).join("")}</div></fieldset>
-    <fieldset class="wide"><legend>무산소</legend><span class="hint">무게가 다르면 줄을 나눠 적어요. 맨몸 운동은 무게를 비워 두세요. 종목은 아래 '내 운동 종목'에서 정해요</span><div class="rows">${(x.lift.length?x.lift:[{}]).map(lRow).join("")}</div></fieldset>
+    ${rowSets(x)}
     <label class="wide">메모<textarea name="note">${esc(x.note||"")}</textarea></label>
     <div class="wide"><span class="err" id="dayErr" role="alert"></span><div class="bar-row"><button class="btn pri">저장</button><button type="button" class="btn" data-cancel>취소</button></div></div>
   </form></div>`}
 const val=e=>e.value===""?(e.validity.badInput?NaN:null):+e.value;
-function readRow(r){const o={};r.querySelectorAll("select").forEach(e=>o[e.name]=e.value);r.querySelectorAll("input").forEach(e=>o[e.name]=val(e));return o}
-function readDay(){const f=$("dayForm"),q=t=>[...f.querySelectorAll(`[data-t=${t}]`)].map(readRow);return {d:f.elements.d.value,cardio:q("cardio"),lift:q("lift"),note:f.elements.note.value}}
+function readRow(r){const o={};r.querySelectorAll("select").forEach(e=>o[e.name]=e.value);r.querySelectorAll("input").forEach(e=>o[e.name]=val(e));if(r.dataset.r)o.r=r.dataset.r;return o}
+const readRows=(f,t)=>[...f.querySelectorAll(`[data-t=${t}]`)].map(readRow);
+function readRt(){const f=$("rtForm");return {name:f.elements.name.value,cardio:readRows(f,"cardio"),lift:readRows(f,"lift")}}
+function readDay(){const f=$("dayForm");return {d:f.elements.d.value,cardio:readRows(f,"cardio"),lift:readRows(f,"lift"),note:f.elements.note.value}}
 function readBody(){const f=$("bodyForm"),o={d:f.elements.d.value};["w","smm","pbf","score","vis"].forEach(k=>o[k]=val(f.elements[k]));return o}
 // 다시 그리기 전에 입력 중인 값을 챙김 (탭 이동, 삭제 확인 등으로 사라지지 않게)
-function keep(){if(DF&&$("dayForm"))DF.data=readDay();if(BF&&$("bodyForm"))BF.data=readBody()}
+function keep(){if(RF&&$("rtForm"))RF.data=readRt();if(DF&&$("dayForm"))DF.data=readDay();if(BF&&$("bodyForm"))BF.data=readBody()}
 const speed=c=>c.km&&c.min?u(c.km/(c.min/60),"km/h"):"—";
 function dayRow(x){
   const open=OPEN===x.d,s=H.daySum(x),names=[...new Set(x.lift.map(l=>l.n))],kinds=[...new Set(x.cardio.map(c=>c.kind))];
@@ -369,8 +418,9 @@ function vWork(){
   const ds=H.byDate(LOG.days).reverse(),st=H.exStats(LOG.days);
   return `
   <p class="lead">${ds.length?`지금까지 ${ds.length}일 운동했어요`:"첫 운동을 기록해 보세요"}</p>
-  ${DF?dayForm():""}
-  <div class="box ${DF?"sec":""}"><h3>날짜별 기록 ${DF?"":`<button type="button" class="btn sm pri" data-newday>운동 기록하기</button>`}</h3>
+  ${RF?rtForm():""}${rtBox()}
+  ${DF?dayForm().replace('class="box"','class="box sec"'):""}
+  <div class="box sec"><h3>날짜별 기록 ${DF?"":`<button type="button" class="btn sm pri" data-newday>운동 기록하기</button>`}</h3>
     ${ds.length?`<ul class="mlist">${ds.slice(0,LIM).map(dayRow).join("")}</ul>${ds.length>LIM?`<div class="bar-row"><button type="button" class="btn" data-more>30일 더 보기</button></div>`:""}`:`<p class="empty">아직 기록이 없어요</p>`}</div>
   <div class="row2 sec">
     <div class="box"><h3>내 운동 종목 <span class="note">${LOG.ex.length}개</span></h3>
@@ -430,7 +480,10 @@ main.addEventListener("click",e=>{
   if(D.goto)return go(D.goto);
   if(D.wk){WKS=+D.wk;render();return refocus(`[data-wk="${WKS}"]`)}
   if(D.met){MET=D.met;render();return refocus(`[data-met="${MET}"]`)}
-  if("cancel" in D){if(V==="work")DF=null;else BF=null;return render()}
+  if("newrt" in D)return openRt(null);
+  if(D.rtedit)return openRt(LOG.rt.find(r=>r.id===D.rtedit));
+  if(D.ckall)return check(items(LOG.rt.find(r=>r.id===D.ckall)),true);
+  if("cancel" in D){keep();const f=b.closest("form").id;if(f==="dayForm")DF=null;else if(f==="rtForm")RF=null;else BF=null;return render()}
   if(D.add){const f=b.closest(".rows");f.insertAdjacentHTML("beforeend",D.add==="cardio"?cRow({}):lRow({}));f.lastElementChild.querySelector("select").focus();return}
   if("rm" in D){const r=b.closest(".grow"),f=r.parentNode,blank=r.dataset.t==="cardio"?cRow({}):lRow({});r.remove();if(!f.children.length)f.innerHTML=blank;f.lastElementChild.querySelector("select").focus();return}  // 한 줄은 남겨 +가 사라지지 않게
   if(D.open){keep();OPEN=OPEN===D.open?null:D.open;ARM=null;render();return refocus(`[data-open="${D.open}"]`)}
@@ -441,26 +494,40 @@ main.addEventListener("click",e=>{
   if(D.del){keep();const k=D.del;
     if(ARM!==k){ARM=k;render();refocus(`[data-del="${k}"]`);setTimeout(()=>{if(ARM===k){ARM=null;keep();render()}},4000);return}
     ARM=null;const [t,d]=k.split(":");
+    if(t==="rt"){LOG.rt=LOG.rt.filter(r=>r.id!==d);if(RF&&RF.orig===d)RF=null;return commit("루틴을 삭제했어요. 이미 체크한 기록은 남아 있어요")}
     if(t==="day"){LOG.days=LOG.days.filter(x=>x.d!==d);if(DF&&DF.orig===d)DF=null}else{LOG.body=LOG.body.filter(x=>x.d!==d);if(BF&&BF.orig===d)BF=null}
     commit("기록을 삭제했어요")}
 });
-main.addEventListener("change",e=>{if(e.target.id==="exSel"){EXN=e.target.value;render();refocus("#exSel")}});
+main.addEventListener("change",e=>{const T=e.target;
+  if(T.dataset.ck){const r=T.dataset.ck;check(LOG.rt.flatMap(items).filter(([,i])=>i.r===r),T.checked);return refocus(`[data-ck="${r}"]`)}
+  if(T.id==="rtDate"){keep();RD=T.value&&T.value<today()?T.value:null;render();return refocus("#rtDate")}
+  if(e.target.id==="exSel"){EXN=e.target.value;render();refocus("#exSel")}});
 main.addEventListener("input",e=>{if(e.target.getAttribute("aria-invalid")){e.target.removeAttribute("aria-invalid");const x=e.target.closest("form").querySelector(".err");if(x)x.textContent=""}});
 function fail(id,msg,el){const er=$(id);er.closest("form").querySelectorAll("[aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"));er.textContent=msg;if(el){el.setAttribute("aria-invalid","true");el.setAttribute("aria-describedby",id);el.focus()}}
 const badNum=f=>[...f.querySelectorAll("input[type=number]")].find(e=>{const v=val(e);return v!==null&&!(v>=0)});
-main.addEventListener("submit",e=>{e.preventDefault();({dayForm:saveDay,bodyForm:saveBody,exForm:saveEx,goalForm:saveGoal})[e.target.id](e.target)});
+main.addEventListener("submit",e=>{e.preventDefault();({dayForm:saveDay,rtForm:saveRt,bodyForm:saveBody,exForm:saveEx,goalForm:saveGoal})[e.target.id](e.target)});
 function badCommon(f,id){
   if(f.elements.d&&(!f.elements.d.value||f.elements.d.value>today())){fail(id,"날짜를 오늘이나 그 전으로 골라 주세요.",f.elements.d);return true}
   const n=badNum(f);if(n){fail(id,"0 이상의 숫자로 넣어 주세요.",n);return true}
 }
-function saveDay(f){
-  if(badCommon(f,"dayErr"))return;
-  const x=readDay();x.note=x.note.trim();
+// 운동 줄 검사 (하루 기록·루틴 공용). 문제가 있으면 알리고 true
+function badRows(f,id){
   for(const r of f.querySelectorAll(".grow")){const o=readRow(r),q=n=>r.querySelector(`[name=${n}]`);
-    if(r.dataset.t==="cardio"){if(o.inc!=null&&!o.km&&!o.min)return fail("dayErr","유산소는 거리나 시간을 넣어 주세요.",q("km"))}
-    else if(o.n||o.kg||o.reps||o.sets){const m=!o.n?["n","종목을 골라 주세요."]:!o.reps?["reps","횟수를 넣어 주세요."]:!o.sets?["sets","세트 수를 넣어 주세요."]:null;if(m)return fail("dayErr","무산소: "+m[1],q(m[0]))}}
-  x.cardio=x.cardio.filter(c=>c.km||c.min);x.lift=x.lift.filter(l=>l.n);
-  if(!x.cardio.length&&!x.lift.length)return fail("dayErr","유산소나 무산소를 한 줄 이상 넣어 주세요.",f.querySelector(".grow input"));
+    if(r.dataset.t==="cardio"){if(o.inc!=null&&!o.km&&!o.min){fail(id,"유산소는 거리나 시간을 넣어 주세요.",q("km"));return true}}
+    else if(o.n||o.kg||o.reps||o.sets){const m=!o.n?["n","종목을 골라 주세요."]:!o.reps?["reps","횟수를 넣어 주세요."]:!o.sets?["sets","세트 수를 넣어 주세요."]:null;if(m){fail(id,"무산소: "+m[1],q(m[0]));return true}}}
+  if(!filled(readRows(f,"cardio"),readRows(f,"lift")).n){fail(id,"유산소나 무산소를 한 줄 이상 넣어 주세요.",f.querySelector(".grow input"));return true}
+}
+const filled=(c,l)=>{const cardio=c.filter(x=>x.km||x.min),lift=l.filter(x=>x.n);return {cardio,lift,n:cardio.length+lift.length}};
+function saveRt(f){
+  if(badCommon(f,"rtErr"))return;
+  const x=readRt(),name=x.name.trim();if(!name)return fail("rtErr","루틴 이름을 넣어 주세요.",f.elements.name);
+  if(badRows(f,"rtErr"))return;
+  const g=filled(x.cardio,x.lift),id=i=>Object.assign(i,{r:i.r||newId()}),r={id:RF.orig||newId(),name,cardio:g.cardio.map(id),lift:g.lift.map(id)};
+  LOG.rt=RF.orig?LOG.rt.map(o=>o.id===r.id?r:o):LOG.rt.concat(r);RF=null;commit("루틴을 저장했어요");
+}
+function saveDay(f){
+  if(badCommon(f,"dayErr")||badRows(f,"dayErr"))return;
+  const x=readDay(),g=filled(x.cardio,x.lift);x.note=x.note.trim();x.cardio=g.cardio;x.lift=g.lift;
   const merged=x.d!==DF.orig&&LOG.days.some(y=>y.d===x.d);
   LOG.days=H.putDay(LOG.days,x,DF.orig);OPEN=x.d;DF=null;commit(merged?"그날 기록에 합쳤어요":"운동을 저장했어요");
 }

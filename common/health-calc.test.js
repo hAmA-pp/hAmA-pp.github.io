@@ -18,4 +18,8 @@ const add={d:"2026-12-21",cardio:[{km:1,min:5}],lift:[],note:"저녁"};
 a.equal(H.putDay(days,add,null).length,3);a.equal(H.putDay(days,add,null)[0].cardio.length,3);a.equal(H.putDay(days,add,null)[0].lift.length,2);
 a.equal(H.putDay(days,add,"2026-12-21").find(x=>x.d==="2026-12-21").cardio.length,1);
 a.equal(H.putDay(days,add,"2026-12-20").length,2);
+const it={r:"a",n:"벤치",kg:60,reps:10,sets:3},on=H.checkItem(days,"2026-12-26","lift",it,true);
+a.equal(on.length,4);a.ok(H.hasItem(on,"2026-12-26","a"));a.equal(H.checkItem(on,"2026-12-26","lift",it,true),on);
+a.deepEqual(H.checkItem(on,"2026-12-26","lift",it,false),days);
+const same=H.checkItem(days,"2026-12-21","lift",it,true);a.equal(same.length,3);a.equal(H.checkItem(same,"2026-12-21","lift",it,false).find(x=>x.d==="2026-12-21").lift.length,2);
 console.log("ok");
