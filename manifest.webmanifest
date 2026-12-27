@@ -80,6 +80,17 @@
           "sizes": "192x192"
         }
       ]
+    },
+    {
+      "name": "헬스",
+      "short_name": "헬스",
+      "url": "health/",
+      "icons": [
+        {
+          "src": "icon/favicon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
