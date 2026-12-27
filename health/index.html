@@ -35,7 +35,8 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;border-radius:2px;background:var(--tab)}
 .tab .Counter{margin-left:4px}
 
-main{max-width:1280px;margin:0 auto;padding:24px 24px 48px}
+main{max-width:1280px;margin:0 auto;padding:24px}
+footer.foot{margin-top:0;padding-top:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .view{display:none}.view.on{display:block}
 .lead{margin:0 0 16px;font-size:20px;font-weight:600;line-height:1.4}
 .sec{margin-top:16px}
@@ -185,7 +186,7 @@ html{scrollbar-gutter:stable;scroll-padding-top:128px}
 
 @media (max-width:720px){.tabs{top:56px}}
 @media (max-width:760px){
-  main{padding:16px 16px 32px}
+  main{padding:16px}
   .tabs .in{padding:0 16px}
   .lead{font-size:17px;margin-bottom:12px}
   .kpis{grid-template-columns:1fr 1fr}
