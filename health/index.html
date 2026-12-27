@@ -102,6 +102,12 @@ td .btn+.btn{margin-left:8px}
 .rt .ck input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--pri);cursor:pointer}
 .rt .ck b{display:block;font-weight:600}
 .rt .ck small{display:block;font-size:12px;color:var(--mut)}
+.rt{display:flex;flex-direction:column}
+.rt .ops{margin-top:auto;padding-top:8px}
+.rt ul{margin:0;padding:0;list-style:none}
+.rt li{padding:4px 0}
+.rt li b{font-weight:600}
+.rt li small{font-size:12px;color:var(--mut);margin-left:4px}
 .rtd{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;color:var(--mut);width:fit-content}
 .rtd input{min-height:32px;padding:3px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--tx)}
 
@@ -204,6 +210,7 @@ details.tbl .scroll{max-height:260px;margin-top:4px}
       <button class="tab" role="tab" data-v="work" aria-selected="false">운동 기록</button>
       <button class="tab" role="tab" data-v="body" aria-selected="false">인바디</button>
       <button class="tab" role="tab" data-v="goal" aria-selected="false">목표</button>
+      <button class="tab" role="tab" data-v="set" aria-selected="false">운동 설정</button>
     </div>
   </div>
 </nav>
@@ -213,6 +220,7 @@ details.tbl .scroll{max-height:260px;margin-top:4px}
   <section class="view" id="v-work"></section>
   <section class="view" id="v-body"></section>
   <section class="view" id="v-goal"></section>
+  <section class="view" id="v-set"></section>
 </main>
 <footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -360,7 +368,7 @@ const cRow=c=>`<div class="grow" data-t="cardio" data-r="${esc(c.r||"")}"><label
 const lRow=l=>{const ns=LOG.ex.map(e=>e.n);if(l.n&&!ns.includes(l.n))ns.push(l.n);
   return `<div class="grow" data-t="lift" data-r="${esc(l.r||"")}"><label>종목<select name="n"><option value="">고르기</option>${opts(ns,l.n)}</select></label>${inp("kg","무게 (kg)",l.kg)}${inp("reps","횟수",l.reps)}${inp("sets","세트",l.sets)}${rmBtn("이 무산소 지우기")}${addBtn("lift","무산소 추가")}</div>`};
 const rowSets=x=>`<fieldset class="wide"><legend>유산소</legend><span class="hint">거리나 시간 중 하나는 꼭 넣어 주세요. 안 한 운동은 비워 두면 돼요</span><div class="rows">${(x.cardio.length?x.cardio:[{}]).map(cRow).join("")}</div></fieldset>
-    <fieldset class="wide"><legend>무산소</legend><span class="hint">무게가 다르면 줄을 나눠 적어요. 맨몸 운동은 무게를 비워 두세요. 종목은 아래 '내 운동 종목'에서 정해요</span><div class="rows">${(x.lift.length?x.lift:[{}]).map(lRow).join("")}</div></fieldset>`;
+    <fieldset class="wide"><legend>무산소</legend><span class="hint">무게가 다르면 줄을 나눠 적어요. 맨몸 운동은 무게를 비워 두세요. 종목은 '운동 설정' 탭에서 정해요</span><div class="rows">${(x.lift.length?x.lift:[{}]).map(lRow).join("")}</div></fieldset>`;
 function rtForm(){const x=RF.data;return `<div class="box" id="rtBox"><h3>${RF.orig?"루틴 수정":"루틴 만들기"}</h3>
   <form class="fm" id="rtForm" novalidate>
     <label>루틴 이름<span class="req">*</span><input name="name" maxlength="30" autocomplete="off" value="${esc(x.name)}" placeholder="예: 가슴 날"></label>
@@ -372,14 +380,13 @@ const lText=l=>`${l.kg?u(l.kg,"kg"):"맨몸"}, ${fmt(l.reps)}회 ${fmt(l.sets)}�
 const items=r=>r.cardio.map(i=>["cardio",i]).concat(r.lift.map(i=>["lift",i]));
 const rtDay=()=>RD||today();
 function rtBox(){
-  return `<div class="box ${RF?"sec":""}"><h3>루틴 체크 ${RF?"":`<button type="button" class="btn sm" data-newrt>루틴 만들기</button>`}</h3>
+  return `<div class="box"><h3>루틴 체크</h3>
   ${LOG.rt.length?`<label class="rtd">체크할 날짜<input type="date" id="rtDate" value="${rtDay()}" max="${today()}"></label>
   <div class="rts">${LOG.rt.map(r=>{const it=items(r),n=it.filter(([,i])=>H.hasItem(LOG.days,rtDay(),i.r)).length;
     return `<section class="rt"><h4><span>${esc(r.name)} <span class="${n===it.length?"Label done":"Label"}">${n===it.length?"완료":n+"/"+it.length}</span></span>${n<it.length?`<button type="button" class="btn sm" data-ckall="${r.id}" aria-label="${esc(r.name)} 모두 체크">모두 체크</button>`:""}</h4>
-    ${it.map(([t,i])=>`<label class="ck"><input type="checkbox" data-ck="${i.r}" ${H.hasItem(LOG.days,rtDay(),i.r)?"checked":""}><span><b>${esc(t==="lift"?i.n:i.kind)}</b><small>${t==="lift"?lText(i):cText(i)}</small></span></label>`).join("")}
-    <div class="ops"><button type="button" class="btn sm" data-rtedit="${r.id}">수정</button>${delBtn("rt:"+r.id,"삭제")}</div></section>`}).join("")}</div>
+    ${it.map(([t,i])=>`<label class="ck"><input type="checkbox" data-ck="${i.r}" ${H.hasItem(LOG.days,rtDay(),i.r)?"checked":""}><span><b>${esc(t==="lift"?i.n:i.kind)}</b><small>${t==="lift"?lText(i):cText(i)}</small></span></label>`).join("")}</section>`}).join("")}</div>
   <span class="hint" style="margin-top:12px">체크하면 그날 기록에 바로 들어가고, 해제하면 빠져요. 그날만 무게나 횟수가 달랐다면 날짜별 기록에서 수정하세요</span>`
-  :`<p class="empty">자주 하는 운동을 루틴으로 만들어 두면 체크만으로 기록할 수 있어요</p>`}</div>`;
+  :`<p class="empty">자주 하는 운동을 루틴으로 만들어 두면 체크만으로 기록할 수 있어요<br><button type="button" class="btn" data-goto="set" style="margin-top:12px">운동 설정으로 가기</button></p>`}</div>`;
 }
 // 체크·해제. 그날 기록을 수정하는 양식이 열려 있으면 저장할 때 서로 덮어쓰므로 막음
 function check(list,on){
@@ -418,17 +425,26 @@ function vWork(){
   const ds=H.byDate(LOG.days).reverse(),st=H.exStats(LOG.days);
   return `
   <p class="lead">${ds.length?`지금까지 ${ds.length}일 운동했어요`:"첫 운동을 기록해 보세요"}</p>
-  ${RF?rtForm():""}${rtBox()}
+  ${rtBox()}
   ${DF?dayForm().replace('class="box"','class="box sec"'):""}
   <div class="box sec"><h3>날짜별 기록 ${DF?"":`<button type="button" class="btn sm pri" data-newday>운동 기록하기</button>`}</h3>
     ${ds.length?`<ul class="mlist">${ds.slice(0,LIM).map(dayRow).join("")}</ul>${ds.length>LIM?`<div class="bar-row"><button type="button" class="btn" data-more>30일 더 보기</button></div>`:""}`:`<p class="empty">아직 기록이 없어요</p>`}</div>
-  <div class="row2 sec">
-    <div class="box"><h3>내 운동 종목 <span class="note">${LOG.ex.length}개</span></h3>
+  <div class="box sec"><h3>종목별 정리 <span class="note">전체 기간</span></h3>${st.length?table(["종목","한 날","세트","최고 무게","마지막"],st.map(e=>[esc(e.n),e.days+"일",fmt(e.sets),e.kg?u(e.kg,"kg"):"맨몸",dLabel(e.last)])):`<p class="empty">무산소 운동을 기록하면 정리돼요</p>`}</div>`;
+}
+
+/* ---------- 운동 설정: 루틴, 내 운동 종목 ---------- */
+function vSet(){
+  return `
+  <p class="lead">${LOG.rt.length?`루틴 ${LOG.rt.length}개, 운동 종목 ${LOG.ex.length}개`:"루틴을 만들면 '운동 기록' 탭에서 체크할 수 있어요"}</p>
+  ${RF?rtForm():""}
+  <div class="box ${RF?"sec":""}"><h3>내 루틴 ${RF?"":`<button type="button" class="btn sm pri" data-newrt>루틴 만들기</button>`}</h3>
+    ${LOG.rt.length?`<div class="rts">${LOG.rt.map(r=>`<section class="rt"><h4>${esc(r.name)}</h4><ul>${items(r).map(([t,i])=>`<li><b>${esc(t==="lift"?i.n:i.kind)}</b> <small>${t==="lift"?lText(i):cText(i)}</small></li>`).join("")}</ul>
+      <div class="ops"><button type="button" class="btn sm" data-rtedit="${r.id}">수정</button>${delBtn("rt:"+r.id,"삭제")}</div></section>`).join("")}</div>
+    <span class="hint" style="margin-top:12px">루틴을 고치거나 지워도 이미 체크한 기록은 그대로 남아요</span>`:`<p class="empty">아직 루틴이 없어요</p>`}</div>
+  <div class="box sec"><h3>내 운동 종목 <span class="note">${LOG.ex.length}개</span></h3>
       ${LOG.ex.length?`<ul class="exl">${LOG.ex.map((e,i)=>`<li>${esc(e.n)} <small>${esc(e.part)}</small><button type="button" class="ibtn" data-exrm="${i}" aria-label="${esc(e.n)} 빼기" title="목록에서 빼기">×</button></li>`).join("")}</ul>`:`<p class="empty">종목을 추가하면 기록할 때 고를 수 있어요</p>`}
       <form class="fm" id="exForm" novalidate><label>종목 이름<input name="n" maxlength="30" autocomplete="off"></label><label>부위<select name="part">${opts(PARTS)}</select></label>
-        <div class="wide"><button class="btn">종목 추가</button><span class="err" id="exErr" role="alert"></span><span class="hint">목록에서 빼도 이미 적은 기록은 그대로 남아요</span></div></form></div>
-    <div class="box"><h3>종목별 정리 <span class="note">전체 기간</span></h3>${st.length?table(["종목","한 날","세트","최고 무게","마지막"],st.map(e=>[esc(e.n),e.days+"일",fmt(e.sets),e.kg?u(e.kg,"kg"):"맨몸",dLabel(e.last)])):`<p class="empty">무산소 운동을 기록하면 정리돼요</p>`}</div>
-  </div>`;
+        <div class="wide"><button class="btn">종목 추가</button><span class="err" id="exErr" role="alert"></span><span class="hint">목록에서 빼도 이미 적은 기록은 그대로 남아요</span></div></form></div>`;
 }
 
 /* ---------- 인바디 ---------- */
@@ -458,7 +474,7 @@ function vGoal(){
 }
 
 /* ---------- 렌더 & 이벤트 ---------- */
-const VIEWS={home:vHome,work:vWork,body:vBody,goal:vGoal};
+const VIEWS={home:vHome,work:vWork,body:vBody,goal:vGoal,set:vSet};
 function render(){
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.v===V)));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+V));
