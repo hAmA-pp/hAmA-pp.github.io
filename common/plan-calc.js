@@ -1,5 +1,5 @@
 // 연간 계획(목표·가계부) 계산 (연간 계획 화면과 메인 대시보드가 함께 씀). 화면 코드 없음, 순수 계산만.
-// d: hAmA-data/plan/YYYY.json(연도별), st: 화면에서 입력 중인 값 {ED, CHECKED} (대시보드는 비워서 넘기면 d에 저장된 값을 씀)
+// d: hAmA-data/plan/YYYY.json(연도별), st: 화면에서 입력 중인 값 {ED, CHECKED}과 헬스 인바디 기록 body(health/log.json) (대시보드는 비워서 넘기면 d에 저장된 값을 씀)
 // 저장 형식: data.json에 ED(목표별 월 기록, "목표번호:월" → {s|v|why}), RET(월 회고), CHECKED(점검 완료한 달)가 함께 들어감
 (function(g){
   // 이번 달: 계획 연도가 올해면 오늘 날짜의 달(데이터의 NOW보다 늦으면), 아니면 데이터의 NOW 그대로
@@ -26,7 +26,12 @@
       const n=ks.reduce((s,k)=>s+g.days[k],0),y=+d.META.year,left=Math.ceil((new Date(y,m,1)-new Date())/864e5); // left: 오늘을 포함해 남은 날(지난달은 0 이하)
       return {n,logged:ks.length,left,ok:g.day.dir==="<="?n<=g.day.goal:n>=g.day.goal};
     }
+    const isBody=g=>g.k==="num"&&(g.auto==="w"||g.auto==="smm"||g.auto==="pbf");
     function rec(g,m){
+      if(isBody(g)){ // 그 달에 마지막으로 잰 인바디 값
+        const p=d.META.year+"-"+String(m).padStart(2,"0"),b=((st&&st.body)||[]).filter(x=>x.d.startsWith(p)&&x[g.auto]!=null).sort((x,y)=>x.d<y.d?1:-1)[0];
+        if(b)return {v:b[g.auto],d:b.d};
+      }
       const gi=GOALS.indexOf(g),e=ED[gi+":"+m];
       if(dayOn(g)){
         const i=dayInfo(g,m),why=e&&e.why;
@@ -78,7 +83,7 @@
       const show=book(showM)&&!book(showM).empty?book(showM):null;
       return {M,all,cum,nets,savOk,monthly,done,left:monthly.length-done,showM,show,areas:AREAS.filter(Boolean).map(a=>({a,n:GOALS.filter(x=>x.a===a).length,r:areaRate(a)}))};
     }
-    return {book,pIdx,dayOn,dayInfo,rec,met,periods,total,rate,avg,areaRate,summary};
+    return {book,pIdx,dayOn,dayInfo,isBody,rec,met,periods,total,rate,avg,areaRate,summary};
   };
   g.PlanCalc.nowOf=nowOf;
 })(window);

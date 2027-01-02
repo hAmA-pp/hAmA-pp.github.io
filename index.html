@@ -183,7 +183,7 @@
 
 <script src="common/tqqq-calc.js?v=1"></script>
 <script src="common/cal-calc.js?v=2"></script>
-<script src="common/plan-calc.js?v=6"></script>
+<script src="common/plan-calc.js?v=7"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -407,7 +407,7 @@
     return s;
   }
   function plPaint(d){
-    lastPl=d;lastW=$("dPl").clientWidth;d.NOW=PlanCalc.nowOf(d);var C=PlanCalc(d),s=C.summary(),M=d.META||{};
+    lastPl=d;lastW=$("dPl").clientWidth;d.NOW=PlanCalc.nowOf(d);var C=PlanCalc(d,{body:d.body}),s=C.summary(),M=d.META||{};
     var st=stat("연간 달성률",Math.round(s.all*100)+"%","목표 "+d.GOALS.length+"개 평균")
       +stat(s.M+"월 점검",s.left?s.left+"개 남음":"모두 기록됨","매월 목표 "+s.monthly.length+"개 중 "+s.done+"개 기록")
       +(s.show?stat(s.showM+"월 순수지",man(s.show.net),"수입 "+man(s.show.inc)+", 지출 "+man(s.show.out),s.show.net<0?"dn":""):"")
@@ -422,7 +422,8 @@
   window.addEventListener("resize",function(){clearTimeout(rsz);rsz=setTimeout(function(){var w=$("dPl").clientWidth;if(lastPl&&w!==lastW){lastW=w;plPaint(lastPl)}},150)});
   function loadPl(c){
     if(!c.token){$("dPl").innerHTML=NEED;return}
-    (function(){var y=new Date().getFullYear();return ghGet(c,"hAmA-data","main","plan/"+y+".json").catch(function(){return ghGet(c,"hAmA-data","main","plan/"+(y-1)+".json")})})().then(plPaint)   // 연도별 파일, 올해 것이 없으면 작년
+    (function(){var y=new Date().getFullYear();return ghGet(c,"hAmA-data","main","plan/"+y+".json").catch(function(){return ghGet(c,"hAmA-data","main","plan/"+(y-1)+".json")})})()
+      .then(function(d){return ghGet(c,"hAmA-data","main","health/log.json").catch(function(){return {}}).then(function(h){d.body=h.body;plPaint(d)})})   // 연도별 파일, 올해 것이 없으면 작년
       .catch(function(e){$("dPl").innerHTML='<p class="wait">불러오지 못했습니다: '+esc(e.message)+'. <a href="#connect">연결 설정 확인</a></p>'});
   }
   // 일정 (hAmA-data/calendar)

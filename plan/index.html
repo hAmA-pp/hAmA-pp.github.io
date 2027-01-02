@@ -341,7 +341,7 @@ textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
 <footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../common/plan-calc.js?v=6"></script>
+<script src="../common/plan-calc.js?v=7"></script>
 <script>
 /* =========================================================
    데이터는 비공개 저장소에서 불러온다 (이 파일에는 개인 정보를 넣지 않는다)
@@ -353,7 +353,7 @@ const $=id=>document.getElementById(id);
 const won=n=>Math.round(n).toLocaleString("ko-KR");
 const man=n=>{const v=n/10000;return (v<0?"-":"")+Math.abs(v).toLocaleString("ko-KR",{maximumFractionDigits:Math.abs(v)<10?1:0})+"만"};
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let M=1, ED={}, RET={}, CHECKED={};
+let M=1, ED={}, RET={}, CHECKED={}, BODY=[], BODYERR=false;   // BODY: 헬스 인바디 기록(읽기만, 계획 파일에는 저장하지 않음)
 
 // 계산은 ../common/plan-calc.js (메인 대시보드와 공용). 데이터를 불러오면 C를 만든다
 let C=null;
@@ -443,7 +443,7 @@ function vGoals(){
     <h2 class="sub-h">TRACKER${AREA?" · "+AREA:""}</h2>
     ${AREA?`<p class="note" style="margin:0 0 12px"><button type="button" data-area="" style="color:var(--ac)">전체 보기</button></p>`:""}
     <div class="scroll"><table>${head}${rows}</table></div>
-    <div class="legend"><span><span class="o">●</span> 달성</span><span>✕ 미달성</span><span>숫자 = 기록값 (저축은 만원)</span><span><span class="chip">자동</span> 가계부에서 가져옴</span></div>
+    <div class="legend"><span><span class="o">●</span> 달성</span><span>✕ 미달성</span><span>숫자 = 기록값 (저축은 만원)</span><span><span class="chip">자동</span> 가계부·헬스에서 가져옴</span></div>
   </div>
   ${lg&&(!AREA||AREA===lg.a)?`<div class="sec box"><h3>${esc(lg.logTitle||"기록")} · ${lg.log.length}건 <span class="note">메모 대신 기록으로</span></h3><ul class="gl">${lg.log.map(x=>`<li><span class="nm">${esc(x)}</span></li>`).join("")}</ul></div>`:""}`;
 }
@@ -479,6 +479,7 @@ function ctl(g){
   if(right);
   else if(g.auto==="net"){const b=book(M);right=`<div class="auto">가계부 연동<br><b class="num">${b?(b.empty?"기록 전":man(b.net)):"—"}</b></div>`}
   else if(g.auto==="book"){const b=BUD[M];right=`<div class="auto">가계부 연동<br><b>${b&&b.tx.length?"기록 있음 ●":"이번 달 기록 전"}</b></div>`}
+  else if(C.isBody(g)){right=`<div class="auto">${r.d?`헬스 인바디 ${+r.d.slice(5,7)}월 ${+r.d.slice(8)}일`:BODYERR?"헬스 기록을 불러오지 못했어요":"이번 달 측정 전"}<br>${r.v!=null?`<b class="num">${r.v}${esc(g.unit||"")}</b>`:'<a href="../health/#body">인바디 기록하기</a>'}</div>`}
   else if(g.auto==="local"){right=`<div class="auto">결제수단 '${esc(META.localLabel)}' 합계<br><b class="num">${r.used!=null?won(r.used)+" / "+won(r.lim):"0 / "+won(META.localLimit)}</b></div>`}
   else if(g.k==="chk"){
     if(g.p!=="M"){const ps=g.p==="Q"?"분기":"반기";
@@ -631,7 +632,7 @@ function netChart(){
 /* ---------- 목표 편집 (연도별 목표·영역·기본 정보) ---------- */
 const KIND={chk:"달성 체크",num:"숫자 기록",cnt:"횟수 누적",sum:"금액 누적",ms:"진행 상태",ratio:"한도 사용률"};
 const PER={M:"매월",Q:"분기",H:"반기",Y:"연간"};
-const AUTO={"":"직접 입력",net:"가계부 순수지",book:"가계부 기록 여부",check:"월간점검 완료"};
+const AUTO={"":"직접 입력",net:"가계부 순수지",book:"가계부 기록 여부",check:"월간점검 완료",pbf:"인바디 체지방률",smm:"인바디 골격근량",w:"인바디 체중"};
 const DAY={"":"안 함",n:"횟수 세기",b:"했음·못 했음"};
 let CREATE=false,GARM=null;
 const opt=(map,val)=>Object.entries(map).map(([k,l])=>`<option value="${k}" ${String(val??"")===k?"selected":""}>${l}</option>`).join("");
@@ -851,7 +852,8 @@ document.querySelector("main").addEventListener("change",e=>{
   else if(f==="k"){g.k=v;if(v==="ms"){delete g.p;g.s=g.s||"todo"}else if(!g.p)g.p="M";if(v==="num"&&!g.dir)g.dir=">="}
   else if(f==="day"){if(v)g.day=Object.assign({dir:">=",goal:1},g.day,{t:v});else delete g.day}
   else if(f==="dgoal"||f==="ddir"){if(f==="ddir")g.day.dir=v;else g.day.goal=Math.round(+v)||0;g.day.goal=Math.max(g.day.dir===">="?1:0,g.day.goal)}
-  else if(f==="auto"){if(v)g.auto=v;else delete g.auto;if(v==="net"&&g.k!=="sum"){g.k="num";g.dir=">=";g.unit="원";if(g.goal==null)g.goal=META.saveGoal;g.p="M"}}
+  else if(f==="auto"){if(v)g.auto=v;else delete g.auto;if(v==="net"&&g.k!=="sum"){g.k="num";g.dir=">=";g.unit="원";if(g.goal==null)g.goal=META.saveGoal;g.p="M"}
+    if(["pbf","smm","w"].includes(v)){g.k="num";g.p="M";g.unit=v==="pbf"?"%":"kg";g.dir=v==="smm"?">=":"<=";delete g.day}}
   else g[f]=v.trim();
   editDirty(["k","auto","p","day","dgoal","ddir"].includes(f));
 });
@@ -876,21 +878,29 @@ function paintYears(){
   $("years").innerHTML=YEARS.map(y=>`<button type="button" class="ychip" data-year="${y}" aria-pressed="${y===YEAR&&!CREATE}">${y}</button>`).join("")
     +`<button type="button" class="ychip add" id="yNew" aria-pressed="${CREATE}">+ 새 연도</button>`;
 }
+const unb64=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),x=>x.charCodeAt(0))));
+// 헬스 인바디 기록 읽기. 실패해도 연간 계획은 그대로 쓴다
+async function loadBody(){
+  try{const r=await fetch(apiUrl("health/log.json")+"?ref="+BRANCH,{cache:"no-store",headers:ghHd()});
+    if(!r.ok&&r.status!==404)throw 0;
+    const a=r.ok?unb64((await r.json()).content).body||[]:[];BODY.splice(0,BODY.length,...a);BODYERR=false}
+  catch(e){BODYERR=true}
+}
 // quiet: 다시 볼 때 조용히 새로 읽기. 그사이 입력했으면 그대로 두고, 바뀐 게 없으면 건너뛴다
 async function openYear(y,quiet){
   if(pending||saving){await saveNow()}
-  const r=await fetch(apiUrl(pathOf(y))+"?ref="+BRANCH,{cache:"no-store",headers:ghHd()});
+  const body=loadBody(),r=await fetch(apiUrl(pathOf(y))+"?ref="+BRANCH,{cache:"no-store",headers:ghHd()});
   if(!r.ok)throw new Error(r.status===404?y+"년 계획 파일이 없어요":"GitHub 오류 ("+r.status+")");
-  const j=await r.json(),bin=atob(j.content.replace(/\s/g,""));
+  const j=await r.json();await body;
   if(quiet&&(pending||saving||y!==YEAR||(j.sha===SHA&&PlanCalc.nowOf(DATA)===NOW)))return;
   const keepM=quiet&&M!==NOW?M:0,keepA=quiet?AREA:null;
-  const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,x=>x.charCodeAt(0))));
+  const d=unb64(j.content);
   ({AREAS,MANDAL,GOALS,SUM,BUD,CAT,META}=d);
   NOW=PlanCalc.nowOf(d);d.NOW=NOW;                      // 이번 달: 올해면 오늘의 달, 지난해면 12월, 다음 해면 1월
   [ED,RET,CHECKED].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));
   Object.assign(ED,d.ED||{});Object.assign(RET,d.RET||{});Object.assign(CHECKED,d.CHECKED||{}); // 저장된 입력값
   DATA=d;SHA=j.sha;YEAR=y;broken=false;AREA=keepA;GARM=null;if(!quiet)BACK=0;
-  C=PlanCalc(d,{ED,CHECKED});
+  C=PlanCalc(d,{ED,CHECKED,body:BODY});
   M=keepM||NOW;$("sub").textContent=META.year+"년 · "+(META.theme||"목표, 월간점검, 가계부");setSave("ok","입력하면 자동으로 저장돼요");
   try{localStorage.setItem("hama-plan-year",String(y))}catch(e){}
   paintYears();
