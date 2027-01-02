@@ -19,8 +19,20 @@
     }
     // 목표의 m월 기록 (점검 화면에서 입력한 값이 우선)
     function pIdx(g,m){return g.p==="Q"?Math.ceil(m/3)-1:g.p==="H"?(m<=6?0:1):m-1}
+    // 오늘 기록: g.day={t:"n"(횟수)|"b"(했음·못 했음), dir, goal}, g.days={"MM-DD":횟수 또는 1|0}. 매월 체크 목표에서만 쓴다
+    const dayOn=g=>!!(g.day&&g.k==="chk"&&g.p==="M"&&!g.auto);
+    function dayInfo(g,m){
+      const p=String(m).padStart(2,"0")+"-",ks=Object.keys(g.days||{}).filter(k=>k.startsWith(p));
+      const n=ks.reduce((s,k)=>s+g.days[k],0),y=+d.META.year,left=Math.ceil((new Date(y,m,1)-new Date())/864e5); // left: 오늘을 포함해 남은 날(지난달은 0 이하)
+      return {n,logged:ks.length,left,ok:g.day.dir==="<="?n<=g.day.goal:n>=g.day.goal};
+    }
     function rec(g,m){
       const gi=GOALS.indexOf(g),e=ED[gi+":"+m];
+      if(dayOn(g)){
+        const i=dayInfo(g,m),why=e&&e.why;
+        // 기록이 없는 달은 직접 고른 값(e)을 쓴다. '이하' 목표는 빠뜨린 기록이 있을 수 있어 확인(e.s)해야 달성
+        if(i.logged)return {n:i.n,why,s:g.day.dir==="<="?(!i.ok?"x":e&&e.s==="o"?"o":undefined):i.ok?"o":i.left<=0?"x":undefined};
+      }
       if(e)return e;
       if(g.auto==="net"){const b=book(m);return b&&!b.empty?{v:b.net}:{}}
       if(g.auto==="check"&&m===NOW&&CHECKED[m])return {s:"o"};
@@ -66,7 +78,7 @@
       const show=book(showM)&&!book(showM).empty?book(showM):null;
       return {M,all,cum,nets,savOk,monthly,done,left:monthly.length-done,showM,show,areas:AREAS.filter(Boolean).map(a=>({a,n:GOALS.filter(x=>x.a===a).length,r:areaRate(a)}))};
     }
-    return {book,pIdx,rec,met,periods,total,rate,avg,areaRate,summary};
+    return {book,pIdx,dayOn,dayInfo,rec,met,periods,total,rate,avg,areaRate,summary};
   };
   g.PlanCalc.nowOf=nowOf;
 })(window);

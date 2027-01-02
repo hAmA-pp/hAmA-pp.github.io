@@ -1,0 +1,16 @@
+// 오늘 기록 판정 점검: node common/plan-calc.test.js
+const assert=require("assert");global.window={};require("./plan-calc.js");
+const Y=new Date().getFullYear(),mk=(year,day,days,ED)=>{const g={a:"가",n:"목표",k:"chk",p:"M",day,days};return [window.PlanCalc({META:{year},NOW:1,AREAS:["가"],GOALS:[g],SUM:{},BUD:{},ED:ED||{},CHECKED:{}}),g]};
+const s=(...a)=>{const [C,g]=mk(...a);return C.rec(g,1).s};
+const ge={t:"n",dir:">=",goal:5},le={t:"n",dir:"<=",goal:3},b={t:"b",dir:">=",goal:2};
+assert.equal(s(Y-1,ge,{"01-03":3,"01-09":2}),"o");
+assert.equal(s(Y-1,ge,{"01-03":3,"02-09":2}),"x");               // 다른 달은 세지 않고, 지난달 모자람은 미달성
+assert.equal(s(Y+1,ge,{"01-03":3}),undefined);                   // 아직 안 끝난 달은 판정 보류
+assert.equal(s(Y-1,le,{"01-03":2}),undefined);                   // '이하'는 확인해야 달성
+assert.equal(s(Y-1,le,{"01-03":2},{"0:1":{s:"o"}}),"o");
+assert.equal(s(Y+1,le,{"01-03":4},{"0:1":{s:"o"}}),"x");         // 확인한 뒤 넘겨도 미달성
+assert.equal(s(Y-1,b,{"01-01":1,"01-02":0,"01-03":1}),"o");
+assert.equal(s(Y-1,b,{"01-01":0}),"x");
+assert.equal(s(Y-1,ge,{},{"0:1":{s:"o"}}),"o");                  // 기록이 없는 달은 직접 고른 값
+assert.equal(s(Y-1,ge,undefined),undefined);
+console.log("ok");

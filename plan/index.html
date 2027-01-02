@@ -145,6 +145,28 @@ td.rate{font-weight:600}
 .step button{width:32px;height:30px;color:var(--mut);background:var(--subtle)}
 .step button:hover{color:var(--tx);background:var(--hover)}
 .step span{min-width:36px;text-align:center}
+/* 오늘 기록: 날짜 칸(.days)은 그 달의 하루하루 */
+.tdy{margin-bottom:24px}
+.tdy h3{margin:0;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:600;background:var(--subtle);border-bottom:1px solid var(--line)}
+.tdy .step{background:var(--bg);font-weight:400}
+.tdy .step span{padding:0 8px;font-variant-numeric:tabular-nums}
+.tdy .step button:disabled{opacity:.4;cursor:default}
+.tdy button{touch-action:manipulation}
+.tdy button:active:not(:disabled){background:var(--line)}
+.tdy button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.tdy .ci{grid-template-columns:minmax(150px,1fr) minmax(0,440px) 168px}
+.tdy .ci>:last-child{justify-self:end}
+.tdy .ci small b{color:var(--tx);font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px}
+.days i,.dkey i{border-radius:2px;background:var(--hover)}
+.days i{aspect-ratio:1}
+.days .y,.dkey .y{background:var(--ok)}
+.days .w,.dkey .w{background:var(--warn-fg)}
+.days .no,.dkey .no{background:none;box-shadow:inset 0 0 0 1.5px var(--mut)}
+.days .off{opacity:.4}
+.days .sel{outline:2px solid var(--ac);outline-offset:1px}
+.dkey{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:8px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+.dkey i{display:inline-block;width:10px;height:10px;margin-right:4px}
 textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
 .btn{display:inline-block;padding:5px 16px;min-height:32px;line-height:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--subtle);color:var(--tx);font-size:14px;font-weight:500}
 .btn:hover{background:var(--hover);text-decoration:none}
@@ -274,6 +296,11 @@ textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
   .tx .rw{min-height:44px}
   .tx .del{width:44px;height:44px}
   .month span{min-width:48px}
+  .tdy .ci{grid-template-columns:1fr auto}
+  .tdy .days{order:1;grid-column:1/-1}
+  .tdy .step button{width:44px;height:44px}
+  .tdy .seg{gap:8px}
+  .tdy .seg button{min-height:44px}
 }
 </style>
 </head>
@@ -314,7 +341,7 @@ textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
 <footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../common/plan-calc.js?v=4"></script>
+<script src="../common/plan-calc.js?v=5"></script>
 <script>
 /* =========================================================
    데이터는 비공개 저장소에서 불러온다 (이 파일에는 개인 정보를 넣지 않는다)
@@ -342,7 +369,38 @@ function cellMark(g,m){
   if(g.k==="cnt"||g.k==="sum"){if(r.v==null||r.v===0)return '<span class="x">·</span>';return `<span class="v num">${g.k==="sum"?man(r.v):r.v+"회"}</span>`}
   if(r.s==="o")return `<span class="o" title="${esc(r.note||"달성")}">●</span>`;
   if(r.s==="x")return '<span class="x" title="미달성">✕</span>';
+  if(r.n!=null)return `<span class="v num">${r.n}${dUnit(g)}</span>`;
   return "";
+}
+/* ---------- 오늘 기록 ---------- */
+let BACK=0,DKEY="";   // BACK: 며칠 전을 보는지, DKEY: 화면에 보이는 날짜 "MM-DD"(누르면 이 날짜에 기록)
+const dUnit=g=>g.day.t==="b"?"일":"회";
+const dGoal=g=>g.day.goal+dUnit(g)+(g.day.dir==="<="?" 이하":"");
+const today0=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+function vToday(){
+  const gs=GOALS.filter(C.dayOn),t=today0(),y=+META.year,live=y===t.getFullYear();
+  if(!gs.length||y>t.getFullYear())return "";
+  const end=live?t:new Date(y,11,31),dt=new Date(end.getFullYear(),end.getMonth(),end.getDate()-BACK),m=dt.getMonth()+1,day=dt.getDate();
+  const key=i=>String(m).padStart(2,"0")+"-"+String(i).padStart(2,"0"),len=new Date(y,m,0).getDate(),last=m===end.getMonth()+1?end.getDate():len;
+  DKEY=key(day);
+  const rows=gs.map(g=>{
+    const gi=GOALS.indexOf(g),inf=C.dayInfo(g,m),v=(g.days||{})[DKEY],le=g.day.dir==="<=",b=g.day.t==="b",u=dUnit(g);
+    const miss=last-inf.logged,st=le?(inf.ok?"":" · 넘었어요"):inf.ok?" · 달성":"";
+    const cells=Array.from({length:len},(_,i)=>{const x=(g.days||{})[key(i+1)];
+      return `<i class="${x?(le?"w":"y"):x===0?"no":""}${i+1>last?" off":""}${i+1===day?" sel":""}" title="${m}월 ${i+1}일 ${x==null?"기록 없음":b?(x?"했음":"못 했음"):x+"회"}"></i>`}).join("");
+    const ctl=b?`<div class="seg" role="group" aria-label="${esc(g.n)}"><button type="button" class="ok" data-day="${gi}:1" aria-pressed="${v===1}">했음</button><button type="button" data-day="${gi}:0" aria-pressed="${v===0}">못 했음</button></div>`
+      :`<div class="step" role="group" aria-label="${esc(g.n)}"><button type="button" data-day="${gi}:-1" aria-label="${esc(g.n)} 1회 빼기" ${v?"":"disabled"}>−</button><span>${v||0}회</span><button type="button" data-day="${gi}:1" aria-label="${esc(g.n)} 1회 더하기">+</button></div>`;
+    return `<div class="ci"><div class="nm"><b>${esc(g.n)}</b><small>${m}월 <b>${inf.n}</b> / ${dGoal(g)}${st}${b&&miss>0?` · 기록 안 한 날 ${miss}일`:""}</small></div><div class="days" role="img" aria-label="${m}월 ${inf.logged}일 기록, 합계 ${inf.n}${u}">${cells}</div>${ctl}</div>`;
+  }).join("");
+  const nm=live&&BACK<2?["오늘","어제"][BACK]+" 기록":"지난 기록";
+  return `<section class="chk tdy" aria-label="오늘 기록"><h3>${nm}<span class="step"><button type="button" data-back="1" aria-label="하루 전" ${m===1&&day===1?"disabled":""}>‹</button><span>${m}월 ${day}일 (${"일월화수목금토"[dt.getDay()]})</span><button type="button" data-back="-1" aria-label="하루 뒤" ${BACK?"":"disabled"}>›</button></span></h3>${rows}
+  <p class="dkey"><span><i class="y"></i>한 날</span>${gs.some(g=>g.day.dir==="<=")?'<span><i class="w"></i>줄일 일을 한 날</span>':""}${gs.some(g=>g.day.t==="b")?'<span><i class="no"></i>못 한 날</span>':""}<span><i></i>기록 없음</span></p></section>`;
+}
+function tapDay(s){
+  const [gi,v]=s.split(":").map(Number),g=GOALS[gi],o=g.days||(g.days={}),m=+DKEY.slice(0,2);
+  const x=g.day.t==="b"?(o[DKEY]===v?null:v):Math.max(0,(o[DKEY]||0)+v)||null;   // 같은 버튼을 다시 누르면 기록 취소
+  if(x===null)delete o[DKEY];else o[DKEY]=x;
+  render();dirty();toast(g.n+" · "+m+"월 "+C.dayInfo(g,m).n+dUnit(g));
 }
 /* ---------- GOALS ---------- */
 let AREA=null;
@@ -378,7 +436,7 @@ function vGoals(){
     return h;
   }).join("");
   const lg=GOALS.find(g=>g.log);
-  return `
+  return `${vToday()}
   <div><h2 class="sub-h">MANDALART</h2>
   <div class="mandal">${cells}</div></div>
   <div class="sec">
@@ -409,8 +467,17 @@ function vCheck(){
 }
 function ctl(g){
   const gi=GOALS.indexOf(g),r=rec(g,M),key=gi+":"+M;
-  let right="",memo="";
-  if(g.auto==="net"){const b=book(M);right=`<div class="auto">가계부 연동<br><b class="num">${b?(b.empty?"기록 전":man(b.net)):"—"}</b></div>`}
+  let right="",memo="",dn="";
+  if(C.dayOn(g)){
+    const i=C.dayInfo(g,M);
+    if(i.logged){
+      right=`<div class="auto">오늘 기록 합계<br><b class="num">${i.n} / ${dGoal(g)}${r.s==="o"?" · 달성 ●":r.s==="x"?" · 미달성 ✕":""}</b></div>`;
+      if(!r.s&&g.day.dir==="<="&&i.left<=7)right=`<div class="auto">이번 달 <b class="num">${i.n}회</b>, 맞나요?<br><button type="button" class="btn" style="margin-top:4px" data-k="${key}" data-s="o">맞아요</button></div>`;
+      if(r.s==="x")memo=`<input class="memo" data-memo="${key}" aria-label="${esc(g.n)} 미달성 이유" placeholder="미달성 이유" value="${esc(r.why||"")}">`;
+    }else dn=" · 오늘 기록 없음, 직접 고르세요";
+  }
+  if(right);
+  else if(g.auto==="net"){const b=book(M);right=`<div class="auto">가계부 연동<br><b class="num">${b?(b.empty?"기록 전":man(b.net)):"—"}</b></div>`}
   else if(g.auto==="book"){const b=BUD[M];right=`<div class="auto">가계부 연동<br><b>${b&&b.tx.length?"기록 있음 ●":"이번 달 기록 전"}</b></div>`}
   else if(g.auto==="local"){right=`<div class="auto">결제수단 '${esc(META.localLabel)}' 합계<br><b class="num">${r.used!=null?won(r.used)+" / "+won(r.lim):"0 / "+won(META.localLimit)}</b></div>`}
   else if(g.k==="chk"){
@@ -425,7 +492,7 @@ function ctl(g){
   else if(g.k==="sum")right=`<input class="inp num" type="number" step="10000" data-num="${key}" value="${r.v!=null?r.v:""}" placeholder="이번 달 수익(원)">`;
   else if(g.k==="ms")right=`<div class="seg">${["todo","doing","done"].map(s=>`<button type="button" data-ms="${gi}" data-s="${s}" aria-pressed="${g.s===s}" class="${s==="done"?"ok":""}">${{todo:"예정",doing:"진행",done:"완료"}[s]}</button>`).join("")}</div>`;
   const sub=g.k==="cnt"?` · 누적 ${total(g)}/${g.goal}회`:g.k==="sum"?` · 누적 ${man(total(g))} / ${man(g.goal)}`:g.k==="num"&&g.goal&&g.unit==="kg"?` · 목표 ${g.goal}kg`:"";
-  return `<div class="ci"><div class="nm"><b>${esc(g.n)}</b><small>${esc(g.t)}${sub}${g.auto?" · 자동":""}</small></div>${right}${memo}</div>`;
+  return `<div class="ci"><div class="nm"><b>${esc(g.n)}</b><small>${esc(g.t)}${sub}${dn}${g.auto?" · 자동":""}</small></div>${right}${memo}</div>`;
 }
 
 /* ---------- BUDGET ---------- */
@@ -565,6 +632,7 @@ function netChart(){
 const KIND={chk:"달성 체크",num:"숫자 기록",cnt:"횟수 누적",sum:"금액 누적",ms:"진행 상태",ratio:"한도 사용률"};
 const PER={M:"매월",Q:"분기",H:"반기",Y:"연간"};
 const AUTO={"":"직접 입력",net:"가계부 순수지",book:"가계부 기록 여부",local:"결제수단 합계",check:"월간점검 완료"};
+const DAY={"":"안 함",n:"횟수 세기",b:"했음·못 했음"};
 let CREATE=false,GARM=null;
 const opt=(map,val)=>Object.entries(map).map(([k,l])=>`<option value="${k}" ${String(val??"")===k?"selected":""}>${l}</option>`).join("");
 function createBox(){
@@ -592,6 +660,7 @@ function goalEdit(g,i){
     <label>방식<select data-gf="k">${opt(KIND,g.k)}</select></label>
     ${hasGoal?`<label>목표값<input type="number" data-gf="goal" value="${g.goal??""}" placeholder="${g.k==="sum"?"원":"숫자"}"></label>`:""}
     ${isNum?`<label>단위<input data-gf="unit" value="${esc(g.unit||"")}" placeholder="kg, 원"></label><label>기준<select data-gf="dir">${opt({">=":"이상이면 달성","<=":"이하이면 달성"},g.dir||">=")}</select></label>`:""}
+    ${g.k==="chk"&&g.p==="M"&&!g.auto?`<label>오늘 기록<select data-gf="day">${opt(DAY,g.day?g.day.t:"")}</select></label>${g.day?`<label>월 목표 (${dUnit(g)})<input type="number" min="0" inputmode="numeric" data-gf="dgoal" value="${g.day.goal}"></label><label>기준<select data-gf="ddir">${opt({">=":"이상이면 달성","<=":"이하이면 달성"},g.day.dir)}</select></label>`:""}`:""}
     <label>자동 연결<select data-gf="auto">${opt(AUTO,g.auto||"")}</select></label>
     <div class="gops"><button type="button" class="ibtn" data-gmv="${i}" data-d="-1" aria-label="${esc(g.n)} 위로">↑</button><button type="button" class="ibtn" data-gmv="${i}" data-d="1" aria-label="${esc(g.n)} 아래로">↓</button><button type="button" class="ibtn del ${armed?"arm":""}" data-gdel="${i}" aria-label="${esc(g.n)} 삭제" title="${armed?"한 번 더 누르면 삭제":"삭제"}">${armed?"삭제?":"×"}</button></div>
   </div>`;
@@ -642,7 +711,7 @@ async function createYear(){
   let fx=[];if(base)for(let m=12;m>=1&&!fx.length;m--)if(base.BUD[m]&&base.BUD[m].fx&&base.BUD[m].fx.length)fx=base.BUD[m].fx;
   const obj={v:2,META:{year:y,theme,saveGoal:base?base.META.saveGoal:0,localLabel:base?base.META.localLabel:"",localLimit:base?base.META.localLimit:0,reportNote:""},
     NOW:1,AREAS:base?base.AREAS.slice():["","","","",null,"","","",""],MANDAL:base?JSON.parse(JSON.stringify(base.MANDAL||{})):{},
-    GOALS:base?base.GOALS.map(g=>{const n=JSON.parse(JSON.stringify(g));delete n.v;delete n.note;if(n.k==="ms")n.s="todo";if(n.log)n.log=[];return n}):[],
+    GOALS:base?base.GOALS.map(g=>{const n=JSON.parse(JSON.stringify(g));delete n.v;delete n.note;delete n.days;if(n.k==="ms")n.s="todo";if(n.log)n.log=[];return n}):[],
     SUM:{},BUD:{},CAT:base?JSON.parse(JSON.stringify(base.CAT)):{"+":["급여","기타 수입"],"-":["생활비","식비","교통","카드비","기타"]},ED:{},RET:{},CHECKED:{},FXT:JSON.parse(JSON.stringify(fx))};
   const b=$("nyMake");b.disabled=true;er.hidden=true;
   try{
@@ -691,6 +760,9 @@ document.querySelector("main").addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.go){if(t.dataset.m)M=+t.dataset.m;go(t.dataset.go);return}
   if(t.dataset.area!==undefined){AREA=(t.dataset.area&&AREA!==t.dataset.area)?t.dataset.area:null;render();return}
+  if(t.dataset.day||t.dataset.back){
+    if(t.dataset.day)tapDay(t.dataset.day);else{BACK=Math.max(0,BACK+ +t.dataset.back);render()}
+    const at=t.dataset.day?`[data-day="${t.dataset.day}"]`:`[data-back="${t.dataset.back}"]`,el=document.querySelector(at+":not(:disabled)");if(el)el.focus({preventScroll:true});return}
   if(t.dataset.k){const cur=ED[t.dataset.k]||{};ED[t.dataset.k]=Object.assign({},cur,{s:t.dataset.s});render();return}
   if(t.dataset.cnt){const [gi]=t.dataset.cnt.split(":"),r=rec(GOALS[gi],M);ED[t.dataset.cnt]={v:Math.max(0,(r.v||0)+ +t.dataset.d)};render();return}
   if(t.dataset.ms){GOALS[t.dataset.ms].s=t.dataset.s;render();return}
@@ -785,9 +857,11 @@ document.querySelector("main").addEventListener("change",e=>{
   if(f==="goal")g.goal=v===""?undefined:+v;
   else if(f==="p")g.p=v;
   else if(f==="k"){g.k=v;if(v==="ms"){delete g.p;g.s=g.s||"todo"}else if(!g.p)g.p="M";if(v==="num"&&!g.dir)g.dir=">="}
+  else if(f==="day"){if(v)g.day=Object.assign({dir:">=",goal:1},g.day,{t:v});else delete g.day}
+  else if(f==="dgoal"||f==="ddir"){if(f==="ddir")g.day.dir=v;else g.day.goal=Math.round(+v)||0;g.day.goal=Math.max(g.day.dir===">="?1:0,g.day.goal)}
   else if(f==="auto"){if(v)g.auto=v;else delete g.auto;if(v==="net"){g.k="num";g.dir=">=";g.unit="원";if(g.goal==null)g.goal=META.saveGoal;g.p="M"}if(v==="local"){g.k="ratio";g.p="M"}}
   else g[f]=v.trim();
-  editDirty(f==="k"||f==="auto");
+  editDirty(["k","auto","p","day","dgoal","ddir"].includes(f));
 });
 /* ---------- 비공개 저장소에서 불러오기 (연도별 파일 plan/YYYY.json) ---------- */
 function ghCfg(){
@@ -810,22 +884,34 @@ function paintYears(){
   $("years").innerHTML=YEARS.map(y=>`<button type="button" class="ychip" data-year="${y}" aria-pressed="${y===YEAR&&!CREATE}">${y}</button>`).join("")
     +`<button type="button" class="ychip add" id="yNew" aria-pressed="${CREATE}">+ 새 연도</button>`;
 }
-async function openYear(y){
+// quiet: 다시 볼 때 조용히 새로 읽기. 그사이 입력했으면 그대로 두고, 바뀐 게 없으면 건너뛴다
+async function openYear(y,quiet){
   if(pending||saving){await saveNow()}
   const r=await fetch(apiUrl(pathOf(y))+"?ref="+BRANCH,{cache:"no-store",headers:ghHd()});
   if(!r.ok)throw new Error(r.status===404?y+"년 계획 파일이 없어요":"GitHub 오류 ("+r.status+")");
   const j=await r.json(),bin=atob(j.content.replace(/\s/g,""));
+  if(quiet&&(pending||saving||y!==YEAR||(j.sha===SHA&&PlanCalc.nowOf(DATA)===NOW)))return;
+  const keepM=quiet&&M!==NOW?M:0,keepA=quiet?AREA:null;
   const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,x=>x.charCodeAt(0))));
   ({AREAS,MANDAL,GOALS,SUM,BUD,CAT,META}=d);
   NOW=PlanCalc.nowOf(d);d.NOW=NOW;                      // 이번 달: 올해면 오늘의 달, 지난해면 12월, 다음 해면 1월
   [ED,RET,CHECKED].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));
   Object.assign(ED,d.ED||{});Object.assign(RET,d.RET||{});Object.assign(CHECKED,d.CHECKED||{}); // 저장된 입력값
-  DATA=d;SHA=j.sha;YEAR=y;broken=false;AREA=null;GARM=null;
+  DATA=d;SHA=j.sha;YEAR=y;broken=false;AREA=keepA;GARM=null;if(!quiet)BACK=0;
   C=PlanCalc(d,{ED,CHECKED});
-  M=NOW;$("sub").textContent=META.year+"년 · "+(META.theme||"목표, 월간점검, 가계부");setSave("ok","입력하면 자동으로 저장돼요");
+  M=keepM||NOW;$("sub").textContent=META.year+"년 · "+(META.theme||"목표, 월간점검, 가계부");setSave("ok","입력하면 자동으로 저장돼요");
   try{localStorage.setItem("hama-plan-year",String(y))}catch(e){}
   paintYears();
 }
+// 폰에서 켜 둔 채 다시 열면 날짜와 데이터를 새로 맞춘다 (예전 내용에 누르면 저장이 충돌함)
+let SEEN=+today0();
+document.addEventListener("visibilitychange",async()=>{
+  const busy=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)||(V!=="goals"&&V!=="check");
+  if(document.hidden||!DATA||CREATE||pending||saving||broken||busy())return;
+  if(SEEN!==+today0()){SEEN=+today0();BACK=0}
+  try{await openYear(YEAR,true)}catch(e){}   // 연결이 안 되면 보던 내용을 그대로 둔다
+  if(!busy()&&!CREATE){const y=scrollY;render();scrollTo(0,y)}
+});
 async function load(c){
   if(!c.owner||!c.token){gate("이 화면의 내용은 본인만 볼 수 있도록 비공개 저장소에 있어요. 토큰은 이 기기 브라우저에만 저장돼요.");return}
   $("v-goals").innerHTML='<p class="empty">불러오는 중...</p>';GHC=c;
