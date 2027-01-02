@@ -151,15 +151,25 @@ textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
 
 /* 가계부 */
 .tx{list-style:none;margin:0;padding:0}
-.tx li{display:grid;grid-template-columns:22px 1fr auto 28px;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.tx li{display:flex;align-items:center;border-top:1px solid var(--line)}
 .tx li:first-child{border-top:0}
-.tx .sg{font-size:16px;color:var(--mut);text-align:center}
+.tx .rw{flex:1;min-width:0;display:grid;grid-template-columns:16px minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;align-items:center;min-height:34px;padding:0 8px 0 4px;text-align:left;font-size:14px;line-height:20px;border-radius:var(--r)}
+.tx.fx .rw{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto auto;padding-left:8px}
+.tx .rw:hover{background:var(--hover)}
+.tx .rw:focus-visible,.tx .del:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.tx .sg{color:var(--mut);text-align:center}
 .tx .sg.p{color:var(--ok)}
+.tx .ct,.tx .mm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tx .ct{font-weight:600}
-.tx .mm{grid-column:2;font-size:12px;color:var(--mut)}
-.tx .am{grid-row:1/3;grid-column:3;text-align:right;font-variant-numeric:tabular-nums}
-.tx .am small{display:block;font-size:12px;color:var(--mut)}
-.add{display:grid;grid-template-columns:88px 1fr 1fr 1fr auto;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tx .mm,.tx .hw{font-size:12px;color:var(--mut)}
+.tx .am{min-width:80px;text-align:right}
+.add{display:grid;grid-template-columns:76px 1fr 1fr 1fr auto;gap:8px}
+.box>.add{margin-bottom:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.tx .add{flex:1;min-width:0;padding:8px;margin:4px 0;background:var(--subtle);border-radius:var(--r)}
+.add .acts{display:flex;gap:4px}
+.add .acts button{flex:1;white-space:nowrap}
+.add .acts .cx{background:none;color:var(--tx);padding:5px 8px}
+.add .acts .cx:hover{background:var(--hover)}
 .add select,.add input{padding:5px 8px;min-height:32px;min-width:0}
 .add button{padding:5px 16px;border-radius:var(--r);background:var(--pri);color:var(--on-pri);font-size:14px;font-weight:500}
 .add button:hover{background:var(--pri-h)}
@@ -183,7 +193,7 @@ details.tbl table{margin-top:8px}
 .save::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--faint)}
 .save.ok::before{background:var(--ok)}.save.wait::before{background:var(--warn-fg)}
 .save.bad{color:var(--up)}.save.bad::before{background:var(--up)}
-.tx .del{grid-row:1/3;grid-column:4;width:28px;height:28px;border-radius:var(--r);color:var(--mut);font-size:16px;line-height:1}
+.tx .del{flex:none;width:28px;height:28px;border-radius:var(--r);color:var(--mut);font-size:16px;line-height:1}
 .tx .del:hover{background:var(--hover);color:var(--up)}
 /* 연도 고르기 */
 .years{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -249,7 +259,11 @@ details.tbl table{margin-top:8px}
   .cell.center .an{font-size:14px}
   .ring{width:60px}
   .add{grid-template-columns:1fr 1fr}
-  .add button{grid-column:1/-1;padding:8px}
+  .add .acts{grid-column:1/-1}
+  .add .acts button{min-height:44px}
+  .add select,.add input{min-height:44px;font-size:16px}
+  .tx .rw{min-height:44px}
+  .tx .del{width:44px;height:44px}
   .month span{min-width:48px}
 }
 </style>
@@ -454,6 +468,27 @@ function ctl(g){
 }
 
 /* ---------- BUDGET ---------- */
+let ROW="";   // 고치는 중인 줄 "연도:월:tx|fx:번호" (달이나 연도를 옮기면 저절로 맞지 않게 됨)
+const rowKey=(k,i)=>[YEAR,M,k,i].join(":");
+const opts=(a,v)=>(v&&!a.includes(v)?[v,...a]:a).map(c=>`<option ${c===v?"selected":""}>${esc(c)}</option>`).join("");
+// 입력 칸 한 줄: 추가(i=-1)와 고치기에 같이 쓴다. k: tx(수입·지출) | fx(고정비)
+function budForm(k,i){
+  const r=i<0?[]:BUD[M][k][i],[sel,cat,amt,memo]=k==="tx"?[r[0]||"-",r[1],r[2],r[3]]:[r[2]||"카드",r[0],r[1],r[3]];
+  return `<form class="add" data-k="${k}" data-i="${i}">
+    ${k==="tx"?`<select name="sel" aria-label="구분"><option value="-">지출</option><option value="+" ${sel==="+"?"selected":""}>수입</option></select>
+    <select name="cat" aria-label="분류">${opts(CAT[sel],cat)}</select>`
+    :`<select name="sel" aria-label="결제 수단">${opts(["카드","계좌"],sel)}</select>
+    <input name="cat" list="fxCats" value="${esc(cat)}" placeholder="분류" aria-label="분류" required>`}
+    <input name="amt" type="number" inputmode="numeric" value="${amt??""}" placeholder="금액" aria-label="금액" required>
+    <input name="memo" value="${esc(memo)}" ${k==="tx"?'placeholder="비고" aria-label="비고"':'placeholder="내용" aria-label="내용" required'}>
+    <div class="acts"><button type="submit">${i<0?"추가":"저장"}</button>${i<0?"":'<button type="button" class="cx" data-row="">취소</button>'}</div>
+  </form>`;
+}
+function budRow(k,i){
+  if(ROW===rowKey(k,i))return `<li>${budForm(k,i)}</li>`;
+  const r=BUD[M][k][i],[name,sub,amt]=k==="tx"?[r[1],r[3],r[2]]:[r[3],r[0],r[1]];
+  return `<li><button type="button" class="rw" data-row="${rowKey(k,i)}" title="${esc(name+(sub?" · "+sub:""))} (눌러서 고치기)">${k==="tx"?`<span class="sg ${r[0]==="+"?"p":""}">${r[0]==="+"?"+":"−"}</span>`:""}<span class="ct">${esc(name)}</span><span class="mm">${esc(sub)}</span>${k==="fx"?`<span class="hw">${esc(r[2])}</span>`:""}<span class="am num">${won(amt)}</span></button><button type="button" class="del" data-del="${k}:${i}" aria-label="${esc(name)} ${won(amt)}원 삭제" title="삭제">×</button></li>`;
+}
 function vBudget(){
   const b=book(M);
   const kp=b?`<div class="kpis">
@@ -465,8 +500,8 @@ function vBudget(){
   if(!BUD[M])return `<h2>BUDGET · ${M}월</h2><p class="lead">${M}월 가계부</p>${kp}
     <div class="sec box empty">${b?"요약만 있는 달이에요 (엑셀에서 옮긴 월 합계).":M<=NOW?`<p style="margin:0 0 12px">${M}월 가계부가 아직 없어요.</p><button type="button" class="btn pri" id="newBud">${M}월 가계부 시작</button><p class="note" style="margin:10px 0 0">고정비는 가장 최근 달의 목록을 복사해요.</p>`:"미래의 달이에요."}</div>`;
   const d=BUD[M];
-  const tx=d.tx.length?d.tx.map(([sg,c,a,m],i)=>`<li><span class="sg ${sg==="+"?"p":""}">${sg==="+"?"+":"−"}</span><span class="ct">${esc(c)}</span><span class="am num">${won(a)}</span><span class="mm">${esc(m||"—")}</span><button type="button" class="del" data-deltx="${i}" aria-label="${esc(c)} ${won(a)}원 삭제" title="삭제">×</button></li>`).join(""):`<li class="empty" style="display:block">아직 기록이 없어요. 아래에서 추가해보세요.</li>`;
-  const fx=d.fx.map(([c,a,how,m])=>`<li><span class="sg">·</span><span class="ct">${esc(m)}</span><span class="am num">${won(a)}<small>${how}</small></span><span class="mm">${esc(c)}</span></li>`).join("");
+  const list=(k,none)=>d[k].map((_,i)=>budRow(k,i)).join("")||`<li class="empty" style="display:block">${none}</li>`;
+  const fxCats=[...new Set(Object.values(BUD).flatMap(b=>b.fx.map(r=>r[0])))];
   return `
   <h2>BUDGET · ${M}월</h2>
   <p class="lead">${M===NOW?"이번 달 고정비는 템플릿에서 자동으로 채워졌어요":M+"월 가계부"}</p>
@@ -474,21 +509,17 @@ function vBudget(){
   <div class="row2 sec">
     <div class="box">
       <h3>수입 · 변동 지출 <span class="note">${d.tx.length}건</span></h3>
-      <ul class="tx">${tx}</ul>
-      <form class="add" id="addTx">
-        <select id="aSg" aria-label="구분"><option value="-">지출</option><option value="+">수입</option></select>
-        <select id="aCat" aria-label="카테고리">${CAT["-"].map(c=>`<option>${c}</option>`).join("")}</select>
-        <input id="aAmt" type="number" inputmode="numeric" placeholder="금액" aria-label="금액" required>
-        <input id="aMemo" placeholder="비고" aria-label="비고">
-        <button type="submit">추가</button>
-      </form>
+      ${budForm("tx",-1)}
+      <ul class="tx">${list("tx","아직 기록이 없어요. 위에서 추가해보세요.")}</ul>
     </div>
     <div class="box">
-      <h3>고정비 <span class="note">${M===NOW?"템플릿에서 생성":""}</span></h3>
-      <ul class="tx">${fx}</ul>
+      <h3>고정비 <span class="note">${d.fx.length}건</span></h3>
+      ${budForm("fx",-1)}
+      <datalist id="fxCats">${fxCats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+      <ul class="tx fx">${list("fx","고정비가 없어요. 위에서 추가해보세요.")}</ul>
       <div class="formula">
         <b>변동비</b> = 지출 합계 ${won(b.minus)} − 카드로 낸 고정비 ${won(b.cardFx)}<br>
-        <span class="note">카드 결제 고정비는 '카드비'에 이미 들어 있어서 한 번만 세요.</span>
+        <span class="note">카드 결제 고정비는 '카드비'에 이미 들어 있어서 한 번만 세요.<br>고정비를 고치면 이 달에만 반영되고, 다음에 새로 시작하는 달이 가장 최근 달의 목록을 이어받아요.</span>
       </div>
     </div>
   </div>`;
@@ -664,7 +695,8 @@ document.querySelector("main").addEventListener("click",e=>{
   if(t.dataset.cnt){const [gi]=t.dataset.cnt.split(":"),r=rec(GOALS[gi],M);ED[t.dataset.cnt]={v:Math.max(0,(r.v||0)+ +t.dataset.d)};render();return}
   if(t.dataset.ms){GOALS[t.dataset.ms].s=t.dataset.s;render();return}
   if(t.id==="finish"){CHECKED[M]=true;RET[M]=$("ret").value;toast(M+"월 점검을 완료했어요");render();return}
-  if(t.dataset.deltx!==undefined){const x=BUD[M].tx.splice(+t.dataset.deltx,1)[0];toast((x?x[1]+" "+won(x[2])+"원 ":"")+"삭제했어요");render();return}
+  if(t.dataset.row!==undefined){const old=ROW;ROW=t.dataset.row;render();const el=ROW?document.querySelector(".tx .add [name=amt]"):document.querySelector(`[data-row="${old}"]`);if(el)el.focus();return}
+  if(t.dataset.del){const [k,i]=t.dataset.del.split(":"),r=BUD[M][k].splice(+i,1)[0];ROW="";toast((k==="tx"?r[1]+" "+won(r[2]):r[3]+" "+won(r[1]))+"원 삭제했어요");render();dirty();return}
   if(t.id==="newBud"){let src=null;for(let m=M-1;m>=1&&!src;m--)if(BUD[m]&&BUD[m].fx&&BUD[m].fx.length)src=BUD[m];
     if(!src)for(let m=12;m>M&&!src;m--)if(BUD[m]&&BUD[m].fx&&BUD[m].fx.length)src=BUD[m];
     if(!src&&DATA.FXT&&DATA.FXT.length)src={fx:DATA.FXT};   // 새해 첫 가계부는 작년 마지막 고정비 목록으로
@@ -674,15 +706,19 @@ document.querySelector("main").addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.num){ED[t.dataset.num]=Object.assign({},ED[t.dataset.num],{v:t.value===""?null:+t.value});render()}
   if(t.dataset.memo){ED[t.dataset.memo]=Object.assign({},ED[t.dataset.memo],{why:t.value})}
-  if(t.id==="aSg"){$("aCat").innerHTML=CAT[t.value].map(c=>`<option>${c}</option>`).join("")}
+  if(t.name==="sel"&&t.form.dataset.k==="tx")t.form.elements.cat.innerHTML=opts(CAT[t.value]);
   if(t.id==="ret"){RET[M]=t.value}
 });
 document.querySelector("main").addEventListener("submit",e=>{
-  if(e.target.id!=="addTx")return;e.preventDefault();
-  const a=+$("aAmt").value;if(!a)return;
-  BUD[M].tx.push([$("aSg").value,$("aCat").value,a,$("aMemo").value]);
-  toast("추가했어요 · 순수지와 저축 목표가 함께 바뀌어요");render();dirty();
+  const f=e.target;if(!f.matches(".add[data-k]"))return;e.preventDefault();
+  const {sel,cat,amt,memo}=f.elements,k=f.dataset.k,i=+f.dataset.i,a=+amt.value,c=cat.value.trim(),n=memo.value.trim();
+  if(!a||!c||(k==="fx"&&!n)){toast(a?"분류와 내용을 적어 주세요":"금액은 0이 될 수 없어요");return}
+  const r=k==="tx"?[sel.value,c,a,n]:[c,a,sel.value,n];
+  if(i<0)BUD[M][k].push(r);else{BUD[M][k][i]=r;ROW=""}
+  toast(i<0?"추가했어요 · 순수지와 저축 목표가 함께 바뀌어요":"저장했어요 · 순수지와 저축 목표가 함께 바뀌어요");render();dirty();
+  if(i>=0){const el=document.querySelector(`[data-row="${rowKey(k,i)}"]`);if(el)el.focus()}
 });
+document.querySelector("main").addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing){const b=e.target.closest(".tx .add");if(b)b.querySelector(".cx").click()}});
 // 차트 마우스 효과·툴팁은 ../common/nav.js의 .cfx 공용 코드가 처리
 /* ---------- 저장: 입력하면 1.2초 뒤 hAmA-data/plan/YYYY.json에 커밋 ---------- */
 let DATA=null,SHA=null,GHC=null,saveTimer=null,saving=false,pending=false,broken=false;
@@ -710,7 +746,7 @@ async function saveNow(){
 }
 window.addEventListener("beforeunload",e=>{if(pending||saving){e.preventDefault();e.returnValue=""}});
 // 값을 바꾸는 동작마다 저장 예약 (위의 처리 코드가 먼저 값을 바꾼 뒤 실행됨)
-document.querySelector("main").addEventListener("click",e=>{const t=e.target.closest("button");if(t&&(t.dataset.k||t.dataset.cnt||t.dataset.ms||t.id==="finish"||t.dataset.deltx!==undefined||t.id==="newBud"))dirty()});
+document.querySelector("main").addEventListener("click",e=>{const t=e.target.closest("button");if(t&&(t.dataset.k||t.dataset.cnt||t.dataset.ms||t.id==="finish"||t.id==="newBud"))dirty()});
 document.querySelector("main").addEventListener("change",e=>{const t=e.target;if(t.dataset.num||t.dataset.memo||t.id==="ret")dirty()});
 // 연도 고르기·새 연도
 $("years").addEventListener("click",async e=>{
