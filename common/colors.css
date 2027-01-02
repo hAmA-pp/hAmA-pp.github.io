@@ -1,0 +1,54 @@
+/* 화면 색 모음 (메인의 '화면 색'에서 고름). base.css·nav.css 다음에 불러온다.
+   다크용은 <html data-cd>, 라이트용은 <html data-cl>에 이름이 들어가고, 지금 밝기(data-theme)에 맞는 쪽만 쓰인다. 값이 없으면 기본(GitHub) 색. */
+:root{--on-c:#fff}   /* 강조색(--ok·--up·--ac) 위 글자 */
+/* 슬레이트 */
+[data-theme="dark"][data-cd="slate"]{--bg:#2b313b;--subtle:#353c48;--surface:#303742;--hover:#3f4856;--tx:#eef1f5;--mut:#b2bbc8;--faint:#8591a1;--line:#4c5665;--ac:#8dbaf2;--soft:#384860;--tab:#8dbaf2;--ink:#4c5665;--on-ink:#eef1f5;--pri:#8dbaf2;--pri-h:#a5c9f6;--on-pri:#18222e;--ok:#7fcf9f;--warn-fg:#e5c07b;--warn-bg:#453e30;--warn-bd:#e5c07b66;--up:#ff9f99;--dn:#8dbaf2;--up-bg:#4b383e;--dn-bg:#384860;--bar:#4a6e9c;--rule:#4c5665;--on-c:#18222e;--shadow:none}
+[data-theme="dark"][data-cd="slate"] .hm-top{--head:#242932}
+/* 세이지 */
+[data-theme="dark"][data-cd="sage"]{--bg:#2d3532;--subtle:#37413d;--surface:#323b37;--hover:#414d48;--tx:#eff3f0;--mut:#b5c0bb;--faint:#87958f;--line:#4f5c57;--ac:#9fd3bd;--soft:#3a5148;--tab:#9fd3bd;--ink:#4f5c57;--on-ink:#eff3f0;--pri:#9fd3bd;--pri-h:#b4dfcc;--on-pri:#17251f;--ok:#9fd3bd;--warn-fg:#e3c584;--warn-bg:#454031;--warn-bd:#e3c58466;--up:#ffa59c;--dn:#9cc6f4;--up-bg:#4d3c39;--dn-bg:#38495a;--bar:#568272;--rule:#4f5c57;--on-c:#17251f;--shadow:none}
+[data-theme="dark"][data-cd="sage"] .hm-top{--head:#262d2b}
+/* 그라파이트 */
+[data-theme="dark"][data-cd="graph"]{--bg:#323234;--subtle:#3d3d40;--surface:#373739;--hover:#48484c;--tx:#f2f2f3;--mut:#bdbdc2;--faint:#8f8f96;--line:#56565b;--ac:#f0b48f;--soft:#524238;--tab:#f0b48f;--ink:#56565b;--on-ink:#f2f2f3;--pri:#f0b48f;--pri-h:#f5c6a8;--on-pri:#2b1d14;--ok:#8fd0a0;--warn-fg:#e5c07b;--warn-bg:#474034;--warn-bd:#e5c07b66;--up:#ffa39c;--dn:#9cc4f5;--up-bg:#513d3d;--dn-bg:#3b4757;--bar:#8d6a55;--rule:#56565b;--on-c:#2b1d14;--shadow:none}
+[data-theme="dark"][data-cd="graph"] .hm-top{--head:#2a2a2c}
+/* 안개 */
+[data-theme="light"][data-cl="mist"]{--bg:#eef0f3;--subtle:#e3e7ec;--surface:#f9fafb;--hover:#dde2e8;--tx:#262b33;--mut:#56606d;--faint:#8791a0;--line:#c9d0d8;--ac:#2a5caa;--soft:#dce7f7;--tab:#2a5caa;--ink:#2f3742;--on-ink:#ffffff;--pri:#2a5caa;--pri-h:#234d90;--on-pri:#ffffff;--ok:#1f6e4a;--warn-fg:#7a5600;--warn-bg:#fbf0cf;--warn-bd:#c99a2e66;--up:#b92d36;--dn:#2a5caa;--up-bg:#f8e1e1;--dn-bg:#dce7f7;--bar:#a9c4ea;--rule:#c9d0d8;--on-c:#ffffff;--shadow:none}
+[data-theme="light"][data-cl="mist"] .hm-top{--head:#e3e7ec}
+/* 투톤 */
+[data-theme="light"][data-cl="two"]{--bg:#f4f6f6;--subtle:#e6ecec;--surface:#ffffff;--hover:#dfe7e7;--tx:#1f2b2e;--mut:#556568;--faint:#84949a;--line:#cbd6d6;--ac:#1b6570;--soft:#d8eaeb;--tab:#1b6570;--ink:#2d4a53;--on-ink:#ffffff;--pri:#2d4a53;--pri-h:#223a42;--on-pri:#ffffff;--ok:#1f6e4a;--warn-fg:#7a5600;--warn-bg:#fbf0cf;--warn-bd:#c99a2e66;--up:#b92d36;--dn:#2360ab;--up-bg:#f8e3e2;--dn-bg:#dde9f8;--bar:#9fc9cd;--rule:#cbd6d6;--on-c:#ffffff;--shadow:none}
+[data-theme="light"][data-cl="two"] .hm-top{--head:#2d4a53;--tx:#ffffff;--mut:#ffffff;--line:#ffffff55;--hover:#ffffff22;--faint:#ffffff;--ac:#ffffff}
+/* 네이비 */
+[data-theme="dark"][data-cd="navy"]{--bg:#192950;--subtle:#273b68;--surface:#21325a;--hover:#374b7a;--tx:#f2f5fc;--mut:#b9c4dc;--faint:#8692ab;--line:#445989;--ac:#efca55;--soft:#5b4c1a;--tab:#efca55;--ink:#465a85;--on-ink:#ffffff;--pri:#efca55;--pri-h:#f8dc86;--on-pri:#211a03;--ok:#eec743;--warn-fg:#efce6f;--warn-bg:#524727;--warn-bd:#efce6f66;--up:#fea09d;--dn:#91c6fd;--up-bg:#683736;--dn-bg:#284a6c;--bar:#967e31;--rule:#445989;--on-c:#211a03;--shadow:none}
+[data-theme="dark"][data-cd="navy"] .hm-top{--head:#0b1a40}
+/* 퍼플 */
+[data-theme="dark"][data-cd="purple"]{--bg:#321f4f;--subtle:#453066;--surface:#3b2859;--hover:#554078;--tx:#f6f4fb;--mut:#c7bfd8;--faint:#968da8;--line:#634e87;--ac:#feb4dd;--soft:#683d56;--tab:#feb4dd;--ink:#624f83;--on-ink:#ffffff;--pri:#feb4dd;--pri-h:#fdcee7;--on-pri:#28131f;--ok:#42e9bc;--warn-fg:#efce6f;--warn-bg:#524727;--warn-bd:#efce6f66;--up:#fea09d;--dn:#91c6fd;--up-bg:#683736;--dn-bg:#284a6c;--bar:#aa678e;--rule:#634e87;--on-c:#28131f;--shadow:none}
+[data-theme="dark"][data-cd="purple"] .hm-top{--head:#240f3e}
+/* 포레스트 */
+[data-theme="dark"][data-cd="forest"]{--bg:#0e3321;--subtle:#1d4731;--surface:#183d29;--hover:#2e5740;--tx:#f0f7f2;--mut:#b2cbbc;--faint:#7e9a89;--line:#3c654e;--ac:#bedc6f;--soft:#475325;--tab:#bedc6f;--ink:#3f644f;--on-ink:#ffffff;--pri:#bedc6f;--pri-h:#d2ea97;--on-pri:#171d07;--ok:#bada63;--warn-fg:#efce6f;--warn-bg:#524727;--warn-bd:#efce6f66;--up:#fea09d;--dn:#91c6fd;--up-bg:#683736;--dn-bg:#284a6c;--bar:#768a42;--rule:#3c654e;--on-c:#171d07;--shadow:none}
+[data-theme="dark"][data-cd="forest"] .hm-top{--head:#002413}
+/* 와인 */
+[data-theme="dark"][data-cd="wine"]{--bg:#491824;--subtle:#602835;--surface:#53212d;--hover:#723844;--tx:#fcf2f4;--mut:#d9bbc0;--faint:#a9888d;--line:#824652;--ac:#ffbf81;--soft:#674420;--tab:#ffbf81;--ink:#7f4853;--on-ink:#ffffff;--pri:#ffbf81;--pri-h:#fdd6b1;--on-pri:#271605;--ok:#7ce695;--warn-fg:#efce6f;--warn-bg:#524727;--warn-bd:#efce6f66;--up:#fea09d;--dn:#91c6fd;--up-bg:#683736;--dn-bg:#284a6c;--bar:#a9733a;--rule:#824652;--on-c:#271605;--shadow:none}
+[data-theme="dark"][data-cd="wine"] .hm-top{--head:#380816}
+/* 오션 */
+[data-theme="dark"][data-cd="ocean"]{--bg:#00323b;--subtle:#044551;--surface:#033b46;--hover:#155663;--tx:#eef7f9;--mut:#abcad2;--faint:#7799a2;--line:#276472;--ac:#31ebdf;--soft:#0a5954;--tab:#31ebdf;--ink:#2e6370;--on-ink:#ffffff;--pri:#31ebdf;--pri-h:#7ef6eb;--on-pri:#00201e;--ok:#01e8dc;--warn-fg:#efce6f;--warn-bg:#524727;--warn-bd:#efce6f66;--up:#fea09d;--dn:#91c6fd;--up-bg:#683736;--dn-bg:#284a6c;--bar:#17938b;--rule:#276472;--on-c:#00201e;--shadow:none}
+[data-theme="dark"][data-cd="ocean"] .hm-top{--head:#00222a}
+/* 초콜릿 */
+[data-theme="dark"][data-cd="choco"]{--bg:#3d2416;--subtle:#523525;--surface:#472d1f;--hover:#634534;--tx:#fbf3ef;--mut:#d8beb0;--faint:#a78c7d;--line:#725342;--ac:#fec07b;--soft:#66451f;--tab:#fec07b;--ink:#705444;--on-ink:#ffffff;--pri:#fec07b;--pri-h:#fed6ad;--on-pri:#271704;--ok:#88e48c;--warn-fg:#efce6f;--warn-bg:#524727;--warn-bd:#efce6f66;--up:#fea09d;--dn:#91c6fd;--up-bg:#683736;--dn-bg:#284a6c;--bar:#a77438;--rule:#725342;--on-c:#271704;--shadow:none}
+[data-theme="dark"][data-cd="choco"] .hm-top{--head:#2d1608}
+/* 코발트 */
+[data-theme="light"][data-cl="cobalt"]{--bg:#eef4fd;--subtle:#d4e4ff;--surface:#fcfcfe;--hover:#c9dcfd;--tx:#182233;--mut:#4a5872;--faint:#798aa8;--line:#b7cbef;--ac:#2151af;--soft:#cddfff;--tab:#064cce;--ink:#1d2d4c;--on-ink:#ffffff;--pri:#064cce;--pri-h:#003bb1;--on-pri:#ffffff;--ok:#2d54a0;--warn-fg:#755010;--warn-bg:#feeec1;--warn-bd:#c8942d66;--up:#b71824;--dn:#005bb5;--up-bg:#fedbda;--dn-bg:#d1e7ff;--bar:#94b8f8;--rule:#b7cbef;--on-c:#ffffff;--shadow:none}
+[data-theme="light"][data-cl="cobalt"] .hm-top{--head:#064cce;--tx:#ffffff;--mut:#ffffff;--line:#ffffff55;--hover:#ffffff22;--faint:#ffffff;--ac:#ffffff}
+/* 토마토 */
+[data-theme="light"][data-cl="tomato"]{--bg:#fdf0ed;--subtle:#fddad2;--surface:#fefcfb;--hover:#fad0c6;--tx:#301b17;--mut:#6f4f48;--faint:#a57f76;--line:#ecbeb4;--ac:#9e250c;--soft:#ffd2c8;--tab:#c1361a;--ink:#472119;--on-ink:#ffffff;--pri:#c1361a;--pri-h:#aa2202;--on-pri:#ffffff;--ok:#006a3a;--warn-fg:#755010;--warn-bg:#feeec1;--warn-bd:#c8942d66;--up:#b71824;--dn:#005bb5;--up-bg:#fedbda;--dn-bg:#d1e7ff;--bar:#f0a08e;--rule:#ecbeb4;--on-c:#ffffff;--shadow:none}
+[data-theme="light"][data-cl="tomato"] .hm-top{--head:#c1361a;--tx:#ffffff;--mut:#ffffff;--line:#ffffff55;--hover:#ffffff22;--faint:#ffffff;--ac:#ffffff}
+/* 에메랄드 */
+[data-theme="light"][data-cl="emerald"]{--bg:#e7f8ef;--subtle:#c9edda;--surface:#f9fefb;--hover:#bee6d1;--tx:#11271c;--mut:#416050;--faint:#6e9380;--line:#abd6c0;--ac:#036946;--soft:#bbebd2;--tab:#096847;--ink:#073724;--on-ink:#ffffff;--pri:#096847;--pri-h:#045639;--on-pri:#ffffff;--ok:#096847;--warn-fg:#755010;--warn-bg:#feeec1;--warn-bd:#c8942d66;--up:#b71824;--dn:#005bb5;--up-bg:#fedbda;--dn-bg:#d1e7ff;--bar:#79cca4;--rule:#abd6c0;--on-c:#ffffff;--shadow:none}
+[data-theme="light"][data-cl="emerald"] .hm-top{--head:#096847;--tx:#ffffff;--mut:#ffffff;--line:#ffffff55;--hover:#ffffff22;--faint:#ffffff;--ac:#ffffff}
+/* 바이올렛 */
+[data-theme="light"][data-cl="violet"]{--bg:#f4f1ff;--subtle:#e4deff;--surface:#fcfcfe;--hover:#dcd5f9;--tx:#231e31;--mut:#5a536f;--faint:#8b84a5;--line:#ccc4eb;--ac:#613ea6;--soft:#e0d8fe;--tab:#6a37bf;--ink:#302749;--on-ink:#ffffff;--pri:#6a37bf;--pri-h:#5a20ab;--on-pri:#ffffff;--ok:#5f4598;--warn-fg:#755010;--warn-bg:#feeec1;--warn-bd:#c8942d66;--up:#b71824;--dn:#005bb5;--up-bg:#fedbda;--dn-bg:#d1e7ff;--bar:#bcabf1;--rule:#ccc4eb;--on-c:#ffffff;--shadow:none}
+[data-theme="light"][data-cl="violet"] .hm-top{--head:#6a37bf;--tx:#ffffff;--mut:#ffffff;--line:#ffffff55;--hover:#ffffff22;--faint:#ffffff;--ac:#ffffff}
+/* 레몬 */
+[data-theme="light"][data-cl="lemon"]{--bg:#f9f3e3;--subtle:#ede3c2;--surface:#fefcf8;--hover:#e6dab6;--tx:#28210d;--mut:#61583b;--faint:#948967;--line:#d7caa2;--ac:#824700;--soft:#fdd5b7;--tab:#fccf28;--ink:#392c01;--on-ink:#ffffff;--pri:#fccf28;--pri-h:#e7bc00;--on-pri:#2d2410;--ok:#186a23;--warn-fg:#755010;--warn-bg:#feeec1;--warn-bd:#c8942d66;--up:#b71824;--dn:#005bb5;--up-bg:#fedbda;--dn-bg:#d1e7ff;--bar:#e7a875;--rule:#d7caa2;--on-c:#ffffff;--shadow:none}
+[data-theme="light"][data-cl="lemon"] .hm-top{--head:#fccf28;--tx:#2d2410;--mut:#2d2410;--line:#2d241055;--hover:#2d241022;--faint:#2d2410;--ac:#2d2410}
+/* 핑크 */
+[data-theme="light"][data-cl="pink"]{--bg:#feeff4;--subtle:#fdd7e4;--surface:#fefcfc;--hover:#f7cedc;--tx:#2f1a22;--mut:#6d4e59;--faint:#a37d8b;--line:#e9bccc;--ac:#96225c;--soft:#fecfe0;--tab:#bc1e72;--ink:#45202f;--on-ink:#ffffff;--pri:#bc1e72;--pri-h:#a40260;--on-pri:#ffffff;--ok:#09684b;--warn-fg:#755010;--warn-bg:#feeec1;--warn-bd:#c8942d66;--up:#b71824;--dn:#005bb5;--up-bg:#fedbda;--dn-bg:#d1e7ff;--bar:#eb9dbb;--rule:#e9bccc;--on-c:#ffffff;--shadow:none}
+[data-theme="light"][data-cl="pink"] .hm-top{--head:#bc1e72;--tx:#ffffff;--mut:#ffffff;--line:#ffffff55;--hover:#ffffff22;--faint:#ffffff;--ac:#ffffff}

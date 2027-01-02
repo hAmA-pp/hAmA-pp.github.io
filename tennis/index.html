@@ -14,11 +14,12 @@
 <meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#010409" media="(prefers-color-scheme: dark)">
 <title>hAmA 테니스 일지</title>
-<script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);["cd","cl"].forEach(function(k){var c=localStorage.getItem("hama-"+k);if(c)document.documentElement.setAttribute("data-"+k,c)})}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../common/base.css?v=7">
 <link rel="stylesheet" href="../common/nav.css?v=12">
+<link rel="stylesheet" href="../common/colors.css?v=1">
 <style>
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
@@ -77,8 +78,8 @@ main{max-width:1280px;margin:0 auto;padding:24px 24px 48px}
 /* 승패 */
 .W{color:var(--ok);font-weight:700}.L{color:var(--up);font-weight:700}.D{color:var(--mut);font-weight:700}
 .form{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
-.form i{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:#fff}
-.form i.W{background:var(--ok);color:#fff}.form i.L{background:var(--up);color:#fff}.form i.D{background:var(--faint);color:#fff}
+.form i{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:var(--on-c)}
+.form i.W{background:var(--ok);color:var(--on-c)}.form i.L{background:var(--up);color:var(--on-c)}.form i.D{background:var(--faint);color:var(--on-c)}
 
 /* 표 */
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
@@ -134,7 +135,7 @@ th.l,td.l{text-align:left}
 .set select:hover{background:var(--hover)}
 .set b{display:flex;align-items:center;padding:0 2px;color:var(--mut);font-weight:600}
 .resb{width:40px;height:32px;display:grid;place-items:center;border-radius:var(--r);font-weight:700;background:var(--hover);color:var(--mut)}
-.resb.W{background:var(--ok);color:#fff}.resb.L{background:var(--up);color:#fff}.resb.D{background:var(--faint);color:#fff}
+.resb.W{background:var(--ok);color:var(--on-c)}.resb.L{background:var(--up);color:var(--on-c)}.resb.D{background:var(--faint);color:var(--on-c)}
 details.cmts{border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}
 details.cmts summary{cursor:pointer;font-size:14px;font-weight:600}
 details.cmts summary .note{font-weight:400;margin-left:6px}
@@ -152,7 +153,7 @@ details.cmts .fm{margin-top:12px}
 .btn.pri:hover{background:var(--pri-h)}
 .btn.sm{padding:3px 12px;min-height:28px;font-size:12px}
 .btn.danger{color:var(--up)}
-.btn.danger.arm{background:var(--up);border-color:var(--up);color:#fff}
+.btn.danger.arm{background:var(--up);border-color:var(--up);color:var(--on-c)}
 .bar-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 
@@ -190,7 +191,7 @@ details.cmts .fm{margin-top:12px}
 </style>
 </head>
 <body>
-<script src="../common/nav.js?v=13"></script>
+<script src="../common/nav.js?v=14"></script>
 
 <header class="page-head"><div class="in">
   <h1>테니스 일지</h1>

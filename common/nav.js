@@ -56,7 +56,7 @@
   function $(id){return document.getElementById(id)}
 
   // 테마 (메인과 같은 hama-theme 공유). 직접 고른 테마는 홈 화면 앱 상단 막대 색(theme-color)에도 반영
-  function barColor(t){if(t==="light"||t==="dark")document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==="dark"?"#010409":"#f6f8fa"})}
+  function barColor(t){if(t==="light"||t==="dark")document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=getComputedStyle($("top")).backgroundColor})}
   barColor(html.getAttribute("data-theme"));
   $("hmTheme").addEventListener("click",function(){
     var t=html.getAttribute("data-theme");

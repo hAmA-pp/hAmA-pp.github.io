@@ -14,11 +14,12 @@
 <meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#010409" media="(prefers-color-scheme: dark)">
 <title>hAmA 자동매매</title>
-<script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);["cd","cl"].forEach(function(k){var c=localStorage.getItem("hama-"+k);if(c)document.documentElement.setAttribute("data-"+k,c)})}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../common/base.css?v=7">
 <link rel="stylesheet" href="../common/nav.css?v=12">
+<link rel="stylesheet" href="../common/colors.css?v=1">
 <style>
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
@@ -44,7 +45,7 @@ main{max-width:1280px;margin:0 auto;padding:24px 24px 48px}
 .btn.pri:hover{background:var(--pri-h)}
 .btn.sm{padding:3px 12px;min-height:28px;font-size:12px}
 .btn.danger{color:var(--up)}
-.btn.danger.arm{background:var(--up);border-color:var(--up);color:#fff}
+.btn.danger.arm{background:var(--up);border-color:var(--up);color:var(--on-c)}
 .btn:disabled{opacity:.5;cursor:default}
 .bar-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .ibtn{width:32px;height:32px;border:1px solid var(--line);border-radius:var(--r);background:var(--subtle);color:var(--mut);display:grid;place-items:center;font-size:15px;flex:none}
@@ -203,10 +204,10 @@ details.more[open]>summary{margin-bottom:6px}
 .exc .il{fill:none;stroke-width:1.5;stroke-linejoin:round}
 .exc .cl{opacity:.16}
 .lgd .cu{width:8px;height:12px;border-radius:1px;background:var(--up)}.lgd .cd{width:8px;height:12px;border-radius:1px;background:var(--dn)}
-.exc .mk rect{stroke:var(--bg);stroke-width:2}.exc .mk text{fill:#fff;font-size:11px;font-weight:700}
+.exc .mk rect{stroke:var(--bg);stroke-width:2}.exc .mk text{fill:var(--on-c);font-size:11px;font-weight:700}
 .exc .mk line{stroke-width:1.5}
 .exc .mk.buy rect{fill:var(--up)}.exc .mk.buy line{stroke:var(--up)}.exc .mk.sell rect{fill:var(--dn)}.exc .mk.sell line{stroke:var(--dn)}
-.lgd .pill{width:auto;height:auto;padding:0 6px;border-radius:8px;color:#fff;font-style:normal;font-size:11px;font-weight:700;line-height:16px}
+.lgd .pill{width:auto;height:auto;padding:0 6px;border-radius:8px;color:var(--on-c);font-style:normal;font-size:11px;font-weight:700;line-height:16px}
 .lgd .pill.buy{background:var(--up)}.lgd .pill.sell{background:var(--dn)}
 .lgd .band{width:12px;height:12px;border-radius:2px;background:var(--ac);opacity:.35}
 .tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
@@ -231,7 +232,7 @@ details.more[open]>summary{margin-bottom:6px}
 </style>
 </head>
 <body>
-<script src="../common/nav.js?v=13"></script>
+<script src="../common/nav.js?v=14"></script>
 
 <header class="page-head"><div class="in">
   <h1>자동매매</h1>
