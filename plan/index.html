@@ -250,8 +250,8 @@ textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
 .req{color:var(--up);margin-left:2px}
 .agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .acell input{width:100%;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--tx);font-size:14px;font-weight:600;text-align:center}
-.acell{display:flex;flex-direction:column;justify-content:flex-end}
-.acell.center{gap:2px;text-align:center;font-size:12px;color:var(--mut)}
+/* 가운데 칸 = 테마: 만다라트 화면과 같은 금색 */
+.acell.center input:not(:focus){--gold:light-dark(#bf8700,#e3b341);border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--bg))}
 .gedit{display:grid;grid-template-columns:minmax(140px,1.3fr) minmax(140px,1.4fr) 92px 120px repeat(3,minmax(84px,.8fr)) 140px auto;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}
 .gedit:first-of-type{border-top:0;padding-top:0}
 .gedit .gops{display:flex;gap:4px;align-self:end}
@@ -667,7 +667,7 @@ function goalEdit(g,i){
 }
 function vEdit(){
   if(CREATE||!META)return createBox();
-  const areaIn=(a,i)=>i===4?`<label class="acell center"><span>${esc(META.year)}년 테마</span><input data-meta="theme" value="${esc(META.theme||"")}" placeholder="예: 준비의 해"></label>`
+  const areaIn=(a,i)=>i===4?`<label class="acell center"><span class="sr">${esc(META.year)}년 테마</span><input data-meta="theme" value="${esc(META.theme||"")}" placeholder="올해의 테마"></label>`
     :`<label class="acell"><span class="sr">${i+1}번째 영역</span><input data-area-i="${i}" value="${esc(a||"")}" placeholder="영역 이름"></label>`;
   const areas=AREAS.filter(Boolean),orphan=GOALS.filter(g=>!areas.includes(g.a));
   const group=a=>{const idx=GOALS.map((g,i)=>[g,i]).filter(([g])=>g.a===a);
@@ -676,7 +676,7 @@ function vEdit(){
       <button type="button" class="btn sm" data-gadd="${esc(a)}">목표 추가</button></div>`};
   return `<p class="lead">${META.year}년 계획의 영역과 목표를 고쳐요</p>
   <p class="note" style="margin:-8px 0 16px">고치면 자동으로 저장돼요. 목표를 지우면 그 목표의 월별 기록도 함께 지워져요.</p>
-  <div class="box" style="max-width:760px"><h3>영역과 테마 <span class="note">이름을 바꾸면 목표도 따라가요</span></h3>
+  <div class="box" style="max-width:760px"><h3>영역과 테마 <span class="note">가운데 금색 칸이 테마예요</span></h3>
     <div class="agrid">${AREAS.map(areaIn).join("")}</div>
   </div>
   ${areas.map(group).join("")}
