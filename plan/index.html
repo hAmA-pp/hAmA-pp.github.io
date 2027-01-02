@@ -47,6 +47,7 @@ main{max-width:1280px;margin:0 auto;padding:24px 24px 48px}
 .view h2:not(:first-child){position:static;width:auto;height:auto;clip:auto;margin:0 0 8px;font-size:14px;font-weight:600;color:var(--tx)}
 .lead{margin:0 0 16px;font-size:20px;font-weight:600;line-height:1.4}
 .lead b{font-weight:700}
+.sub-h{margin:0 0 12px;font-size:20px;font-weight:600;line-height:1.4}
 .sec{margin-top:24px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 /* 상자: 첫 h3가 회색 머리 줄 */
@@ -376,11 +377,11 @@ function vGoals(){
   }).join("");
   const lg=GOALS.find(g=>g.log);
   return `
-  <h2>GOALS</h2>
-  <div class="mandal">${cells}</div>
+  <div><h2 class="sub-h">MANDALART</h2>
+  <div class="mandal">${cells}</div></div>
   <div class="sec">
-    <h2>TRACKER${AREA?" · "+AREA:""}</h2>
-    <p class="note" style="margin:0 0 12px">${AREA?`<button type="button" data-area="" style="color:var(--ac)">전체 보기</button> · `:""}달성률은 기록된 달 기준으로 자동 계산</p>
+    <h2 class="sub-h">TRACKER${AREA?" · "+AREA:""}</h2>
+    ${AREA?`<p class="note" style="margin:0 0 12px"><button type="button" data-area="" style="color:var(--ac)">전체 보기</button></p>`:""}
     <div class="scroll"><table>${head}${rows}</table></div>
     <div class="legend"><span><span class="o">●</span> 달성</span><span>✕ 미달성</span><span>숫자 = 기록값 (저축은 만원)</span><span><span class="chip">자동</span> 가계부에서 가져옴</span></div>
   </div>
