@@ -9,6 +9,7 @@
   var svgKey='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6 20 3M16.5 6.5l3 3M14 9l2.5 2.5"/></svg>';
   var svgMoon='<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
   var svgSun='<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var svgPal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-.9 2-1.9 0-1.3-1-1.6-1-2.7 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><path d="M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01" stroke-width="2.4"/></svg>';
   var NAME={tqqq:"TQQQ 무한매수",plan:"연간 계획",calendar:"일정",tennis:"테니스 일지",health:"헬스",autotrade:"자동매매"};
   // 서랍 메뉴 아이콘 (16px 선 아이콘)
   function ic(p){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
@@ -35,9 +36,11 @@
       '</div>'+
       '<div class="hm-r">'+
         '<a class="hm-icon" id="hmKey" href="'+root+'#connect" aria-label="GitHub 연결 설정" title="GitHub 연결 설정">'+svgKey+'<span class="hm-dot"></span></a>'+
+        '<button class="hm-icon" id="hmColor" type="button" popovertarget="hmColors" aria-label="화면 색 고르기" title="화면 색 고르기">'+svgPal+'</button>'+
         '<button class="hm-icon hm-theme" id="hmTheme" type="button" aria-label="다크/라이트 모드 전환" title="다크/라이트 모드 전환">'+svgMoon+svgSun+'</button>'+
       '</div>'+
     '</header>'+
+    '<div class="hm-colors" id="hmColors" popover role="dialog" aria-label="화면 색 고르기"></div>'+
     '<div class="hm-dim" id="hmDim"></div>'+
     '<aside class="hm-drawer" id="hmDrawer" aria-label="메뉴" aria-hidden="true">'+
       '<div class="hm-head"><a class="hm-home" href="'+root+'">'+logo+'</a>'+
@@ -64,6 +67,23 @@
     var n=t==="dark"?"light":"dark";html.setAttribute("data-theme",n);barColor(n);
     try{localStorage.setItem("hama-theme",n)}catch(e){}
   });
+
+  // 화면 색: 다크용(hama-cd)과 라이트용(hama-cl)을 따로 기억해서 해·달 버튼이 고른 두 색을 오간다. 색 값은 colors.css
+  (function(){
+    var box=$("hmColors"),L={dark:[["","기본"],["slate","슬레이트"],["sage","세이지"],["graph","그라파이트"],["navy","네이비"],["purple","퍼플"],["forest","포레스트"],["wine","와인"],["ocean","오션"],["choco","초콜릿"]],light:[["","기본"],["mist","안개"],["two","투톤"],["cobalt","코발트"],["tomato","토마토"],["emerald","에메랄드"],["violet","바이올렛"],["lemon","레몬"],["pink","핑크"]]};
+    function at(m){return m==="dark"?"cd":"cl"}
+    function mode(){var t=html.getAttribute("data-theme");return t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"}
+    box.innerHTML=["dark","light"].map(function(m){return '<h3 id="hmc-'+m+'">'+(m==="dark"?"다크":"라이트")+'</h3><div class="sws" role="group" aria-labelledby="hmc-'+m+'">'+
+      L[m].map(function(c){return '<button type="button" data-m="'+m+'" data-c="'+c[0]+'"><i '+(c[0]?'data-theme="'+m+'" data-'+at(m)+'="'+c[0]+'"':'style="--a:'+(m==="dark"?"#0d1117;--b:#4493f8":"#fff;--b:#1f883d")+'"')+'></i>'+c[1]+'</button>'}).join("")+'</div>'}).join("")+
+      '<p>모든 페이지에 적용되고 이 기기에 저장돼요.</p>';
+    function paint(){var m=mode();box.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.m===m&&b.dataset.c===(html.getAttribute("data-"+at(m))||"")))})}
+    box.addEventListener("click",function(e){
+      var b=e.target.closest("button");if(!b)return;var m=b.dataset.m,k=at(m);
+      html.setAttribute("data-"+k,b.dataset.c);html.setAttribute("data-theme",m);barColor(m);
+      try{localStorage.setItem("hama-"+k,b.dataset.c);localStorage.setItem("hama-theme",m)}catch(x){}
+    });
+    new MutationObserver(paint).observe(html,{attributes:true,attributeFilter:["data-theme","data-cd","data-cl"]});paint();
+  })();
 
   // 햄버거 메뉴
   var drawer=$("hmDrawer"),btn=$("hmMenu");

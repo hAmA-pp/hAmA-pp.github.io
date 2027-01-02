@@ -19,11 +19,11 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="common/base.css?v=7">
-<link rel="stylesheet" href="common/nav.css?v=12">
+<link rel="stylesheet" href="common/nav.css?v=13">
 <link rel="stylesheet" href="common/colors.css?v=1">
 <style>
 /* 대시보드: 왼쪽 열(오늘·소개) + 오른쪽 넓은 열(도구 요약). 모바일은 한 열 */
-.dash{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:296px minmax(0,1fr);grid-template-areas:"today main" "color main" "about main";grid-template-rows:auto auto 1fr;gap:16px 24px;align-items:start}
+.dash{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:296px minmax(0,1fr);grid-template-areas:"today main" "about main";grid-template-rows:auto 1fr;gap:16px 24px;align-items:start}
 .today{grid-area:today}.about{grid-area:about}.dash-main{grid-area:main;display:grid;gap:16px;min-width:0}
 
 /* 오늘 */
@@ -36,17 +36,6 @@
 .mkt span.sub{display:block;color:var(--mut);font-size:12px}
 .about p{margin:0;color:var(--mut);font-size:13px}
 .about p+p{margin-top:8px}
-
-/* 화면 색 고르기 */
-.color{grid-area:color}
-.color h3{margin:12px 0 6px;font-size:12px;font-weight:600;color:var(--mut)}.color h3:first-child{margin-top:0}
-.color .sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
-.color button{display:flex;align-items:center;gap:4px;min-width:0;min-height:36px;padding:0 5px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--tx);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;letter-spacing:-.03em}
-.color button:hover{background:var(--hover)}
-.color button[aria-pressed="true"]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac);font-weight:600}
-.color i{flex:none;width:16px;height:16px;border:1px solid #8b949e;border-radius:4px;background:linear-gradient(135deg,var(--a,var(--bg)) 50%,var(--b,var(--pri)) 50%)}
-.color .hint{margin:12px 0 0;font-size:12px;color:var(--mut)}
-@media (max-width:900px){.color button{min-height:44px;font-size:13px}.color .sws{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
 
 /* 도구 요약 상자 */
 .Box-h h2 a{color:var(--tx)}
@@ -104,7 +93,7 @@
 .panel .msg.bad{color:var(--up)}
 
 @media (max-width:900px){
-  .dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"today" "main" "color" "about";padding:16px}
+  .dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"today" "main" "about";padding:16px}
   .cols{grid-template-columns:1fr}
   .stats{grid-template-columns:1fr 1fr}
   .stats b{font-size:18px}
@@ -132,7 +121,7 @@
 </style>
 </head>
 <body>
-<script src="common/nav.js?v=14"></script>
+<script src="common/nav.js?v=15"></script>
 
 <div class="modal" id="conn" role="dialog" aria-modal="true" aria-labelledby="connT" aria-hidden="true">
   <form class="panel" id="connForm" autocomplete="off">
@@ -178,11 +167,6 @@
     </section>
   </div>
 
-  <section class="Box color" aria-labelledby="colorT">
-    <div class="Box-h"><h2 id="colorT">화면 색</h2></div>
-    <div class="Box-b" id="colors"></div>
-  </section>
-
   <section class="Box about" id="about" aria-labelledby="aboutT">
     <div class="Box-h"><h2 id="aboutT">소개</h2></div>
     <div class="Box-b">
@@ -204,24 +188,6 @@
 (function(){
   var $=function(id){return document.getElementById(id)};
   document.querySelectorAll(".yr").forEach(function(e){e.textContent=new Date().getFullYear()});
-
-  // 화면 색: 다크용(hama-cd)과 라이트용(hama-cl)을 따로 기억해서 위쪽 해·달 버튼이 고른 두 색을 오간다. 색 값은 common/colors.css
-  (function(){
-    var E=document.documentElement,box=$("colors"),L={dark:[["","기본"],["slate","슬레이트"],["sage","세이지"],["graph","그라파이트"],["navy","네이비"],["purple","퍼플"],["forest","포레스트"],["wine","와인"],["ocean","오션"],["choco","초콜릿"]],light:[["","기본"],["mist","안개"],["two","투톤"],["cobalt","코발트"],["tomato","토마토"],["emerald","에메랄드"],["violet","바이올렛"],["lemon","레몬"],["pink","핑크"]]};
-    function at(m){return m==="dark"?"cd":"cl"}
-    function mode(){var t=E.getAttribute("data-theme");return t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"}
-    box.innerHTML=["dark","light"].map(function(m){return '<h3 id="c-'+m+'">'+(m==="dark"?"다크":"라이트")+'</h3><div class="sws" role="group" aria-labelledby="c-'+m+'">'+
-      L[m].map(function(c){return '<button type="button" data-m="'+m+'" data-c="'+c[0]+'"><i '+(c[0]?'data-theme="'+m+'" data-'+at(m)+'="'+c[0]+'"':'style="--a:'+(m==="dark"?"#0d1117;--b:#4493f8":"#fff;--b:#1f883d")+'"')+'></i>'+c[1]+'</button>'}).join("")+'</div>'}).join("")+
-      '<p class="hint">모든 페이지에 적용되고 이 기기에 저장돼요. 위쪽 해·달 버튼은 마지막에 고른 다크와 라이트 색을 오가요.</p>';
-    function paint(){var m=mode();box.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.m===m&&b.dataset.c===(E.getAttribute("data-"+at(m))||"")))})}
-    box.addEventListener("click",function(e){
-      var b=e.target.closest("button");if(!b)return;var m=b.dataset.m,k=at(m);
-      E.setAttribute("data-"+k,b.dataset.c);E.setAttribute("data-theme",m);
-      try{localStorage.setItem("hama-"+k,b.dataset.c);localStorage.setItem("hama-theme",m)}catch(x){}
-      document.querySelectorAll('meta[name="theme-color"]').forEach(function(x){x.content=getComputedStyle($("top")).backgroundColor});
-    });
-    new MutationObserver(paint).observe(E,{attributes:true,attributeFilter:["data-theme","data-cd","data-cl"]});paint();
-  })();
 
   // 오늘 날짜 (한국 시간)
   var KST="Asia/Seoul",NY="America/New_York";
