@@ -19,7 +19,7 @@
     }
     // 목표의 m월 기록 (점검 화면에서 입력한 값이 우선)
     function pIdx(g,m){return g.p==="Q"?Math.ceil(m/3)-1:g.p==="H"?(m<=6?0:1):m-1}
-    // 오늘 기록: g.day={t:"n"(횟수)|"b"(했음·못 했음), dir, goal}, g.days={"MM-DD":횟수 또는 1|0}. 매월 체크 목표에서만 쓴다
+    // 오늘 기록: g.day={t:"n"(횟수)|"b"(달성·미달), dir, goal}, g.days={"MM-DD":횟수 또는 1|0}. 매월 체크 목표에서만 쓴다
     const dayOn=g=>!!(g.day&&g.k==="chk"&&g.p==="M"&&!g.auto);
     function dayInfo(g,m){
       const p=String(m).padStart(2,"0")+"-",ks=Object.keys(g.days||{}).filter(k=>k.startsWith(p));

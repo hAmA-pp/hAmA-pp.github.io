@@ -387,14 +387,14 @@ function vToday(){
     const gi=GOALS.indexOf(g),inf=C.dayInfo(g,m),v=(g.days||{})[DKEY],le=g.day.dir==="<=",b=g.day.t==="b",u=dUnit(g);
     const miss=last-inf.logged,st=le?(inf.ok?"":" · 넘었어요"):inf.ok?" · 달성":"";
     const cells=Array.from({length:len},(_,i)=>{const x=(g.days||{})[key(i+1)];
-      return `<i class="${x?(le?"w":"y"):x===0?"no":""}${i+1>last?" off":""}${i+1===day?" sel":""}" title="${m}월 ${i+1}일 ${x==null?"기록 없음":b?(x?"했음":"못 했음"):x+"회"}"></i>`}).join("");
-    const ctl=b?`<div class="seg" role="group" aria-label="${esc(g.n)}"><button type="button" class="ok" data-day="${gi}:1" aria-pressed="${v===1}">했음</button><button type="button" data-day="${gi}:0" aria-pressed="${v===0}">못 했음</button></div>`
+      return `<i class="${x?(le?"w":"y"):x===0?"no":""}${i+1>last?" off":""}${i+1===day?" sel":""}" title="${m}월 ${i+1}일 ${x==null?"기록 없음":b?(x?"달성":"미달"):x+"회"}"></i>`}).join("");
+    const ctl=b?`<div class="seg" role="group" aria-label="${esc(g.n)}"><button type="button" class="ok" data-day="${gi}:1" aria-pressed="${v===1}">달성</button><button type="button" data-day="${gi}:0" aria-pressed="${v===0}">미달</button></div>`
       :`<div class="step" role="group" aria-label="${esc(g.n)}"><button type="button" data-day="${gi}:-1" aria-label="${esc(g.n)} 1회 빼기" ${v?"":"disabled"}>−</button><span>${v||0}회</span><button type="button" data-day="${gi}:1" aria-label="${esc(g.n)} 1회 더하기">+</button></div>`;
     return `<div class="ci"><div class="nm"><b>${esc(g.n)}</b><small>${m}월 <b>${inf.n}</b> / ${dGoal(g)}${st}${b&&miss>0?` · 기록 안 한 날 ${miss}일`:""}</small></div><div class="days" role="img" aria-label="${m}월 ${inf.logged}일 기록, 합계 ${inf.n}${u}">${cells}</div>${ctl}</div>`;
   }).join("");
   const nm=live&&BACK<2?["오늘","어제"][BACK]+" 기록":"지난 기록";
   return `<section class="chk tdy" aria-label="오늘 기록"><h3>${nm}<span class="step"><button type="button" data-back="1" aria-label="하루 전" ${m===1&&day===1?"disabled":""}>‹</button><span>${m}월 ${day}일 (${"일월화수목금토"[dt.getDay()]})</span><button type="button" data-back="-1" aria-label="하루 뒤" ${BACK?"":"disabled"}>›</button></span></h3>${rows}
-  <p class="dkey"><span><i class="y"></i>한 날</span>${gs.some(g=>g.day.dir==="<=")?'<span><i class="w"></i>줄일 일을 한 날</span>':""}${gs.some(g=>g.day.t==="b")?'<span><i class="no"></i>못 한 날</span>':""}<span><i></i>기록 없음</span></p></section>`;
+  <p class="dkey"><span><i class="y"></i>한 날</span>${gs.some(g=>g.day.dir==="<=")?'<span><i class="w"></i>줄일 일을 한 날</span>':""}${gs.some(g=>g.day.t==="b")?'<span><i class="no"></i>미달한 날</span>':""}<span><i></i>기록 없음</span></p></section>`;
 }
 function tapDay(s){
   const [gi,v]=s.split(":").map(Number),g=GOALS[gi],o=g.days||(g.days={}),m=+DKEY.slice(0,2);
@@ -634,7 +634,7 @@ function netChart(){
 const KIND={chk:"달성 체크",num:"숫자 기록",cnt:"횟수 누적",sum:"금액 누적",ms:"진행 상태",ratio:"한도 사용률"};
 const PER={M:"매월",Q:"분기",H:"반기",Y:"연간"};
 const AUTO={"":"직접 입력",net:"가계부 순수지",book:"가계부 기록 여부",check:"월간점검 완료",pbf:"인바디 체지방률",smm:"인바디 골격근량",w:"인바디 체중"};
-const DAY={"":"안 함",n:"횟수 세기",b:"했음 체크"};
+const DAY={"":"안 함",n:"횟수 세기",b:"달성·미달"};
 let CREATE=false,GARM=null;
 const opt=(map,val)=>Object.entries(map).map(([k,l])=>`<option value="${k}" ${String(val??"")===k?"selected":""}>${l}</option>`).join("");
 function createBox(){
