@@ -17,7 +17,7 @@
 <script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);["cd","cl"].forEach(function(k){var c=localStorage.getItem("hama-"+k);if(c)document.documentElement.setAttribute("data-"+k,c)})}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../common/base.css?v=7">
+<link rel="stylesheet" href="../common/base.css?v=8">
 <link rel="stylesheet" href="../common/nav.css?v=13">
 <link rel="stylesheet" href="../common/colors.css?v=1">
 <style>
@@ -131,6 +131,8 @@ th.l,td.l{text-align:left}
 .set .sel{position:relative;display:flex}
 .set .sel::after{content:"";position:absolute;right:8px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(45deg);pointer-events:none}
 .set select{-webkit-appearance:none;appearance:none;width:52px;height:100%;margin:0!important;padding:0 18px 0 10px;border:0;border-radius:0;background:transparent;color:var(--tx);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;text-align-last:center;cursor:pointer;min-height:0!important;box-shadow:none!important}
+@supports (appearance:base-select){.set select{appearance:base-select;justify-content:center}.set select::picker-icon{display:none}}
+.grow select{margin-top:0!important}
 .set select:focus{outline:none}
 .set select:hover{background:var(--hover)}
 .set b{display:flex;align-items:center;padding:0 2px;color:var(--mut);font-weight:600}

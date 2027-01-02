@@ -48,6 +48,21 @@ a:hover{text-decoration:underline}
 /* 드롭다운 선택지: 브라우저 기본 흰 바탕 대신 사이트 색 (다크 모드에서 흰 바탕에 흰 글자가 되는 것 방지) */
 select{color-scheme:inherit}
 select option,select optgroup{background-color:var(--bg);color:var(--tx)}
+/* 펼침 목록(select): 지원하는 브라우저(크롬·엣지)는 목록도 사이트 모양으로, 나머지는 기본 목록 그대로 */
+@supports (appearance:base-select){
+  select,::picker(select){appearance:base-select}
+  /* 페이지마다 다른 display:block 규칙보다 우선해야 화살표가 제자리에 온다 */
+  select{display:inline-flex!important;line-height:20px!important;vertical-align:middle;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;cursor:pointer}
+  select::picker-icon{content:"";flex:none;width:7px;height:7px;margin:-4px 2px 0 auto;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(45deg)}
+  ::picker(select){position-try-order:normal;margin:4px 0;padding:4px;max-height:min(320px,50vh);border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--tx);box-shadow:0 8px 24px rgba(1,4,9,.2);scrollbar-width:thin}
+  select option{min-height:32px;padding:4px 8px;border-radius:4px;font-size:14px;font-weight:400;background:none;cursor:pointer}
+  select option:hover,select option:focus{background:var(--hover);outline:none}
+  select option:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+  select option:checked{font-weight:600}
+  select option::checkmark{color:var(--ok)}
+  select:disabled{opacity:.55;cursor:default}
+  @media (max-width:760px){select option{min-height:44px;font-size:16px}}
+}
 
 /* 페이지 머리 (GitHub 저장소 머리처럼): 제목 + 설명. 아래 탭과 붙음 */
 .page-head{background:var(--bg)}

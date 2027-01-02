@@ -17,7 +17,7 @@
 <script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);["cd","cl"].forEach(function(k){var c=localStorage.getItem("hama-"+k);if(c)document.documentElement.setAttribute("data-"+k,c)})}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../common/base.css?v=7">
+<link rel="stylesheet" href="../common/base.css?v=8">
 <link rel="stylesheet" href="../common/nav.css?v=13">
 <link rel="stylesheet" href="../common/colors.css?v=1">
 <style>
@@ -167,18 +167,6 @@ details.tbl .scroll{max-height:260px;margin-top:4px}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .row2{grid-template-columns:repeat(2,minmax(0,1fr))}
 
-/* 펼침 목록(select): 지원하는 브라우저(크롬·엣지)는 목록도 사이트 모양으로, 나머지는 기본 목록 그대로 */
-@supports (appearance:base-select){
-  select,::picker(select){appearance:base-select}
-  .fm select,.filter select{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;cursor:pointer}
-  select::picker-icon{content:"";flex:none;width:7px;height:7px;margin:-4px 2px 0 auto;border-right:1.5px solid var(--mut);border-bottom:1.5px solid var(--mut);transform:rotate(45deg)}
-  ::picker(select){position-try-order:normal;margin:4px 0;padding:4px;max-height:min(320px,50vh);border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--tx);box-shadow:0 8px 24px rgba(1,4,9,.2);scrollbar-width:thin}
-  select option{min-height:32px;padding:4px 8px;border-radius:4px;font-size:14px;font-weight:400;background:none;cursor:pointer}
-  select option:hover,select option:focus{background:var(--hover);outline:none}
-  select option:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
-  select option:checked{font-weight:600}
-  select option::checkmark{color:var(--ok)}
-}
 /* 탭마다 길이가 달라도 화면이 좌우로 흔들리지 않게, 이동한 곳이 고정된 상단 막대·탭에 가리지 않게 */
 html{scrollbar-gutter:stable;scroll-padding-top:128px}
 
@@ -207,7 +195,6 @@ html{scrollbar-gutter:stable;scroll-padding-top:128px}
   .grow label:first-child{order:0;flex:1 1 calc(100% - 104px)}
   .ibtn{width:44px;height:44px}
   .btn,.btn.sm{min-height:44px}
-  select option{min-height:44px;font-size:16px}
   .seg button{min-height:40px}
 }
 

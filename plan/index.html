@@ -17,7 +17,7 @@
 <script>try{var t=localStorage.getItem("hama-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);["cd","cl"].forEach(function(k){var c=localStorage.getItem("hama-"+k);if(c)document.documentElement.setAttribute("data-"+k,c)})}catch(e){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../common/base.css?v=7">
+<link rel="stylesheet" href="../common/base.css?v=8">
 <link rel="stylesheet" href="../common/nav.css?v=13">
 <link rel="stylesheet" href="../common/colors.css?v=1">
 <style>
@@ -500,6 +500,9 @@ function ctl(g){
 let ROW="";   // 고치는 중인 줄 "연도:월:tx|fx:번호" (달이나 연도를 옮기면 저절로 맞지 않게 됨)
 const rowKey=(k,i)=>[YEAR,M,k,i].join(":");
 const opts=(a,v)=>(v&&!a.includes(v)?[v,...a]:a).map(c=>`<option ${c===v?"selected":""}>${esc(c)}</option>`).join("");
+// 고정비 분류: 지금까지 쓴 분류에서 고르고, 없으면 '새 분류 적기'를 골라 글자 칸으로 바꾼다
+const fxCatSel=v=>{const a=[...new Set([...Object.values(BUD).flatMap(b=>b.fx||[]),...(DATA.FXT||[])].map(r=>r[0]))];
+  return `<select name="cat" aria-label="분류" required><option value="" hidden>분류</option>${opts(a,v)}<option value="+new">+ 새 분류 적기</option></select>`};
 // 입력 칸 한 줄: 추가(i=-1)와 고치기에 같이 쓴다. k: tx(수입·지출) | fx(고정비)
 function budForm(k,i){
   const r=i<0?[]:BUD[M][k][i],[sel,cat,amt,memo]=k==="tx"?[r[0]||"-",r[1],r[2],r[3]]:[r[2]||"카드",r[0],r[1],r[3]];
@@ -507,7 +510,7 @@ function budForm(k,i){
     ${k==="tx"?`<select name="sel" aria-label="구분"><option value="-">지출</option><option value="+" ${sel==="+"?"selected":""}>수입</option></select>
     <select name="cat" aria-label="분류">${opts(CAT[sel],cat)}</select>`
     :`<select name="sel" aria-label="결제 수단">${opts(["카드","계좌"],sel)}</select>
-    <input name="cat" list="fxCats" value="${esc(cat)}" placeholder="분류" aria-label="분류" required>`}
+    ${fxCatSel(cat)}`}
     <input name="amt" type="number" inputmode="numeric" value="${amt??""}" placeholder="금액" aria-label="금액" required>
     <input name="memo" value="${esc(memo)}" ${k==="tx"?'placeholder="비고" aria-label="비고"':'placeholder="내용" aria-label="내용" required'}>
     <div class="acts"><button type="submit">${i<0?"추가":"저장"}</button>${i<0?"":'<button type="button" class="cx" data-row="">취소</button>'}</div>
@@ -530,7 +533,6 @@ function vBudget(){
     <div class="sec box empty">${b?"요약만 있는 달이에요 (엑셀에서 옮긴 월 합계).":M<=NOW?`<p style="margin:0 0 12px">${M}월 가계부가 아직 없어요.</p><button type="button" class="btn pri" id="newBud">${M}월 가계부 시작</button><p class="note" style="margin:10px 0 0">고정비는 가장 최근 달의 목록을 복사해요.</p>`:"미래의 달이에요."}</div>`;
   const d=BUD[M];
   const list=(k,none)=>d[k].map((_,i)=>budRow(k,i)).join("")||`<li class="empty" style="display:block">${none}</li>`;
-  const fxCats=[...new Set(Object.values(BUD).flatMap(b=>b.fx.map(r=>r[0])))];
   return `
   <h2>BUDGET · ${M}월</h2>
   <p class="lead">${M===NOW?"이번 달 고정비는 템플릿에서 자동으로 채워졌어요":M+"월 가계부"}</p>
@@ -544,7 +546,6 @@ function vBudget(){
     <div class="box">
       <h3>고정비 <span class="note">${d.fx.length}건</span></h3>
       ${budForm("fx",-1)}
-      <datalist id="fxCats">${fxCats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
       <ul class="tx fx">${list("fx","고정비가 없어요. 위에서 추가해보세요.")}</ul>
       <div class="formula">
         <b>변동비</b> = 지출 합계 ${won(b.minus)} − 카드로 낸 고정비 ${won(b.cardFx)}<br>
@@ -633,7 +634,7 @@ function netChart(){
 const KIND={chk:"달성 체크",num:"숫자 기록",cnt:"횟수 누적",sum:"금액 누적",ms:"진행 상태",ratio:"한도 사용률"};
 const PER={M:"매월",Q:"분기",H:"반기",Y:"연간"};
 const AUTO={"":"직접 입력",net:"가계부 순수지",book:"가계부 기록 여부",check:"월간점검 완료",pbf:"인바디 체지방률",smm:"인바디 골격근량",w:"인바디 체중"};
-const DAY={"":"안 함",n:"횟수 세기",b:"했음·못 했음"};
+const DAY={"":"안 함",n:"횟수 세기",b:"했음 체크"};
 let CREATE=false,GARM=null;
 const opt=(map,val)=>Object.entries(map).map(([k,l])=>`<option value="${k}" ${String(val??"")===k?"selected":""}>${l}</option>`).join("");
 function createBox(){
@@ -660,8 +661,8 @@ function goalEdit(g,i){
     <label>주기<select data-gf="p" ${g.k==="ms"?"disabled":""}>${opt(PER,g.k==="ms"?"Y":(g.p||"Y"))}</select></label>
     <label>방식<select data-gf="k">${opt(KIND,g.k)}</select></label>
     ${hasGoal?`<label>목표값<input type="number" data-gf="goal" value="${g.goal??""}" placeholder="${g.k==="sum"?"원":"숫자"}"></label>`:""}
-    ${isNum?`<label>단위<input data-gf="unit" value="${esc(g.unit||"")}" placeholder="kg, 원"></label><label>기준<select data-gf="dir">${opt({">=":"이상이면 달성","<=":"이하이면 달성"},g.dir||">=")}</select></label>`:""}
-    ${g.k==="chk"&&g.p==="M"&&!g.auto?`<label>오늘 기록<select data-gf="day">${opt(DAY,g.day?g.day.t:"")}</select></label>${g.day?`<label>월 목표 (${dUnit(g)})<input type="number" min="0" inputmode="numeric" data-gf="dgoal" value="${g.day.goal}"></label><label>기준<select data-gf="ddir">${opt({">=":"이상이면 달성","<=":"이하이면 달성"},g.day.dir)}</select></label>`:""}`:""}
+    ${isNum?`<label>단위<input data-gf="unit" value="${esc(g.unit||"")}" placeholder="kg, 원"></label><label>기준<select data-gf="dir">${opt({">=":"이상","<=":"이하"},g.dir||">=")}</select></label>`:""}
+    ${g.k==="chk"&&g.p==="M"&&!g.auto?`<label>오늘 기록<select data-gf="day">${opt(DAY,g.day?g.day.t:"")}</select></label>${g.day?`<label>월 목표 (${dUnit(g)})<input type="number" min="0" inputmode="numeric" data-gf="dgoal" value="${g.day.goal}"></label><label>기준<select data-gf="ddir">${opt({">=":"이상","<=":"이하"},g.day.dir)}</select></label>`:""}`:""}
     <label>자동 연결<select data-gf="auto">${opt(g.auto==="local"?Object.assign({local:"결제수단 합계"},AUTO):AUTO,g.auto||"")}</select></label>
     <div class="gops"><button type="button" class="ibtn" data-gmv="${i}" data-d="-1" aria-label="${esc(g.n)} 위로">↑</button><button type="button" class="ibtn" data-gmv="${i}" data-d="1" aria-label="${esc(g.n)} 아래로">↓</button><button type="button" class="ibtn del ${armed?"arm":""}" data-gdel="${i}" aria-label="${esc(g.n)} 삭제" title="${armed?"한 번 더 누르면 삭제":"삭제"}">${armed?"삭제?":"×"}</button></div>
   </div>`;
@@ -772,8 +773,11 @@ document.querySelector("main").addEventListener("change",e=>{
   if(t.dataset.num){ED[t.dataset.num]=Object.assign({},ED[t.dataset.num],{v:t.value===""?null:+t.value});render()}
   if(t.dataset.memo){ED[t.dataset.memo]=Object.assign({},ED[t.dataset.memo],{why:t.value})}
   if(t.name==="sel"&&t.form.dataset.k==="tx")t.form.elements.cat.innerHTML=opts(CAT[t.value]);
+  if(t.name==="cat"&&t.value==="+new"){const f=t.form;t.outerHTML='<input name="cat" placeholder="새 분류" aria-label="새 분류" required>';f.elements.cat.focus()}
   if(t.id==="ret"){RET[M]=t.value}
 });
+// 새 분류를 적지 않고 나가면 고르는 칸으로 되돌린다
+document.querySelector("main").addEventListener("focusout",e=>{const t=e.target;if(t.name==="cat"&&t.tagName==="INPUT"&&!t.value.trim()&&t.isConnected)setTimeout(()=>{if(t.isConnected&&document.activeElement!==t)t.outerHTML=fxCatSel("")})});
 document.querySelector("main").addEventListener("submit",e=>{
   const f=e.target;if(f.id==="fDelYear"){e.preventDefault();deleteYear(f);return}
   if(!f.matches(".add[data-k]"))return;e.preventDefault();
@@ -784,7 +788,7 @@ document.querySelector("main").addEventListener("submit",e=>{
   toast(i<0?"추가했어요 · 순수지와 저축 목표가 함께 바뀌어요":"저장했어요 · 순수지와 저축 목표가 함께 바뀌어요");render();dirty();
   if(i>=0){const el=document.querySelector(`[data-row="${rowKey(k,i)}"]`);if(el)el.focus()}
 });
-document.querySelector("main").addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing){const b=e.target.closest(".tx .add");if(b)b.querySelector(".cx").click()}});
+document.querySelector("main").addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.isComposing&&!e.target.closest("select")){const b=e.target.closest(".tx .add");if(b)b.querySelector(".cx").click()}});
 // 차트 마우스 효과·툴팁은 ../common/nav.js의 .cfx 공용 코드가 처리
 /* ---------- 저장: 입력하면 1.2초 뒤 hAmA-data/plan/YYYY.json에 커밋 ---------- */
 let DATA=null,SHA=null,GHC=null,saveTimer=null,saving=false,pending=false,broken=false;
@@ -908,7 +912,7 @@ async function openYear(y,quiet){
 // 폰에서 켜 둔 채 다시 열면 날짜와 데이터를 새로 맞춘다 (예전 내용에 누르면 저장이 충돌함)
 let SEEN=+today0();
 document.addEventListener("visibilitychange",async()=>{
-  const busy=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)||(V!=="goals"&&V!=="check");
+  const busy=()=>/^(INPUT|TEXTAREA|SELECT|OPTION)$/.test(document.activeElement.tagName)||(V!=="goals"&&V!=="check");
   if(document.hidden||!DATA||CREATE||pending||saving||broken||busy())return;
   if(SEEN!==+today0()){SEEN=+today0();BACK=0}
   try{await openYear(YEAR,true)}catch(e){}   // 연결이 안 되면 보던 내용을 그대로 둔다
