@@ -222,6 +222,8 @@ textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
 .efm legend{font-size:12px;font-weight:600;color:var(--mut);padding:0 4px}
 .efm .rad{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:14px;font-weight:500;color:var(--tx);padding:4px 0}
 .efm .rad input{width:auto;min-height:0;margin:0}
+.dely{align-items:end}.dely .btn{justify-self:start}
+.btn.danger{color:var(--up)}
 .efm .err{color:var(--up);font-size:13px}
 .req{color:var(--up);margin-left:2px}
 .agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -619,7 +621,14 @@ function vEdit(){
     </div>
   </div>
   ${areas.map(group).join("")}
-  ${orphan.length?`<div class="box sec"><h3>영역이 없는 목표 <span class="note">영역을 다시 만들거나 목표를 지우세요</span></h3>${orphan.map(g=>goalEdit(g,GOALS.indexOf(g))).join("")}</div>`:""}`;
+  ${orphan.length?`<div class="box sec"><h3>영역이 없는 목표 <span class="note">영역을 다시 만들거나 목표를 지우세요</span></h3>${orphan.map(g=>goalEdit(g,GOALS.indexOf(g))).join("")}</div>`:""}
+  <div class="box sec"><h3>${YEAR}년 계획 삭제</h3>
+    <p class="note" style="margin:0 0 12px">${YEAR}년의 목표 ${GOALS.length}개, 월간점검, 가계부 ${Object.keys(BUD).length}개월 기록이 모두 지워져요.</p>
+    <form class="efm dely" id="fDelYear">
+      <label>확인을 위해 ${YEAR}을 입력하세요<input name="y" inputmode="numeric" autocomplete="off" pattern="\\s*${YEAR}\\s*" title="${YEAR}을 그대로 입력하세요" required></label>
+      <button type="submit" class="btn danger">${YEAR}년 삭제</button>
+      <span class="err wide" id="dyE" role="alert" hidden></span>
+    </form></div>`;
 }
 // 목표 순서가 바뀌면 월별 기록(ED: "목표번호:월")의 번호도 같이 옮긴다
 function remapED(fn){const ent=Object.entries(ED);Object.keys(ED).forEach(k=>delete ED[k]);ent.forEach(([k,v])=>{const [gi,m]=k.split(":"),ni=fn(+gi);if(ni>=0)ED[ni+":"+m]=v})}
@@ -641,6 +650,24 @@ async function createYear(){
     if(!r.ok)throw new Error(r.status===422?y+"년 파일이 이미 있어요. 새로고침해 보세요.":r.status===401||r.status===403?"저장 권한이 없어요. 토큰의 Contents 쓰기 권한을 확인하세요.":"GitHub 오류 ("+r.status+")");
     YEARS.push(y);YEARS.sort();CREATE=false;await openYear(y);V="edit";render();toast(y+"년 계획을 만들었어요. 영역과 목표를 고쳐 보세요");
   }catch(e){fail(e.message);b.disabled=false}
+}
+
+// 연도 삭제: 파일을 지운다 (GitHub 커밋 기록에는 남음)
+async function deleteYear(f){
+  const y=YEAR,er=$("dyE"),b=f.querySelector("button");if(f.elements.y.value.trim()!==String(y))return;
+  const was=broken;b.disabled=true;er.hidden=true;
+  clearTimeout(saveTimer);broken=true;                       // 지우는 동안 자동 저장이 파일을 되살리지 않게 멈춤
+  try{
+    while(saving)await new Promise(r=>setTimeout(r,100));
+    const r=await fetch(apiUrl(pathOf(y)),{method:"DELETE",headers:Object.assign({"Content-Type":"application/json"},ghHd()),body:JSON.stringify({message:y+"년 연간 계획 삭제",sha:SHA,branch:BRANCH})});
+    if(!r.ok)throw new Error(r.status===409||r.status===422?"다른 기기에서 먼저 바뀌었어요. 새로고침한 뒤 다시 지우세요.":r.status===401||r.status===403||r.status===404?"지우지 못했어요. 파일이 이미 없거나 토큰에 쓰기 권한이 없어요.":"GitHub 오류 ("+r.status+")");
+  }catch(e){broken=was;if(pending)later(1200);b.disabled=false;er.hidden=false;er.textContent=e.message;return}
+  pending=false;YEARS=YEARS.filter(x=>x!==y);toast(y+"년 계획을 삭제했어요");
+  YEAR=DATA=META=null;
+  const now=new Date().getFullYear();
+  try{if(YEARS.length)await openYear(YEARS.includes(now)?now:YEARS[YEARS.length-1]);else CREATE=true}
+  catch(e){gate("삭제했지만 다른 연도를 불러오지 못했어요. 새로고침하세요. ("+e.message+")");paintYears();return}
+  V=CREATE?"edit":"goals";paintYears();render();scrollTo(0,0);
 }
 
 const VIEWS={goals:vGoals,check:vCheck,budget:vBudget,report:vReport,edit:vEdit};
@@ -683,7 +710,8 @@ document.querySelector("main").addEventListener("change",e=>{
   if(t.id==="ret"){RET[M]=t.value}
 });
 document.querySelector("main").addEventListener("submit",e=>{
-  const f=e.target;if(!f.matches(".add[data-k]"))return;e.preventDefault();
+  const f=e.target;if(f.id==="fDelYear"){e.preventDefault();deleteYear(f);return}
+  if(!f.matches(".add[data-k]"))return;e.preventDefault();
   const {sel,cat,amt,memo}=f.elements,k=f.dataset.k,i=+f.dataset.i,a=+amt.value,c=cat.value.trim(),n=memo.value.trim();
   if(!a||!c||(k==="fx"&&!n)){toast(a?"분류와 내용을 적어 주세요":"금액은 0이 될 수 없어요");return}
   const r=k==="tx"?[sel.value,c,a,n]:[c,a,sel.value,n];
