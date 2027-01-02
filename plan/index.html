@@ -185,9 +185,13 @@ textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
 .hb .t{height:8px;background:var(--hover);border-radius:4px;position:relative;overflow:hidden}
 .hb .t i{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:4px}
 .hb .p{text-align:right;font-variant-numeric:tabular-nums}
-details.tbl{margin-top:12px;font-size:13px}
-details.tbl summary{cursor:pointer;color:var(--ac)}
-details.tbl table{margin-top:8px}
+/* 가계부 흐름: 수입·지출 색은 차트 전용(색약 구분 확인함) */
+#v-report{--c-in:light-dark(#257de0,#338ced);--c-out:light-dark(#f47230,#e76624)}
+.bar.in{fill:var(--c-in)}.bar.out{fill:var(--c-out)}
+.key i{display:inline-block;width:10px;height:10px;margin:0 4px 0 8px;border-radius:2px}.key .in{background:var(--c-in)}.key .out{background:var(--c-out)}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.flow th:not(.l),.flow td:not(.l){text-align:right}.flow .sum td{background:var(--subtle);font-weight:600}.flow tr:last-child td{border-bottom:0}
+.flow td{padding:4px 8px}.flow .lk{min-height:28px;padding:0 4px;color:var(--ac);font-weight:600}.flow .lk:hover{text-decoration:underline}
 
 /* 저장 상태 */
 .save{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--mut)}
@@ -252,7 +256,8 @@ details.tbl table{margin-top:8px}
   .kpi b{font-size:17px}
   .kpi small{font-size:11px}
   .lead{font-size:17px;margin-bottom:12px}
-  .row2{grid-template-columns:1fr}
+  .row2,.row3{grid-template-columns:1fr}
+  .flow th,.flow td{padding:0 6px;height:36px}.flow .lk{min-height:44px;min-width:44px;text-align:left}.flow .l{position:sticky;left:0;background:var(--surface);box-shadow:inset 0 -1px var(--line)}.flow .sum .l,.flow th.l{background:var(--subtle)}
   .cell{min-height:92px;padding:12px}
   .cell .an{font-size:14px}
   .cell .pc{font-size:18px}
@@ -270,11 +275,11 @@ details.tbl table{margin-top:8px}
 </style>
 </head>
 <body>
-<script src="../common/nav.js?v=15"></script>
+<script src="../common/nav.js?v=16"></script>
 
 <header class="page-head band"><div class="in">
   <h1>연간 계획</h1>
-  <p id="sub">목표, 월간점검, 가계부, 리포트</p>
+  <p id="sub">목표, 월간점검, 가계부</p>
   <div class="years" id="years" role="group" aria-label="연도 고르기"></div>
   <span class="save" id="saveSt" role="status" hidden></span>
 </div></header>
@@ -282,11 +287,10 @@ details.tbl table{margin-top:8px}
 <nav class="tabs" aria-label="연간 계획 메뉴">
   <div class="in">
     <div class="tablist" role="tablist">
-      <button class="tab" role="tab" data-v="home" aria-selected="true">요약</button>
-      <button class="tab" role="tab" data-v="goals" aria-selected="false">연간계획</button>
+      <button class="tab" role="tab" data-v="goals" aria-selected="true">연간계획</button>
       <button class="tab" role="tab" data-v="check" aria-selected="false">월간점검</button>
       <button class="tab" role="tab" data-v="budget" aria-selected="false">가계부</button>
-      <button class="tab" role="tab" data-v="report" aria-selected="false">리포트</button>
+      <button class="tab" role="tab" data-v="report" aria-selected="false">가계부 흐름</button>
       <button class="tab" role="tab" data-v="edit" aria-selected="false">목표 편집</button>
     </div>
     <div class="month">
@@ -298,8 +302,7 @@ details.tbl table{margin-top:8px}
 </nav>
 
 <main>
-  <section class="view on" id="v-home"></section>
-  <section class="view" id="v-goals"></section>
+  <section class="view on" id="v-goals"></section>
   <section class="view" id="v-check"></section>
   <section class="view" id="v-budget"></section>
   <section class="view" id="v-report"></section>
@@ -338,51 +341,6 @@ function cellMark(g,m){
   if(r.s==="x")return '<span class="x" title="미달성">✕</span>';
   return "";
 }
-function statusText(g,r){
-  const ok=met(g,r);
-  if(ok===true)return '<span class="st o">● 달성</span>';
-  if(ok===false)return '<span class="st x">✕ 미달성</span>';
-  return '<span class="st x">기록 전</span>';
-}
-
-/* ---------- OVERVIEW ---------- */
-function vHome(){
-  const all=avg(GOALS.map(g=>rate(g))),b=book(M),prev=book(M-1);
-  let cum=0;for(let m=1;m<=12;m++){const x=book(m);if(x&&!x.empty)cum+=x.net}
-  const sav=GOALS.find(g=>g.auto==="net"),savOk=sav?periods(sav,NOW).filter(m=>met(sav,rec(sav,m))).length:0;
-  const monthly=GOALS.filter(g=>g.p==="M"&&g.k!=="ms");
-  const done=monthly.filter(g=>rec(g,M).s||rec(g,M).v!=null).length;
-  let showM=M;while(showM>1&&!(book(showM)&&!book(showM).empty))showM--;   // 기록이 있는 가장 최근 달
-  const show=book(showM)&&!book(showM).empty?book(showM):{net:0,inc:0,out:0};
-  return `
-  <h2>OVERVIEW</h2>
-  <p class="lead">${M}월, 점검할 목표 <b>${monthly.length-done}개</b>가 남았어요</p>
-  <div class="kpis">
-    <div class="kpi"><span>연간 달성률</span><b class="num">${pct(all)}</b><small>목표 ${GOALS.length}개 평균</small><div class="bar"><i style="width:${all*100}%"></i></div></div>
-    <div class="kpi"><span>올해 순수지</span><b class="num">${man(cum)}</b><small>${won(cum)}원</small></div>
-    <div class="kpi"><span>${showM}월 순수지</span><b class="num ${show.net<0?"neg":""}">${man(show.net)}</b><small>수입 ${man(show.inc)} · 지출 ${man(show.out)}</small></div>
-    <div class="kpi"><span>저축 ${man(META.saveGoal)} 달성</span><b class="num">${savOk}<small> / ${NOW-1}개월</small></b><small>가계부 순수지에서 자동</small></div>
-  </div>
-
-  <div class="row2 sec">
-    <div class="box">
-      <h3>${M}월 점검할 목표 <button type="button" data-go="check">점검 시작 →</button></h3>
-      <ul class="gl">${monthly.slice(0,7).map(g=>{const r=rec(g,M);return `<li><span class="nm"><b>${esc(g.n)}</b><small>${esc(g.a)} · ${esc(g.t)}</small></span>${statusText(g,r)}</li>`}).join("")}</ul>
-      <p class="note" style="margin:12px 0 0">${monthly.length>7?"외 "+(monthly.length-7)+"개 · ":""}${monthly.length?"분기·반기 목표는 해당 기간 안에서 점검":"목표 편집 탭에서 목표를 추가하세요"}</p>
-    </div>
-    <div class="box">
-      <h3>영역별 달성률 <button type="button" data-go="goals">연간계획 →</button></h3>
-      ${AREAS.filter(Boolean).map(a=>{const g=GOALS.filter(x=>x.a===a),r=areaRate(a);
-        return `<div class="hb"><span>${a}</span><span class="t"><i style="width:${g.length?r*100:0}%"></i></span><span class="p num">${g.length?pct(r):"—"}</span></div>`}).join("")}
-    </div>
-  </div>
-
-  <div class="sec box">
-    <h3>월별 순수지 <button type="button" data-go="report">리포트 →</button></h3>
-    ${netChart()}
-  </div>`;
-}
-
 /* ---------- GOALS ---------- */
 let AREA=null;
 function vGoals(){
@@ -419,7 +377,6 @@ function vGoals(){
   const lg=GOALS.find(g=>g.log);
   return `
   <h2>GOALS</h2>
-  <p class="lead">만다라트에서 영역을 고르면 아래 표가 바뀌어요</p>
   <div class="mandal">${cells}</div>
   <div class="sec">
     <h2>TRACKER${AREA?" · "+AREA:""}</h2>
@@ -443,9 +400,10 @@ function vCheck(){
   <div class="prog"><span class="num">${n} / ${flat.length}</span><div class="bar"><i style="width:${flat.length?n/flat.length*100:0}%"></i></div><span class="num">${flat.length?Math.round(n/flat.length*100):0}%</span></div>
   ${body}
   <div class="chk"><h4>${M}월 회고</h4><div style="padding:16px 18px">
-    <textarea class="ret" id="ret" placeholder="잘한 점, 아쉬운 점, 다음 달에 바꿀 것 (미달성 원인 분석은 리포트에 모여요)">${esc(RET[M]||"")}</textarea>
-    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn pri" id="finish">점검 완료</button><button type="button" class="btn" data-go="report">리포트 보기</button></div>
-  </div></div>`;
+    <textarea class="ret" id="ret" placeholder="잘한 점, 아쉬운 점, 다음 달에 바꿀 것 (아래 '미달성 이유 · 회고'에 모여요)">${esc(RET[M]||"")}</textarea>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn pri" id="finish">점검 완료</button></div>
+  </div></div>
+  ${review()}`;
 }
 function ctl(g){
   const gi=GOALS.indexOf(g),r=rec(g,M),key=gi+":"+M;
@@ -458,7 +416,7 @@ function ctl(g){
       if(r.s==="o"&&!ED[key]){right=`<div class="auto">이번 ${ps} 달성<br><b>● ${esc(r.note||"")}</b></div>`}
     }
     if(!right)right=`<div class="seg"><button type="button" class="ok" data-k="${key}" data-s="o" aria-pressed="${r.s==="o"}">달성</button><button type="button" data-k="${key}" data-s="x" aria-pressed="${r.s==="x"}">미달</button></div>`;
-    if(r.s==="x")memo=`<input class="memo" data-memo="${key}" placeholder="미달성 이유 (리포트에 모아서 보여줘요)" value="${esc(r.why||"")}">`;
+    if(r.s==="x")memo=`<input class="memo" data-memo="${key}" placeholder="미달성 이유 (월간점검 아래에 모아서 보여줘요)" value="${esc(r.why||"")}">`;
   }
   else if(g.k==="num")right=`<input class="inp num" type="number" step="0.1" data-num="${key}" value="${r.v!=null?r.v:""}" placeholder="${g.unit}">`;
   else if(g.k==="cnt")right=`<div class="step"><button type="button" data-cnt="${key}" data-d="-1" aria-label="빼기">−</button><span class="num">${r.v||0}</span><button type="button" data-cnt="${key}" data-d="1" aria-label="더하기">+</button></div>`;
@@ -526,43 +484,79 @@ function vBudget(){
   </div>`;
 }
 
-/* ---------- REPORT ---------- */
-function vReport(){
+// 놓친 목표와 직접 적은 이유·회고 모음 (월간점검 아래)
+function review(){
   const fails={};
   GOALS.forEach(g=>{for(let m=1;m<=NOW;m++){const r=rec(g,m);if(met(g,r)===false){(fails[g.n]=fails[g.n]||[]).push(m)}}});
   const top=Object.entries(fails).sort((a,b)=>b[1].length-a[1].length).slice(0,8);
   const whys=Object.entries(ED).filter(([k,v])=>v.why).map(([k,v])=>{const [gi,m]=k.split(":");return `<li><span class="nm"><b>${esc(GOALS[gi].n)}</b><small>${m}월</small></span><span class="note">${esc(v.why)}</span></li>`}).join("");
   const rets=Object.entries(RET).filter(([m,t])=>t).map(([m,t])=>`<li><span class="nm"><b>${m}월 회고</b><small>${esc(t)}</small></span></li>`).join("");
-  let fx=0,vr=0,inc=0;for(let m=1;m<=12;m++){const b=book(m);if(b&&!b.empty){fx+=b.fix;vr+=b.vr;inc+=b.inc}}
-  return `
-  <h2>REPORT</h2>
-  <p class="lead">올해를 숫자로 돌아보기</p>
-  <div class="box"><h3>월별 순수지 <span class="note">점선 = 저축 목표 ${man(META.saveGoal)}</span></h3>${netChart()}</div>
-  <div class="row2 sec">
-    <div class="box">
-      <h3>지출 구조 · 연간</h3>
-      <div class="hb"><span>고정비</span><span class="t"><i style="width:${fx/(fx+vr)*100}%"></i></span><span class="p num">${man(fx)}</span></div>
-      <div class="hb"><span>변동비</span><span class="t"><i style="width:${vr/(fx+vr)*100}%"></i></span><span class="p num">${man(vr)}</span></div>
-      <p class="note" style="margin:14px 0 0">수입 ${won(inc)}원 중 ${Math.round((inc-fx-vr)/inc*100)}%를 남겼어요.</p>
-    </div>
+  return `<div class="row2 sec">
     <div class="box">
       <h3>자주 놓친 목표</h3>
-      ${top.map(([n,ms])=>`<div class="hb"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span><span class="t"><i style="width:${ms.length/NOW*100}%"></i></span><span class="p num">${ms.length}회</span></div>`).join("")}
+      ${top.map(([n,ms])=>`<div class="hb"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span><span class="t"><i style="width:${ms.length/NOW*100}%"></i></span><span class="p num">${ms.length}회</span></div>`).join("")||'<p class="empty">놓친 목표가 없어요.</p>'}
     </div>
-  </div>
-  <div class="sec box">
-    <h3>미달성 이유 · 회고 <span class="note">점검 화면에서 입력한 내용</span></h3>
-    ${whys||rets?`<ul class="gl">${whys}${rets}</ul>`:`<p class="empty">아직 없어요. CHECK에서 '미달'을 누르고 이유를 적으면 여기에 모여요.<br>${esc(META.reportNote||"")}</p>`}
+    <div class="box">
+      <h3>미달성 이유 · 회고</h3>
+      ${whys||rets?`<ul class="gl">${whys}${rets}</ul>`:`<p class="empty">아직 없어요. 위에서 '미달'을 누르고 이유를 적으면 여기에 모여요.<br>${esc(META.reportNote||"")}</p>`}
+    </div>
   </div>`;
+}
+
+/* ---------- 가계부 흐름 (한 해 전체) ---------- */
+function vReport(){
+  const ms=Array.from({length:12},(_,i)=>{const b=book(i+1);return b&&!b.empty?b:null}),on=ms.filter(Boolean),n=on.length;
+  if(!n)return `<h2>가계부 흐름</h2><div class="box empty"><p style="margin:0 0 12px">${META.year}년 가계부 기록이 아직 없어요.</p><button type="button" class="btn pri" data-go="budget">가계부 쓰러 가기</button></div>`;
+  const sum=k=>on.reduce((s,b)=>s+b[k],0),inc=sum("inc"),fix=sum("fix"),vr=sum("vr"),net=sum("net"),ok=on.filter(b=>b.net>=META.saveGoal).length;
+  // 분류별 합계. 카드비에서는 카드로 낸 고정비를 뺀다 (고정비에 이미 있음)
+  const cat={in:{},fx:{},vr:{}},add=(o,c,a)=>o[c]=(o[c]||0)+a;
+  ms.forEach((b,i)=>{if(!b||!b.detail)return;const d=BUD[i+1];
+    d.tx.forEach(([sg,c,a])=>add(sg==="+"?cat.in:cat.vr,c,a));d.fx.forEach(([c,a])=>add(cat.fx,c,a));
+    add(cat.vr,"카드비",b.vr-b.minus)});
+  const bars=(t,o)=>{const a=Object.entries(o).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]),s=a.reduce((s,x)=>s+x[1],0);
+    return `<div class="box"><h3>${t} <span class="note num">${man(s)}</span></h3>${a.map(([c,v])=>`<div class="hb" title="${esc(c)} ${won(v)}원 (${Math.round(v/s*100)}%)"><span>${esc(c)}</span><span class="t"><i style="width:${v/a[0][1]*100}%"></i></span><span class="p num">${man(v)}</span></div>`).join("")||'<p class="empty">분류 기록이 없어요.</p>'}</div>`};
+  let cum=0;
+  const cols=b=>["inc","fix","vr","net"].map(k=>`<td class="num">${won(b[k])}</td>`).join("");
+  const rows=ms.map((b,i)=>{if(!b)return "";cum+=b.net;
+    return `<tr><td class="l${i+1===M?" cur":""}"><button type="button" class="lk" data-go="budget" data-m="${i+1}" aria-label="${i+1}월 가계부 열기">${i+1}월</button></td>${cols(b)}<td class="num">${won(cum)}</td><td>${b.net>=META.saveGoal?'<span class="o" title="달성">●</span>':'<span class="x" title="미달성">✕</span>'}</td></tr>`}).join("");
+  return `
+  <h2>가계부 흐름</h2>
+  <div class="kpis">
+    <div class="kpi"><span>${META.year}년 수입</span><b class="num">${man(inc)}</b><small>월평균 ${man(inc/n)}</small></div>
+    <div class="kpi"><span>지출</span><b class="num">${man(fix+vr)}</b><small>고정비 ${man(fix)} · 변동비 ${man(vr)}</small></div>
+    <div class="kpi"><span>순수지</span><b class="num ${net<0?"neg":""}">${man(net)}</b><small>${inc>0?"수입의 "+Math.round(net/inc*100)+"%":"월평균 "+man(net/n)}</small></div>
+    <div class="kpi"><span>저축 ${man(META.saveGoal)} 달성</span><b class="num">${ok}<small> / ${n}개월</small></b><small>기록이 있는 달 기준</small></div>
+  </div>
+  <div class="row2 sec"><div class="box"><h3>월별 수입과 지출 <span class="note key"><i class="in"></i>수입 <i class="out"></i>지출</span></h3>${flowChart(ms)}</div>
+  <div class="box"><h3>월별 순수지 <span class="note">점선 = 저축 목표 ${man(META.saveGoal)}</span></h3>${netChart()}</div></div>
+  <div class="sec scroll"><table class="flow"><tr><th class="l">월</th><th>수입</th><th>고정비</th><th>변동비</th><th>순수지</th><th>누적</th><th>저축 목표</th></tr>${rows}
+    <tr class="sum"><td class="l">합계</td>${cols({inc,fix,vr,net})}<td></td><td class="num">${ok} / ${n}</td></tr>
+    <tr class="sum"><td class="l">월평균</td>${cols({inc:inc/n,fix:fix/n,vr:vr/n,net:net/n})}<td></td><td></td></tr></table></div>
+  <p class="note" style="margin:8px 0 0">월을 누르면 그 달 가계부가 열려요.</p>
+  <div class="row3 sec">${bars("수입원",cat.in)}${bars("고정비",cat.fx)}${bars("변동비",cat.vr)}</div>
+  <p class="note" style="margin:8px 0 0">변동비의 카드비는 카드로 낸 고정비를 뺀 금액이에요.</p>`;
+}
+/* 월별 수입·지출 묶은 막대 (같은 축) */
+function flowChart(ms){
+  const W=innerWidth<=760?400:720,H=240,L=46,R=8,T=18,B=26,iw=W-L-R,ih=H-T-B,bw=iw/12,w=Math.min(18,bw*.3);
+  const top=Math.max(1,...ms.map(b=>b?Math.max(b.inc,b.out):0)),p=10**Math.floor(Math.log10(top/4)),step=[1,2,2.5,5,10].find(k=>k*p*4>=top)*p,max=Math.ceil(top/step)*step,y=v=>T+(1-v/max)*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 수입과 지출 막대 차트. 값은 아래 표에 있어요">`;
+  ms.forEach((b,i)=>{s+=`<rect class="band" data-i="${i}" x="${L+i*bw+2}" y="${T-8}" width="${bw-4}" height="${ih+8}" rx="6" data-tip="${i+1}월 · ${b?`수입 ${won(b.inc)} · 지출 ${won(b.out)}`:"기록 없음"}"/>`});
+  for(let v=0;v<=max;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?"var(--faint)":"var(--line)"}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v===0?"0":man(v)}</text>`;
+  ms.forEach((b,i)=>{const cx=L+i*bw+bw/2;
+    if(b)[["in",b.inc,cx-w-1],["out",b.out,cx+1]].forEach(([c,v,x])=>{if(!(v>0))return;const t=y(v),r=Math.min(4,y(0)-t);
+      s+=`<path class="bar ${c}" data-i="${i}" d="M${x},${y(0)}V${t+r}Q${x},${t} ${x+r},${t}H${x+w-r}Q${x+w},${t} ${x+w},${t+r}V${y(0)}Z" style="transform-origin:0 ${y(0)}px;animation-delay:${i*40}ms"/>`});
+    s+=`<text class="mlab" data-i="${i}" x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="${i+1===M?"var(--tx)":"var(--mut)"}">${i+1}월</text>`});
+  return `<div class="chart cfx">${s}</svg><div class="tip" role="status"></div></div>`;
 }
 
 /* ---------- 차트: 월별 순수지 (단일 계열 막대 + 목표선) ---------- */
 function netChart(){
-  const W=720,H=240,L=46,R=8,T=18,B=26,iw=W-L-R,ih=H-T-B;
+  const W=innerWidth<=760?400:720,H=240,L=46,R=8,T=18,B=26,iw=W-L-R,ih=H-T-B;
   const data=Array.from({length:12},(_,i)=>{const b=book(i+1);return b&&!b.empty?b.net:null});
-  const vals=data.filter(v=>v!=null),max=Math.max(6000000,...vals),min=Math.min(...vals)<0?-1000000:0;
+  const vals=data.filter(v=>v!=null),max=Math.max(6000000,...vals),min=Math.floor(Math.min(0,...vals)/1000000)*1000000;
   const y=v=>T+(max-v)/(max-min)*ih,bw=iw/12,y0=y(0);
-  const ticks=[];for(let v=0;v<=max;v+=2000000)ticks.push(v);if(min<0)ticks.unshift(-1000000);
+  const ticks=[];for(let v=0;v<=max;v+=2000000)ticks.push(v);if(min<0)ticks.unshift(min);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="월별 순수지 막대 차트">`;
   // 달 칸(마우스 영역) → 눈금 → 막대 → 값·월 표시 순서. 막대는 기준선에서 차례로 자람
   data.forEach((v,i)=>{s+=`<rect class="band" data-i="${i}" x="${L+i*bw+2}" y="${T-8}" width="${bw-4}" height="${ih+8}" rx="6" data-tip="${i+1}월 · ${v==null?"기록 없음":won(v)+"원"}${v!=null&&v>=META.saveGoal?" · 목표 달성":""}"/>`});
@@ -579,10 +573,8 @@ function netChart(){
     s+=`<text class="mlab" data-i="${i}" x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="${i+1===M?"var(--tx)":"var(--mut)"}">${i+1}월</text>`;
   });
   s+=`<line x1="${L}" x2="${W-R}" y1="${y(META.saveGoal)}" y2="${y(META.saveGoal)}" stroke="var(--tx)" stroke-dasharray="4 4" opacity=".55"/>`;
-  s+=`<text x="${W-R}" y="${y(META.saveGoal)-6}" text-anchor="end" font-size="11" fill="var(--mut)">목표 ${man(META.saveGoal)}</text></svg>`;
-  const rows=data.map((v,i)=>v==null?"":`<tr><td class="l">${i+1}월</td><td class="num">${won(v)}</td><td>${v>=META.saveGoal?"● 달성":"✕"}</td></tr>`).join("");
-  return `<div class="chart cfx">${s}<div class="tip" role="status"></div></div>
-  <details class="tbl"><summary>표로 보기</summary><div class="scroll"><table><tr><th class="l">월</th><th>순수지(원)</th><th>목표</th></tr>${rows}</table></div></details>`;
+  s+=`</svg>`;
+  return `<div class="chart cfx">${s}<div class="tip" role="status"></div></div>`;
 }
 
 /* ---------- 렌더 & 이벤트 ---------- */
@@ -639,7 +631,7 @@ function vEdit(){
         <label>월 저축 목표 (원)<input type="number" data-meta="saveGoal" value="${META.saveGoal??""}" step="10000"></label>
         <label>결제수단 이름<input data-meta="localLabel" value="${esc(META.localLabel||"")}" placeholder="예: 지역화폐"><span class="hint">'결제수단 합계' 자동 연결에 써요</span></label>
         <label>결제수단 월 한도 (원)<input type="number" data-meta="localLimit" value="${META.localLimit??""}" step="10000"></label>
-        <label class="wide">리포트 메모<input data-meta="reportNote" value="${esc(META.reportNote||"")}"></label>
+        <label class="wide">점검 메모<input data-meta="reportNote" value="${esc(META.reportNote||"")}"></label>
       </div>
     </div>
     <div class="box"><h3>영역 <span class="note">만다라트 8칸, 이름을 바꾸면 목표도 따라가요</span></h3>
@@ -671,8 +663,8 @@ async function createYear(){
   }catch(e){fail(e.message);b.disabled=false}
 }
 
-const VIEWS={home:vHome,goals:vGoals,check:vCheck,budget:vBudget,report:vReport,edit:vEdit};
-let V="home";
+const VIEWS={goals:vGoals,check:vCheck,budget:vBudget,report:vReport,edit:vEdit};
+let V="goals";
 function render(){
   if(!META&&!CREATE)return;
   if(CREATE)V="edit";
@@ -690,7 +682,7 @@ $("mPrev").addEventListener("click",()=>{if(META&&M>1){M--;render()}});
 $("mNext").addEventListener("click",()=>{if(META&&M<12){M++;render()}});
 document.querySelector("main").addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
-  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.go){if(t.dataset.m)M=+t.dataset.m;go(t.dataset.go);return}
   if(t.dataset.area!==undefined){AREA=(t.dataset.area&&AREA!==t.dataset.area)?t.dataset.area:null;render();return}
   if(t.dataset.k){const cur=ED[t.dataset.k]||{};ED[t.dataset.k]=Object.assign({},cur,{s:t.dataset.s});render();return}
   if(t.dataset.cnt){const [gi]=t.dataset.cnt.split(":"),r=rec(GOALS[gi],M);ED[t.dataset.cnt]={v:Math.max(0,(r.v||0)+ +t.dataset.d)};render();return}
@@ -773,7 +765,7 @@ document.querySelector("main").addEventListener("click",e=>{
 document.querySelector("main").addEventListener("change",e=>{
   const t=e.target;if(V!=="edit"||CREATE)return;
   if(t.dataset.meta){const k=t.dataset.meta;META[k]=(k==="saveGoal"||k==="localLimit")?(t.value===""?0:+t.value):t.value.trim();
-    $("sub").textContent=META.year+"년 · "+(META.theme||"목표, 월간점검, 가계부, 리포트");editDirty(k==="theme");return}
+    $("sub").textContent=META.year+"년 · "+(META.theme||"목표, 월간점검, 가계부");editDirty(k==="theme");return}
   if(t.dataset.areaI!==undefined){const i=+t.dataset.areaI,old=AREAS[i]||"",nw=t.value.trim();
     if(nw===old)return;
     if(nw&&AREAS.some((a,j)=>j!==i&&a===nw)){toast("'"+nw+"' 영역이 이미 있어요");t.value=old;return}
@@ -799,8 +791,8 @@ function ghCfg(){
 const apiUrl=p=>"https://api.github.com/repos/"+encodeURIComponent(GHC.owner)+"/"+REPO+"/contents/"+p;
 const ghHd=()=>({Accept:"application/vnd.github+json",Authorization:"Bearer "+GHC.token,"X-GitHub-Api-Version":"2022-11-28"});
 function gate(msg){
-  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-home"));
-  $("v-home").innerHTML=`<h2>PRIVATE</h2><p class="lead">비공개 저장소 연결이 필요해요</p>
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-goals"));
+  $("v-goals").innerHTML=`<h2>PRIVATE</h2><p class="lead">비공개 저장소 연결이 필요해요</p>
   <div class="box" style="max-width:520px">
     <p class="note" style="margin-top:0">${esc(msg)}</p>
     <a class="btn pri" href="../#connect">연결 설정 열기</a>
@@ -822,13 +814,13 @@ async function openYear(y){
   Object.assign(ED,d.ED||{});Object.assign(RET,d.RET||{});Object.assign(CHECKED,d.CHECKED||{}); // 저장된 입력값
   DATA=d;SHA=j.sha;YEAR=y;broken=false;AREA=null;GARM=null;
   C=PlanCalc(d,{ED,CHECKED});
-  M=NOW;$("sub").textContent=META.year+"년 · "+(META.theme||"목표, 월간점검, 가계부, 리포트");setSave("ok","입력하면 자동으로 저장돼요");
+  M=NOW;$("sub").textContent=META.year+"년 · "+(META.theme||"목표, 월간점검, 가계부");setSave("ok","입력하면 자동으로 저장돼요");
   try{localStorage.setItem("hama-plan-year",String(y))}catch(e){}
   paintYears();
 }
 async function load(c){
   if(!c.owner||!c.token){gate("이 화면의 내용은 본인만 볼 수 있도록 비공개 저장소에 있어요. 토큰은 이 기기 브라우저에만 저장돼요.");return}
-  $("v-home").innerHTML='<p class="empty">불러오는 중...</p>';GHC=c;
+  $("v-goals").innerHTML='<p class="empty">불러오는 중...</p>';GHC=c;
   try{
     const r=await fetch(apiUrl("plan")+"?ref="+BRANCH,{cache:"no-store",headers:ghHd()});
     if(r.status===401){gate("토큰이 올바르지 않거나 만료되었어요.");return}

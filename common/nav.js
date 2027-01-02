@@ -22,7 +22,7 @@
     autotrade:ic('<path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M5 3v5h5M19 21v-5h-5"/>'),
     key:ic('<circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6 20 3M16.5 6.5l3 3M14 9l2.5 2.5"/>')};
   // 서랍 메뉴 페이지 목록: [키, 이름, 설명]. 순서는 이 기기에 저장(hama-menu-order)
-  var PAGES=[["home","대시보드","TQQQ·연간 계획·일정 요약"],["tqqq","TQQQ 무한매수","오늘 주문, 토스 자동 주문, 체결 이력"],["plan","연간 계획","목표, 월간점검, 가계부, 리포트"],
+  var PAGES=[["home","대시보드","TQQQ·연간 계획·일정 요약"],["tqqq","TQQQ 무한매수","오늘 주문, 토스 자동 주문, 체결 이력"],["plan","연간 계획","목표, 월간점검, 가계부, 가계부 흐름"],
     ["calendar","일정","약속 종류별 집계, 바쁜 정도"],["tennis","테니스 일지","경기 기록, 서브 연습, 테니스 일정"],["health","헬스","운동 기록, 인바디, 목표"],["autotrade","자동매매","전략 규칙, 자동 주문, 실행 기록"]];
   try{var ord=JSON.parse(localStorage.getItem("hama-menu-order")||"[]");PAGES.sort(function(x,y){var i=ord.indexOf(x[0]),j=ord.indexOf(y[0]);return (i<0?99:i)-(j<0?99:j)})}catch(e){}
   var svgUp='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',svgDn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
