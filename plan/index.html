@@ -390,7 +390,7 @@ function vToday(){
       return `<i class="${x?(le?"w":"y"):x===0?"no":""}${i+1>last?" off":""}${i+1===day?" sel":""}" title="${m}월 ${i+1}일 ${x==null?"기록 없음":b?(x?"달성":"미달"):x+"회"}"></i>`}).join("");
     const ctl=b?`<div class="seg" role="group" aria-label="${esc(g.n)}"><button type="button" class="ok" data-day="${gi}:1" aria-pressed="${v===1}">달성</button><button type="button" data-day="${gi}:0" aria-pressed="${v===0}">미달</button></div>`
       :`<div class="step" role="group" aria-label="${esc(g.n)}"><button type="button" data-day="${gi}:-1" aria-label="${esc(g.n)} 1회 빼기" ${v?"":"disabled"}>−</button><span>${v||0}회</span><button type="button" data-day="${gi}:1" aria-label="${esc(g.n)} 1회 더하기">+</button></div>`;
-    return `<div class="ci"><div class="nm"><b>${esc(g.n)}</b><small>${m}월 <b>${inf.n}</b> / ${dGoal(g)}${st}${b&&miss>0?` · 미달 ${miss}일`:""}</small></div><div class="days" role="img" aria-label="${m}월 ${inf.logged}일 기록, 합계 ${inf.n}${u}">${cells}</div>${ctl}</div>`;
+    return `<div class="ci"><div class="nm"><b>${esc(g.n)}</b><small><b>${inf.n}</b> / ${dGoal(g)}${st}${b&&miss>0?` · 미달 ${miss}일`:""}</small></div><div class="days" role="img" aria-label="${m}월 ${inf.logged}일 기록, 합계 ${inf.n}${u}">${cells}</div>${ctl}</div>`;
   }).join("");
   const nm=live&&BACK<2?["오늘","어제"][BACK]+" 기록":"지난 기록";
   return `<section class="chk tdy" aria-label="오늘 기록"><h3>${nm}<span class="step"><button type="button" data-back="1" aria-label="하루 전" ${m===1&&day===1?"disabled":""}>‹</button><span>${m}월 ${day}일 (${"일월화수목금토"[dt.getDay()]})</span><button type="button" data-back="-1" aria-label="하루 뒤" ${BACK?"":"disabled"}>›</button></span></h3>${rows}
