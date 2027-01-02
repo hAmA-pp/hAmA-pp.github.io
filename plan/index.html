@@ -91,9 +91,13 @@ main{max-width:1280px;margin:0 auto;padding:24px 24px 48px}
 .cell .ac{font-size:12px;color:var(--mut)}
 .cell .pc{margin-top:auto;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .cell .pc small{font-size:12px;color:var(--mut);font-weight:400}
-.cell.center{background:var(--subtle);align-items:center;justify-content:center;text-align:center}
-.cell.center .an{font-size:18px}
-.cell.center .pc{margin-top:4px}
+.cell.center{--gold:light-dark(#bf8700,#e3b341);flex-direction:row;align-items:center;justify-content:center;gap:16px;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--bg))}
+.cell.center .an{display:block;font-size:18px}
+.cell.center .ac{display:block}
+.ring{flex:none;width:84px}
+.ring circle{fill:none;stroke-width:8;stroke:color-mix(in srgb,var(--gold) 28%,var(--bg))}
+.ring .v{stroke:var(--gold);stroke-linecap:round}
+.ring text{font:600 19px var(--f-ui);fill:var(--tx);text-anchor:middle;font-variant-numeric:tabular-nums}
 
 /* 트래커 표 */
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
@@ -241,6 +245,9 @@ details.tbl table{margin-top:8px}
   .cell{min-height:92px;padding:12px}
   .cell .an{font-size:14px}
   .cell .pc{font-size:18px}
+  .cell.center{flex-direction:column;gap:6px;text-align:center}
+  .cell.center .an{font-size:14px}
+  .ring{width:60px}
   .add{grid-template-columns:1fr 1fr}
   .add button{grid-column:1/-1;padding:8px}
   .month span{min-width:48px}
@@ -367,7 +374,7 @@ function vGoals(){
   const all=avg(GOALS.map(g=>rate(g)));
   const cells=AREAS.map((a,i)=>{
     if(i!==4&&!a)return `<div class="cell blank" aria-hidden="true"></div>`;
-    if(i===4)return `<div class="cell center"><span class="ac">${esc(META.year)}</span><span class="an">${esc(META.theme)}</span><span class="pc num">${pct(all)}<small> 전체</small></span></div>`;
+    if(i===4)return `<div class="cell center"><svg class="ring" viewBox="0 0 80 80" role="img" aria-label="전체 달성률 ${pct(all)}"><circle cx="40" cy="40" r="34"/>${all>0?`<circle class="v" cx="40" cy="40" r="34" pathLength="100" stroke-dasharray="${Math.min(100,all*100)} 100" transform="rotate(-90 40 40)"/>`:""}<text x="40" y="47">${pct(all)}</text></svg><span><span class="ac">${esc(META.year)}</span><span class="an">${esc(META.theme)}</span><span class="ac">전체 달성률</span></span></div>`;
     const gs=GOALS.filter(g=>g.a===a);
     return `<button type="button" class="cell" data-area="${a}" aria-pressed="${AREA===a}"><span class="an">${a}</span><span class="ac">목표 ${gs.length}개</span><span class="pc num">${gs.length?pct(areaRate(a)):"—"}</span></button>`;
   }).join("");
