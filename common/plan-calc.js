@@ -21,10 +21,16 @@
     function pIdx(g,m){return g.p==="Q"?Math.ceil(m/3)-1:g.p==="H"?(m<=6?0:1):m-1}
     // 오늘 기록: g.day={t:"n"(횟수)|"b"(달성·미달), dir, goal}, g.days={"MM-DD":횟수 또는 1|0}. 매월 체크 목표에서만 쓴다
     const dayOn=g=>!!(g.day&&g.k==="chk"&&g.p==="M"&&!g.auto);
+    const mmdd=(m,i)=>String(m).padStart(2,"0")+"-"+String(i).padStart(2,"0");
+    // 그날 값. 달성·미달은 누르지 않고 지나간 날을 미달(0)로 본다. 오늘은 아직 비워 두고, 켠 날(day.from) 전은 세지 않는다
+    function dayVal(g,m,i){
+      const v=(g.days||{})[mmdd(m,i)];if(v!=null||g.day.t!=="b")return v;
+      const t=new Date();return mmdd(m,i)>=(g.day.from||"01-01")&&new Date(+d.META.year,m-1,i)<new Date(t.getFullYear(),t.getMonth(),t.getDate())?0:undefined;
+    }
     function dayInfo(g,m){
-      const p=String(m).padStart(2,"0")+"-",ks=Object.keys(g.days||{}).filter(k=>k.startsWith(p));
-      const n=ks.reduce((s,k)=>s+g.days[k],0),y=+d.META.year,left=Math.ceil((new Date(y,m,1)-new Date())/864e5); // left: 오늘을 포함해 남은 날(지난달은 0 이하)
-      return {n,logged:ks.length,left,ok:g.day.dir==="<="?n<=g.day.goal:n>=g.day.goal};
+      const y=+d.META.year,vs=Array.from({length:new Date(y,m,0).getDate()},(_,i)=>dayVal(g,m,i+1)).filter(v=>v!=null);
+      const n=vs.reduce((s,v)=>s+v,0),left=Math.ceil((new Date(y,m,1)-new Date())/864e5); // left: 오늘을 포함해 남은 날(지난달은 0 이하)
+      return {n,logged:vs.length,left,ok:g.day.dir==="<="?n<=g.day.goal:n>=g.day.goal};
     }
     const isBody=g=>g.k==="num"&&(g.auto==="w"||g.auto==="smm"||g.auto==="pbf");
     function rec(g,m){
@@ -83,7 +89,7 @@
       const show=book(showM)&&!book(showM).empty?book(showM):null;
       return {M,all,cum,nets,savOk,monthly,done,left:monthly.length-done,showM,show,areas:AREAS.filter(Boolean).map(a=>({a,n:GOALS.filter(x=>x.a===a).length,r:areaRate(a)}))};
     }
-    return {book,pIdx,dayOn,dayInfo,isBody,rec,met,periods,total,rate,avg,areaRate,summary};
+    return {book,pIdx,dayOn,dayVal,dayInfo,isBody,rec,met,periods,total,rate,avg,areaRate,summary};
   };
   g.PlanCalc.nowOf=nowOf;
 })(window);

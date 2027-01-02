@@ -341,7 +341,7 @@ textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
 <footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../common/plan-calc.js?v=7"></script>
+<script src="../common/plan-calc.js?v=8"></script>
 <script>
 /* =========================================================
    데이터는 비공개 저장소에서 불러온다 (이 파일에는 개인 정보를 넣지 않는다)
@@ -384,13 +384,13 @@ function vToday(){
   const key=i=>String(m).padStart(2,"0")+"-"+String(i).padStart(2,"0"),len=new Date(y,m,0).getDate(),last=m===end.getMonth()+1?end.getDate():len;
   DKEY=key(day);
   const rows=gs.map(g=>{
-    const gi=GOALS.indexOf(g),inf=C.dayInfo(g,m),v=(g.days||{})[DKEY],le=g.day.dir==="<=",b=g.day.t==="b",u=dUnit(g);
-    const miss=last-inf.logged,st=le?(inf.ok?"":" · 넘었어요"):inf.ok?" · 달성":"";
-    const cells=Array.from({length:len},(_,i)=>{const x=(g.days||{})[key(i+1)];
+    const gi=GOALS.indexOf(g),inf=C.dayInfo(g,m),v=C.dayVal(g,m,day),le=g.day.dir==="<=",b=g.day.t==="b",u=dUnit(g);
+    const miss=inf.logged-inf.n,st=le?(inf.ok?"":" · 넘었어요"):inf.ok?" · 달성":"";
+    const cells=Array.from({length:len},(_,i)=>{const x=C.dayVal(g,m,i+1);
       return `<i class="${x?(le?"w":"y"):x===0?"no":""}${i+1>last?" off":""}${i+1===day?" sel":""}" title="${m}월 ${i+1}일 ${x==null?"기록 없음":b?(x?"달성":"미달"):x+"회"}"></i>`}).join("");
     const ctl=b?`<div class="seg" role="group" aria-label="${esc(g.n)}"><button type="button" class="ok" data-day="${gi}:1" aria-pressed="${v===1}">달성</button><button type="button" data-day="${gi}:0" aria-pressed="${v===0}">미달</button></div>`
       :`<div class="step" role="group" aria-label="${esc(g.n)}"><button type="button" data-day="${gi}:-1" aria-label="${esc(g.n)} 1회 빼기" ${v?"":"disabled"}>−</button><span>${v||0}회</span><button type="button" data-day="${gi}:1" aria-label="${esc(g.n)} 1회 더하기">+</button></div>`;
-    return `<div class="ci"><div class="nm"><b>${esc(g.n)}</b><small>${m}월 <b>${inf.n}</b> / ${dGoal(g)}${st}${b&&miss>0?` · 기록 안 한 날 ${miss}일`:""}</small></div><div class="days" role="img" aria-label="${m}월 ${inf.logged}일 기록, 합계 ${inf.n}${u}">${cells}</div>${ctl}</div>`;
+    return `<div class="ci"><div class="nm"><b>${esc(g.n)}</b><small>${m}월 <b>${inf.n}</b> / ${dGoal(g)}${st}${b&&miss>0?` · 미달 ${miss}일`:""}</small></div><div class="days" role="img" aria-label="${m}월 ${inf.logged}일 기록, 합계 ${inf.n}${u}">${cells}</div>${ctl}</div>`;
   }).join("");
   const nm=live&&BACK<2?["오늘","어제"][BACK]+" 기록":"지난 기록";
   return `<section class="chk tdy" aria-label="오늘 기록"><h3>${nm}<span class="step"><button type="button" data-back="1" aria-label="하루 전" ${m===1&&day===1?"disabled":""}>‹</button><span>${m}월 ${day}일 (${"일월화수목금토"[dt.getDay()]})</span><button type="button" data-back="-1" aria-label="하루 뒤" ${BACK?"":"disabled"}>›</button></span></h3>${rows}
@@ -705,7 +705,7 @@ async function createYear(){
   let fx=[];if(base)for(let m=12;m>=1&&!fx.length;m--)if(base.BUD[m]&&base.BUD[m].fx&&base.BUD[m].fx.length)fx=base.BUD[m].fx;
   const obj={v:2,META:{year:y,theme,saveGoal:base?base.META.saveGoal:0,localLabel:base?base.META.localLabel:"",localLimit:base?base.META.localLimit:0,reportNote:""},
     NOW:1,AREAS:base?base.AREAS.slice():["","","","",null,"","","",""],MANDAL:base?JSON.parse(JSON.stringify(base.MANDAL||{})):{},
-    GOALS:base?base.GOALS.map(g=>{const n=JSON.parse(JSON.stringify(g));delete n.v;delete n.note;delete n.days;if(n.k==="ms")n.s="todo";if(n.log)n.log=[];return n}):[],
+    GOALS:base?base.GOALS.map(g=>{const n=JSON.parse(JSON.stringify(g));delete n.v;delete n.note;delete n.days;if(n.day)delete n.day.from;if(n.k==="ms")n.s="todo";if(n.log)n.log=[];return n}):[],
     SUM:{},BUD:{},CAT:base?JSON.parse(JSON.stringify(base.CAT)):{"+":["급여","기타 수입"],"-":["생활비","식비","교통","카드비","기타"]},ED:{},RET:{},CHECKED:{},FXT:JSON.parse(JSON.stringify(fx))};
   const b=$("nyMake");b.disabled=true;er.hidden=true;
   try{
@@ -854,7 +854,7 @@ document.querySelector("main").addEventListener("change",e=>{
   if(f==="goal")g.goal=v===""?undefined:+v;
   else if(f==="p")g.p=v;
   else if(f==="k"){g.k=v;if(v==="ms"){delete g.p;g.s=g.s||"todo"}else if(!g.p)g.p="M";if(v==="num"&&!g.dir)g.dir=">="}
-  else if(f==="day"){if(v)g.day=Object.assign({dir:">=",goal:1},g.day,{t:v});else delete g.day}
+  else if(f==="day"){if(v){const t=new Date();g.day=Object.assign({dir:">=",goal:1,from:+META.year===t.getFullYear()?String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"):"01-01"},g.day,{t:v})}else delete g.day}
   else if(f==="dgoal"||f==="ddir"){if(f==="ddir")g.day.dir=v;else g.day.goal=Math.round(+v)||0;g.day.goal=Math.max(g.day.dir===">="?1:0,g.day.goal)}
   else if(f==="auto"){if(v)g.auto=v;else delete g.auto;if(v==="net"&&g.k!=="sum"){g.k="num";g.dir=">=";g.unit="원";if(g.goal==null)g.goal=META.saveGoal;g.p="M"}
     if(["pbf","smm","w"].includes(v)){g.k="num";g.p="M";g.unit=v==="pbf"?"%":"kg";g.dir=v==="smm"?">=":"<=";delete g.day}}
