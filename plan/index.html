@@ -250,8 +250,8 @@ textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
 .req{color:var(--up);margin-left:2px}
 .agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .acell input{width:100%;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--tx);font-size:14px;font-weight:600;text-align:center}
-.acell.center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;border-radius:var(--r);background:var(--subtle);font-size:13px}
-.acell.center small{color:var(--mut);font-size:11px}
+.acell{display:flex;flex-direction:column;justify-content:flex-end}
+.acell.center{gap:2px;text-align:center;font-size:12px;color:var(--mut)}
 .gedit{display:grid;grid-template-columns:minmax(140px,1.3fr) minmax(140px,1.4fr) 92px 120px repeat(3,minmax(84px,.8fr)) 140px auto;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}
 .gedit:first-of-type{border-top:0;padding-top:0}
 .gedit .gops{display:flex;gap:4px;align-self:end}
@@ -341,7 +341,7 @@ textarea.ret{width:100%;min-height:96px;padding:8px 12px;resize:vertical}
 <footer class="foot"><span>© 2026 hAmA</span><a href="#top">맨 위로</a></footer>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../common/plan-calc.js?v=5"></script>
+<script src="../common/plan-calc.js?v=6"></script>
 <script>
 /* =========================================================
    데이터는 비공개 저장소에서 불러온다 (이 파일에는 개인 정보를 넣지 않는다)
@@ -491,7 +491,7 @@ function ctl(g){
   else if(g.k==="cnt")right=`<div class="step"><button type="button" data-cnt="${key}" data-d="-1" aria-label="빼기">−</button><span class="num">${r.v||0}</span><button type="button" data-cnt="${key}" data-d="1" aria-label="더하기">+</button></div>`;
   else if(g.k==="sum")right=`<input class="inp num" type="number" step="10000" data-num="${key}" value="${r.v!=null?r.v:""}" placeholder="이번 달 수익(원)">`;
   else if(g.k==="ms")right=`<div class="seg">${["todo","doing","done"].map(s=>`<button type="button" data-ms="${gi}" data-s="${s}" aria-pressed="${g.s===s}" class="${s==="done"?"ok":""}">${{todo:"예정",doing:"진행",done:"완료"}[s]}</button>`).join("")}</div>`;
-  const sub=g.k==="cnt"?` · 누적 ${total(g)}/${g.goal}회`:g.k==="sum"?` · 누적 ${man(total(g))} / ${man(g.goal)}`:g.k==="num"&&g.goal&&g.unit==="kg"?` · 목표 ${g.goal}kg`:"";
+  const sub=g.k==="cnt"?` · 누적 ${total(g)}/${g.goal}회`:g.k==="sum"?` · 누적 ${man(total(g))} / ${man(g.goal)}`:g.k==="num"&&g.unit!=="원"?(g.goal==null?"":` · 목표 ${g.goal}${esc(g.unit||"")} ${g.dir===">="?"이상":"이하"}`):"";
   return `<div class="ci"><div class="nm"><b>${esc(g.n)}</b><small>${esc(g.t)}${sub}${dn}${g.auto?" · 자동":""}</small></div>${right}${memo}</div>`;
 }
 
@@ -631,7 +631,7 @@ function netChart(){
 /* ---------- 목표 편집 (연도별 목표·영역·기본 정보) ---------- */
 const KIND={chk:"달성 체크",num:"숫자 기록",cnt:"횟수 누적",sum:"금액 누적",ms:"진행 상태",ratio:"한도 사용률"};
 const PER={M:"매월",Q:"분기",H:"반기",Y:"연간"};
-const AUTO={"":"직접 입력",net:"가계부 순수지",book:"가계부 기록 여부",local:"결제수단 합계",check:"월간점검 완료"};
+const AUTO={"":"직접 입력",net:"가계부 순수지",book:"가계부 기록 여부",check:"월간점검 완료"};
 const DAY={"":"안 함",n:"횟수 세기",b:"했음·못 했음"};
 let CREATE=false,GARM=null;
 const opt=(map,val)=>Object.entries(map).map(([k,l])=>`<option value="${k}" ${String(val??"")===k?"selected":""}>${l}</option>`).join("");
@@ -661,13 +661,13 @@ function goalEdit(g,i){
     ${hasGoal?`<label>목표값<input type="number" data-gf="goal" value="${g.goal??""}" placeholder="${g.k==="sum"?"원":"숫자"}"></label>`:""}
     ${isNum?`<label>단위<input data-gf="unit" value="${esc(g.unit||"")}" placeholder="kg, 원"></label><label>기준<select data-gf="dir">${opt({">=":"이상이면 달성","<=":"이하이면 달성"},g.dir||">=")}</select></label>`:""}
     ${g.k==="chk"&&g.p==="M"&&!g.auto?`<label>오늘 기록<select data-gf="day">${opt(DAY,g.day?g.day.t:"")}</select></label>${g.day?`<label>월 목표 (${dUnit(g)})<input type="number" min="0" inputmode="numeric" data-gf="dgoal" value="${g.day.goal}"></label><label>기준<select data-gf="ddir">${opt({">=":"이상이면 달성","<=":"이하이면 달성"},g.day.dir)}</select></label>`:""}`:""}
-    <label>자동 연결<select data-gf="auto">${opt(AUTO,g.auto||"")}</select></label>
+    <label>자동 연결<select data-gf="auto">${opt(g.auto==="local"?Object.assign({local:"결제수단 합계"},AUTO):AUTO,g.auto||"")}</select></label>
     <div class="gops"><button type="button" class="ibtn" data-gmv="${i}" data-d="-1" aria-label="${esc(g.n)} 위로">↑</button><button type="button" class="ibtn" data-gmv="${i}" data-d="1" aria-label="${esc(g.n)} 아래로">↓</button><button type="button" class="ibtn del ${armed?"arm":""}" data-gdel="${i}" aria-label="${esc(g.n)} 삭제" title="${armed?"한 번 더 누르면 삭제":"삭제"}">${armed?"삭제?":"×"}</button></div>
   </div>`;
 }
 function vEdit(){
   if(CREATE||!META)return createBox();
-  const areaIn=(a,i)=>i===4?`<div class="acell center"><b>${esc(META.year)}</b><small>${esc(META.theme||"")}</small></div>`
+  const areaIn=(a,i)=>i===4?`<label class="acell center"><span>${esc(META.year)}년 테마</span><input data-meta="theme" value="${esc(META.theme||"")}" placeholder="예: 준비의 해"></label>`
     :`<label class="acell"><span class="sr">${i+1}번째 영역</span><input data-area-i="${i}" value="${esc(a||"")}" placeholder="영역 이름"></label>`;
   const areas=AREAS.filter(Boolean),orphan=GOALS.filter(g=>!areas.includes(g.a));
   const group=a=>{const idx=GOALS.map((g,i)=>[g,i]).filter(([g])=>g.a===a);
@@ -676,18 +676,8 @@ function vEdit(){
       <button type="button" class="btn sm" data-gadd="${esc(a)}">목표 추가</button></div>`};
   return `<p class="lead">${META.year}년 계획의 영역과 목표를 고쳐요</p>
   <p class="note" style="margin:-8px 0 16px">고치면 자동으로 저장돼요. 목표를 지우면 그 목표의 월별 기록도 함께 지워져요.</p>
-  <div class="row2">
-    <div class="box"><h3>기본 정보</h3>
-      <div class="efm">
-        <label class="wide">올해의 테마<input data-meta="theme" value="${esc(META.theme||"")}" placeholder="예: 준비의 해"></label>
-        <label>월 저축 목표 (원)<input type="number" data-meta="saveGoal" value="${META.saveGoal??""}" step="10000"></label>
-        <label>결제수단 이름<input data-meta="localLabel" value="${esc(META.localLabel||"")}" placeholder="예: 지역화폐"><span class="hint">'결제수단 합계' 자동 연결에 써요</span></label>
-        <label>결제수단 월 한도 (원)<input type="number" data-meta="localLimit" value="${META.localLimit??""}" step="10000"></label>
-      </div>
-    </div>
-    <div class="box"><h3>영역 <span class="note">만다라트 8칸, 이름을 바꾸면 목표도 따라가요</span></h3>
-      <div class="agrid">${AREAS.map(areaIn).join("")}</div>
-    </div>
+  <div class="box" style="max-width:760px"><h3>영역과 테마 <span class="note">이름을 바꾸면 목표도 따라가요</span></h3>
+    <div class="agrid">${AREAS.map(areaIn).join("")}</div>
   </div>
   ${areas.map(group).join("")}
   ${orphan.length?`<div class="box sec"><h3>영역이 없는 목표 <span class="note">영역을 다시 만들거나 목표를 지우세요</span></h3>${orphan.map(g=>goalEdit(g,GOALS.indexOf(g))).join("")}</div>`:""}
@@ -701,7 +691,9 @@ function vEdit(){
 }
 // 목표 순서가 바뀌면 월별 기록(ED: "목표번호:월")의 번호도 같이 옮긴다
 function remapED(fn){const ent=Object.entries(ED);Object.keys(ED).forEach(k=>delete ED[k]);ent.forEach(([k,v])=>{const [gi,m]=k.split(":"),ni=fn(+gi);if(ni>=0)ED[ni+":"+m]=v})}
-function editDirty(redraw){dirty();if(redraw){const y=scrollY;render();scrollTo(0,y)}}
+function editDirty(redraw){
+  const s=GOALS.find(g=>g.auto==="net");if(s&&s.goal)META.saveGoal=s.k==="sum"?Math.round(s.goal/12):s.goal;   // 가계부 차트·메인 화면의 월 저축 목표는 저축 목표에서 나온다
+  dirty();if(redraw){const y=scrollY;render();scrollTo(0,y)}}
 async function createYear(){
   const f=$("fNewYear"),y=+f.elements.y.value,mode=(f.querySelector("[name=mode]:checked")||{}).value,er=$("nyE"),theme=f.elements.theme.value.trim();
   const fail=t=>{er.hidden=false;er.textContent=t};
@@ -844,8 +836,8 @@ document.querySelector("main").addEventListener("click",e=>{
 // 목표 편집: 값 바꾸기
 document.querySelector("main").addEventListener("change",e=>{
   const t=e.target;if(V!=="edit"||CREATE)return;
-  if(t.dataset.meta){const k=t.dataset.meta;META[k]=(k==="saveGoal"||k==="localLimit")?(t.value===""?0:+t.value):t.value.trim();
-    $("sub").textContent=META.year+"년 · "+(META.theme||"목표, 월간점검, 가계부");editDirty(k==="theme");return}
+  if(t.dataset.meta){META.theme=t.value.trim();
+    $("sub").textContent=META.year+"년 · "+(META.theme||"목표, 월간점검, 가계부");editDirty();return}
   if(t.dataset.areaI!==undefined){const i=+t.dataset.areaI,old=AREAS[i]||"",nw=t.value.trim();
     if(nw===old)return;
     if(nw&&AREAS.some((a,j)=>j!==i&&a===nw)){toast("'"+nw+"' 영역이 이미 있어요");t.value=old;return}
@@ -859,7 +851,7 @@ document.querySelector("main").addEventListener("change",e=>{
   else if(f==="k"){g.k=v;if(v==="ms"){delete g.p;g.s=g.s||"todo"}else if(!g.p)g.p="M";if(v==="num"&&!g.dir)g.dir=">="}
   else if(f==="day"){if(v)g.day=Object.assign({dir:">=",goal:1},g.day,{t:v});else delete g.day}
   else if(f==="dgoal"||f==="ddir"){if(f==="ddir")g.day.dir=v;else g.day.goal=Math.round(+v)||0;g.day.goal=Math.max(g.day.dir===">="?1:0,g.day.goal)}
-  else if(f==="auto"){if(v)g.auto=v;else delete g.auto;if(v==="net"){g.k="num";g.dir=">=";g.unit="원";if(g.goal==null)g.goal=META.saveGoal;g.p="M"}if(v==="local"){g.k="ratio";g.p="M"}}
+  else if(f==="auto"){if(v)g.auto=v;else delete g.auto;if(v==="net"&&g.k!=="sum"){g.k="num";g.dir=">=";g.unit="원";if(g.goal==null)g.goal=META.saveGoal;g.p="M"}}
   else g[f]=v.trim();
   editDirty(["k","auto","p","day","dgoal","ddir"].includes(f));
 });

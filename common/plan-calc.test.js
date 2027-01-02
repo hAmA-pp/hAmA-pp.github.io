@@ -13,4 +13,8 @@ assert.equal(s(Y-1,b,{"01-01":1,"01-02":0,"01-03":1}),"o");
 assert.equal(s(Y-1,b,{"01-01":0}),"x");
 assert.equal(s(Y-1,ge,{},{"0:1":{s:"o"}}),"o");                  // 기록이 없는 달은 직접 고른 값
 assert.equal(s(Y-1,ge,undefined),undefined);
+// 목표값이 없는 숫자 목표는 판정하지 않고, 연 저축(누적)은 가계부 순수지를 더한다
+const bud=n=>({tx:[["+","급여",n,""]],fx:[]}),num={a:"가",n:"체지방률",k:"num",p:"M",dir:"<="},sv={a:"가",n:"저축",k:"sum",p:"Y",goal:1000,auto:"net"};
+const C=window.PlanCalc({META:{year:Y-1,saveGoal:300},NOW:12,AREAS:["가"],GOALS:[num,sv],SUM:{},BUD:{1:bud(200),2:bud(300)},ED:{"0:1":{v:20}},CHECKED:{}});
+assert.equal(C.rate(num),null);assert.equal(C.rate(sv),.5);assert.equal(C.summary().savOk,1);
 console.log("ok");

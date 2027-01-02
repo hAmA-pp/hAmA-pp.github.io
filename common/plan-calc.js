@@ -45,7 +45,7 @@
     }
     function met(g,r){
       if(g.k==="chk")return r.s==="o"?true:r.s==="x"?false:null;
-      if(g.k==="num"){if(r.v==null)return r.s==="x"?false:null;return g.dir===">="?r.v>=g.goal:r.v<=g.goal}
+      if(g.k==="num"){if(r.v==null)return r.s==="x"?false:null;if(g.goal==null)return null; /* 목표값을 정하기 전엔 기록만 */return g.dir===">="?r.v>=g.goal:r.v<=g.goal}
       if(g.k==="ratio")return r.used==null?null:r.used>=r.lim;
       return null;
     }
@@ -70,7 +70,7 @@
       M=M||NOW;
       const all=avg(GOALS.map(g=>rate(g)));
       let cum=0;const nets=[];for(let m=1;m<=12;m++){const x=book(m);const v=x&&!x.empty?x.net:null;nets.push(v);if(v!=null)cum+=v}
-      const sav=GOALS.find(g=>g.auto==="net"),savOk=sav?periods(sav,NOW).filter(m=>met(sav,rec(sav,m))).length:0;
+      const savOk=nets.slice(0,NOW).filter(v=>v!=null&&v>=d.META.saveGoal).length;
       const monthly=GOALS.filter(g=>g.p==="M"&&g.k!=="ms");
       const done=monthly.filter(g=>rec(g,M).s||rec(g,M).v!=null).length;
       // 기록이 있는 가장 최근 달 (이번 달이 비어 있으면 거슬러 올라감)
